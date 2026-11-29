@@ -4749,10 +4749,9 @@ function rootsQuestion({
 
     answerHTML:
       isRepeatedRoot
-
-        ? `${answerHTML}　<span class="repeated-root-note">重根</span>`
-
-        : answerHTML,
+        ? `${q41RootsHTML(values)}　<span class="repeated-root-note">重根</span>`
+        : (values.length === 2 && Math.abs(values[0]+values[1])<1e-9 && Math.abs(values[0])>1e-9
+          ? q41RootsHTML(values) : answerHTML),
 
     isRepeatedRoot,
 
@@ -4839,245 +4838,89 @@ function pairQuestion({
 B｜判斷某數是否為根
 */
 
+
+/* 八上4-1 題目品質共用：最簡分數、正負係數與根的呈現 */
+function q41FractionFromNumber(value) {
+  if (Number.isInteger(value)) return {n:value,d:1};
+  for(let d=2;d<=240;d++) {
+    const n=Math.round(value*d);
+    if(Math.abs(n/d-value)<1e-9) return fraction(n,d);
+  }
+  return {n:Math.round(value*1000000),d:1000000};
+}
+function q41RootHTML(value) {
+  const f=q41FractionFromNumber(value);
+  return fractionHTML(f.n,f.d);
+}
+function q41RootsHTML(values) {
+  if(values.length===1) return `x＝${q41RootHTML(values[0])}`;
+  const [a,b]=values;
+  if(Math.abs(a+b)<1e-9 && Math.abs(a)>1e-10)
+    return `x＝±${q41RootHTML(Math.abs(a))}`;
+  return `x＝${q41RootHTML(a)} 或 ${q41RootHTML(b)}`;
+}
+function q41LinearHTML(a,b) {
+  const head=a===1?'x':a===-1?'−x':`${a}x`;
+  return head+(b>0?`＋${b}`:b<0?`－${-b}`:'');
+}
+function q41FactorHTML(a,b) {return `(${q41LinearHTML(a,b)})`;}
+function q41FractionPolynomialHTML(A,B,C,d=1) {
+  const terms=[];
+  for(const [n,power] of [[A,2],[B,1],[C,0]]) {
+    if(!n)continue;
+    const sign=n<0?'－':'＋';
+    const f=fraction(Math.abs(n),d);
+    const coeff=(power>0&&f.n===f.d)?'':fractionHTML(f.n,f.d);
+    const variable=power===2?'x<sup>2</sup>':power===1?'x':'';
+    terms.push((terms.length?sign:n<0?'−':'')+coeff+variable);
+  }
+  return terms.join('')||'0';
+}
+function q41GcdForLinear(a,b){return gcd(Math.abs(a),Math.abs(b));}
+function q41AnswerQualityKey(q){return String(q.html||'').replace(/\s+/g,'').replace(/<[^>]+>/g,'').replace(/&[^;]+;/g,'');}
+function q41NoRepeat(generator,count=10){
+  const seen=new Set(),out=[];
+  for(let i=0;i<count;i++) {
+    let q;
+    for(let attempt=0;attempt<100;attempt++) {
+      q=generator(); const k=q41AnswerQualityKey(q);
+      if(!seen.has(k)){seen.add(k);break;}
+    }
+    out.push(q);
+  }
+  return shuffle(out);
+}
+
 function makeRootCheck() {
-
-  const r1 =
-    nonZeroRand(
-      -6,
-      6
-    );
-
-
-  let r2 =
-    nonZeroRand(
-      -6,
-      6
-    );
-
-
-  while (
-    r2 ===
-    r1
-  ) {
-
-    r2 =
-      nonZeroRand(
-        -6,
-        6
-      );
-  }
-
-
-  const a =
-    1;
-
-
-  const b =
-    -(
-      r1 +
-      r2
-    );
-
-
-  const c =
-    r1 *
-    r2;
-
-
-  const isRoot =
-    Math.random() <
-    .55;
-
-
-  let candidate =
-
-    isRoot
-
-      ? pick(
-          [
-            r1,
-            r2
-          ]
-        )
-
-      : nonZeroRand(
-          -7,
-          7
-        );
-
-
-  while (
-    !isRoot &&
-    (
-      candidate ===
-      r1 ||
-
-      candidate ===
-      r2
-    )
-  ) {
-
-    candidate =
-      nonZeroRand(
-        -7,
-        7
-      );
-  }
-
-
-  const substituted =
-    a *
-    candidate *
-    candidate +
-    b *
-    candidate +
-    c;
-
-
-  /*
-  ★ 負數代入一定加括號
-  */
-
-  const candidateHTML =
-    candidate <
-    0
-
-      ? `(${candidate})`
-
-      : `${candidate}`;
-
-
-  /*
-  ★ 數字與數字相乘，
-  一律明確寫 ×
-  */
-
-  const bProductHTML =
-    `(${b}) × ${candidateHTML}`;
-
-
+  const r1=nonZeroRand(-8,8);
+  let r2=nonZeroRand(-8,8);
+  while(r2===r1)r2=nonZeroRand(-8,8);
+  const a=pick([1,1,1,2,3]);
+  const b=-a*(r1+r2),c=a*r1*r2;
+  const isRoot=Math.random()<0.5;
+  let candidate=isRoot?pick([r1,r2]):rand(-9,9);
+  while(!isRoot&&(candidate===r1||candidate===r2))candidate=rand(-9,9);
+  const xHTML=candidate<0?`(${candidate})`:String(candidate);
+  const second=b===0?'':b===1?`＋${xHTML}`:b===-1?`－${xHTML}`:
+    b>0?`＋${b}×${xHTML}`:`－${-b}×${xHTML}`;
+  const last=c===0?'':c>0?`＋${c}`:`－${-c}`;
+  const step1=`${a===1?'':a+'×'}${xHTML}<sup>2</sup>${second}${last}`;
+  const square=a*candidate*candidate,linear=b*candidate;
+  const substituted=square+linear+c;
   return choiceQuestion({
-
-    label:
-      "判斷此數是否為方程式的一個根",
-
-    html: `
-
-      ${equationHTML(
-        a,
-        b,
-        c
-      )}
-
-      <div class="question-note">
-
-        x＝${candidate}
-        是否為此方程式的一個根？
-
-      </div>
-    `,
-
-    choices:
-      [
-
-        {
-
-          value:
-            "yes",
-
-          text:
-            "⭕ 是"
-        },
-
-        {
-
-          value:
-            "no",
-
-          text:
-            "❌ 不是"
-        }
-      ],
-
-    answer:
-
-      isRoot
-
-        ? "yes"
-
-        : "no",
-
-    explanation:
-      [
-
-        `
-        將
-        x＝${candidate}
-        代入原方程式。
-        `,
-
-        `
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${candidateHTML}<sup>2</sup>
-          </span>
-
-          <span>
-            ＋
-          </span>
-
-          <span>
-            ${bProductHTML}
-          </span>
-
-          <span>
-
-            ${
-              c >=
-              0
-
-                ? `＋ ${c}`
-
-                : `－ ${Math.abs(c)}`
-            }
-
-          </span>
-
-          <span>
-            ＝
-          </span>
-
-          <span>
-            ${substituted}
-          </span>
-
-        </div>
-        `,
-
-        substituted ===
-        0
-
-          ? `
-            代入後等式成立，
-            所以 x＝${candidate}
-            是方程式的一個根。
-            `
-
-          : `
-            代入後結果不等於 0，
-            所以 x＝${candidate}
-            不是方程式的一個根。
-            `
-      ]
+    label:'判斷此數是否為方程式的一個根',
+    html:`${equationHTML(a,b,c)}<div class="question-note">x＝${candidate} 是否為此方程式的一個根？</div>`,
+    choices:[{value:'yes',text:'是方程式的根'},{value:'no',text:'不是方程式的根'}],
+    answer:isRoot?'yes':'no',method:'根的定義',
+    explanation:[
+      `將 x＝${candidate} 代入原方程式，負數必須使用括號。`,
+      `<div class="calculation-box math">${step1}＝${square}${linear<0?'－':'＋'}${Math.abs(linear)}${c<0?'－':'＋'}${Math.abs(c)}＝${substituted}</div>`,
+      substituted===0?`因為代入後左式為 0，所以 x＝${candidate} 是方程式的一個根。`:
+      `因為代入後左式為 ${substituted}，不等於 0，所以 x＝${candidate} 不是方程式的一個根。`
+    ]
   });
 }
 
-
-/*
-C｜簡單求根
-*/
 
 function makeSimpleRoots() {
 
@@ -5392,513 +5235,137 @@ function makeMode1() {
 */
 
 function makePreFactored() {
-
-  const r1 =
-    nonZeroRand(
-      -7,
-      7
-    );
-
-
-  let r2 =
-    nonZeroRand(
-      -7,
-      7
-    );
-
-
-  while (
-    r2 ===
-    r1
-  ) {
-
-    r2 =
-      nonZeroRand(
-        -7,
-        7
-      );
-  }
-
-
-  const factorHTML =
-    root => {
-
-      return root >
-      0
-
-        ? `(x－${root})`
-
-        : `(x＋${Math.abs(root)})`;
-    };
-
-
-  const linear1 =
-    linearEquationFromRootHTML(
-      r1
-    );
-
-
-  const linear2 =
-    linearEquationFromRootHTML(
-      r2
-    );
-
-
+  // 全部保留已分解的零乘積形式；不要求先做十字交乘。
+  const style=rand(0,5);
+  let a=pick([1,1,1,2,3,4]);
+  let c=pick([1,1,2,3,4]);
+  let b=nonZeroRand(-9,9),d=nonZeroRand(-9,9);
+  if(style===1||style===4)a=-a;
+  if(style===2)c=-c;
+  if(style===3){a=1;b=0;}
+  if(style===5){c=a;d=b;}
+  if(a*d===c*b && style!==5){d+=(d>0?1:-1);}
+  const root1=-b/a,root2=-d/c;
+  const repeated=Math.abs(root1-root2)<1e-9;
+  const values=repeated?[root1]:[root1,root2];
+  const outer=pick([1,1,1,1,2,3,5]);
+  const lhs=`${outer===1?'':outer}${q41FactorHTML(a,b)}${q41FactorHTML(c,d)}`;
+  const eq1=`${q41LinearHTML(a,b)}＝0`;
+  const eq2=`${q41LinearHTML(c,d)}＝0`;
   return rootsQuestion({
-
-    label:
-      "請利用零乘積性質解方程式",
-
-    html: `
-
-      <span class="math">
-
-        ${factorHTML(r1)}
-        ${factorHTML(r2)}
-        ＝0
-
-      </span>
-    `,
-
-    values:
-      [
-        r1,
-        r2
-      ],
-
-    answerHTML:
-      `x＝${r1} 或 ${r2}`,
-
-    method:
-      "因式分解法",
-
-    explanation:
-      [
-
-        `
-        已經完成因式分解，
-        直接利用零乘積性質。
-        `,
-
-        `
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${linear1}
-          </span>
-
-          <span>
-            或
-          </span>
-
-          <span>
-            ${linear2}
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以
-        x＝${r1}
-        或
-        x＝${r2}。
-        `
-      ]
+    label:'請利用零乘積性質解方程式',
+    html:`<span class="math">${lhs}＝0</span>`,values,answerHTML:q41RootsHTML(values),method:'零乘積性質',
+    explanation:[
+      `題目已是乘積等於 0 的形式。${outer!==1?'因為前面的常數 '+outer+' 不等於 0，':''}利用零乘積性質，直接令各個一次因式等於 0，不必重新因式分解。`,
+      `<div class="calculation-box math">${eq1}${repeated?'':`　或　${eq2}`}</div>`,
+      `<div class="calculation-box math">x＝${q41RootHTML(root1)}${repeated?'':`　或　x＝${q41RootHTML(root2)}`}</div>`,
+      repeated?`因此 ${q41RootsHTML(values)}，為重根。`:`所以 ${q41RootsHTML(values)}。`
+    ]
   });
 }
 
 
 function makeCommonFactorEquation() {
-
-  const k =
-    nonZeroRand(
-      2,
-      6
-    );
-
-
-  const r =
-    nonZeroRand(
-      -7,
-      7
-    );
-
-
-  const a =
-    k;
-
-
-  const b =
-    -k *
-    r;
-
-
-  const secondFactor =
-
-    r >
-    0
-
-      ? `(x－${r})`
-
-      : `(x＋${Math.abs(r)})`;
-
-
-  const secondLinear =
-    linearEquationFromRootHTML(
-      r
-    );
-
-
-  return rootsQuestion({
-
-    label:
-      "請先提公因式，再解一元二次方程式",
-
-    html:
-      equationHTML(
-        a,
-        b,
-        0
-      ),
-
-    values:
-      [
-        0,
-        r
-      ],
-
-    answerHTML:
-      `x＝0 或 ${r}`,
-
-    method:
-      "提公因式後使用零乘積性質",
-
-    explanation:
-      [
-
-        `
-        左式兩項都有公因式 ${k}x，
-        先把公因式提出來。
-        `,
-
-        `
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${polynomialHTML(a, b, 0)}＝${k}x${secondFactor}
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以方程式變為：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${k}x${secondFactor}＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        利用零乘積性質：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${k}x＝0
-          </span>
-
-          <span>
-            或
-          </span>
-
-          <span>
-            ${secondLinear}
-          </span>
-
-        </div>
-        `,
-
-        `
-        解得：
-        x＝0
-        或
-        x＝${r}。
-        `
+  const style=rand(0,4);
+  if(style===4){
+    // 承接 3-1 的「共同一次因式」：同因式的兩個乘積相加。
+    const u=nonZeroRand(-7,7),a=rand(1,3),c=rand(1,3);
+    const b=nonZeroRand(-7,7),d=nonZeroRand(-7,7);
+    const A=a+c,B=b+d,root2=-B/A;
+    if(Math.abs(root2+u)<1e-9||B===0)return makeCommonFactorEquation();
+    const shared=q41FactorHTML(1,u);
+    const values=[-u,root2];
+    return rootsQuestion({
+      label:'請先提公因式，再解一元二次方程式',
+      html:`<span class="math">${shared}${q41FactorHTML(a,b)}＋${shared}${q41FactorHTML(c,d)}＝0</span>`,
+      values,answerHTML:q41RootsHTML(values),method:'提共同一次因式',
+      explanation:[
+        `兩項都有共同因式 ${shared}，先提出這個公因式。`,
+        `<div class="calculation-box math">${shared}[${q41LinearHTML(a,b)}＋(${q41LinearHTML(c,d)})]＝0</div>`,
+        `<div class="calculation-box math">${shared}${q41FactorHTML(A,B)}＝0</div>`,
+        `<div class="calculation-box math">${q41LinearHTML(1,u)}＝0　或　${q41LinearHTML(A,B)}＝0</div>`,
+        `所以 ${q41RootsHTML(values)}。`
       ]
+    });
+  }
+  // 缺常數項類：整數公因式、負係數、分數根及先移項。
+  let a=pick([2,3,4,5,6,7,8,9]);
+  let b=nonZeroRand(-12,12);
+  if(style===2)a=-a;
+  if(style===0){const g=pick([2,3,4]);a=g*rand(2,5);b=g*nonZeroRand(-5,5);}
+  if(style===3&&Math.abs(b)%Math.abs(a)===0)b+=b>0?1:-1;
+  const values=[0,-b/a];
+  const shift=style===1?nonZeroRand(-8,8):0;
+  const questionHTML=shift?`<span class="math">${q41FractionPolynomialHTML(a,b+shift,0)}＝${q41LinearHTML(shift,0)}</span>`:equationHTML(a,b,0);
+  const g=gcd(Math.abs(a),Math.abs(b));
+  const aa=a/g,bb=b/g;
+  const common=g===1?'x':`${g}x`;
+  const factor=q41FactorHTML(aa,bb);
+  return rootsQuestion({
+    label:'請先提公因式，再解一元二次方程式',html:questionHTML,
+    values,answerHTML:q41RootsHTML(values),method:'提公因式與零乘積性質',
+    explanation:[
+      shift?`先將右側的 ${shift}x 移到左邊，整理成 ${polynomialHTML(a,b,0)}＝0。`:`左式各項都含有 x，可以先提出共同因式。`,
+      `<div class="calculation-box math">${polynomialHTML(a,b,0)}＝${common}${factor}＝0</div>`,
+      `<div class="calculation-box math">${common}＝0　或　${q41LinearHTML(aa,bb)}＝0</div>`,
+      `解得 x＝0，或 x＝${q41RootHTML(-b/a)}。分數根應化為最簡分數。`
+    ]
   });
 }
+
 
 function makeDifferenceSquaresEquation() {
-
-  const n =
-    rand(
-      2,
-      10
-    );
-
-
+  let a=pick([1,1,1,2,3,4]),b=rand(2,11);
+  while(gcd(a,b)!==1)b=rand(2,11);
+  const values=[b/a,-b/a];
   return rootsQuestion({
-
-    label:
-      "請利用平方差公式解方程式",
-
-    html:
-      equationHTML(
-        1,
-        0,
-        -n *
-        n
-      ),
-
-    values:
-      [
-        n,
-        -n
-      ],
-
-    answerHTML:
-      `x＝${n} 或 −${n}`,
-
-    method:
-      "平方差公式",
-
-    explanation:
-      [
-
-        `
-        係數已是最簡整數，
-        利用平方差公式：
-        a²－b²＝(a＋b)(a－b)。
-        `,
-
-        `
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x<sup>2</sup>－${n * n}＝(x＋${n})(x－${n})
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以方程式變為：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            (x＋${n})(x－${n})＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        利用零乘積性質：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x＋${n}＝0
-          </span>
-
-          <span>
-            或
-          </span>
-
-          <span>
-            x－${n}＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        解得：
-        x＝−${n}
-        或
-        x＝${n}。
-        `
-      ]
+    label:'請利用平方差公式解方程式',
+    html:equationHTML(a*a,0,-b*b),values,answerHTML:q41RootsHTML(values),method:'平方差公式',
+    explanation:[
+      `利用 A²－B²＝(A＋B)(A－B)，其中 A＝${a===1?'x':a+'x'}，B＝${b}。`,
+      `<div class="calculation-box math">${polynomialHTML(a*a,0,-b*b)}＝${q41FactorHTML(a,b)}${q41FactorHTML(a,-b)}＝0</div>`,
+      `<div class="calculation-box math">${q41LinearHTML(a,b)}＝0　或　${q41LinearHTML(a,-b)}＝0</div>`,
+      `解得 ${q41RootsHTML(values)}。兩根互為相反數，統一使用 ± 表示。`
+    ]
   });
 }
+
 
 function makePerfectSquarePlus() {
-
-  const n =
-    rand(
-      2,
-      8
-    );
-
-
+  let a=pick([1,1,2,3,4]),b=rand(2,10);
+  while(gcd(a,b)>1)b=rand(2,10);
+  const root=-b/a;
   return rootsQuestion({
-
-    label:
-      "請利用完全平方公式解方程式",
-
-    html:
-      equationHTML(
-        1,
-        2 *
-        n,
-        n *
-        n
-      ),
-
-    values:
-      [
-        -n
-      ],
-
-    answerHTML:
-      `x＝−${n}`,
-
-    method:
-      "和的平方公式",
-
-    explanation:
-      [
-
-        `
-        係數已是最簡整數，
-        利用和的平方公式：
-        (a＋b)²＝a²＋2ab＋b²。
-        `,
-
-        `
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x<sup>2</sup>＋${2 * n}x＋${n * n}＝(x＋${n})<sup>2</sup>
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以方程式變為：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            (x＋${n})<sup>2</sup>＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        因此：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x＋${n}＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        解得 x＝−${n}，
-        此題為重根。
-        `
-      ]
+    label:'請利用完全平方公式解方程式',
+    html:equationHTML(a*a,2*a*b,b*b),values:[root],
+    answerHTML:q41RootsHTML([root]),method:'和的平方公式',
+    explanation:[
+      `利用 A²＋2AB＋B²＝(A＋B)²。`,
+      `<div class="calculation-box math">${polynomialHTML(a*a,2*a*b,b*b)}＝${q41FactorHTML(a,b)}<sup>2</sup>＝0</div>`,
+      `<div class="calculation-box math">${q41LinearHTML(a,b)}＝0</div>`,
+      `所以 ${q41RootsHTML([root])}（重根）。`
+    ]
   });
 }
+
 
 function makePerfectSquareMinus() {
-
-  const n =
-    rand(
-      2,
-      8
-    );
-
-
+  let a=pick([1,1,2,3,4]),b=rand(2,10);
+  while(gcd(a,b)>1)b=rand(2,10);
+  const root=b/a;
   return rootsQuestion({
-
-    label:
-      "請利用完全平方公式解方程式",
-
-    html:
-      equationHTML(
-        1,
-        -2 *
-        n,
-        n *
-        n
-      ),
-
-    values:
-      [
-        n
-      ],
-
-    answerHTML:
-      `x＝${n}`,
-
-    method:
-      "差的平方公式",
-
-    explanation:
-      [
-
-        `
-        係數已是最簡整數，
-        利用差的平方公式：
-        (a－b)²＝a²－2ab＋b²。
-        `,
-
-        `
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x<sup>2</sup>－${2 * n}x＋${n * n}＝(x－${n})<sup>2</sup>
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以方程式變為：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            (x－${n})<sup>2</sup>＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        因此：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            x－${n}＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        解得 x＝${n}，
-        此題為重根。
-        `
-      ]
+    label:'請利用完全平方公式解方程式',
+    html:equationHTML(a*a,-2*a*b,b*b),values:[root],
+    answerHTML:q41RootsHTML([root]),method:'差的平方公式',
+    explanation:[
+      `利用 A²－2AB＋B²＝(A－B)²。`,
+      `<div class="calculation-box math">${polynomialHTML(a*a,-2*a*b,b*b)}＝${q41FactorHTML(a,-b)}<sup>2</sup>＝0</div>`,
+      `<div class="calculation-box math">${q41LinearHTML(a,-b)}＝0</div>`,
+      `所以 ${q41RootsHTML([root])}（重根）。`
+    ]
   });
 }
+
 
 function crossFactorDiagramHTML(
   a1,
@@ -5977,310 +5444,45 @@ function crossFactorDiagramHTML(
 
 
 function makeCrossFactorEquation() {
-
-  let r1;
-  let r2;
-  let a1;
-  let a2;
-  let p;
-  let q;
-  let baseA;
-  let baseB;
-  let baseC;
-
-
-  /*
-  先製造一個「最簡整數係數」的二次式，
-  再視需要把整個方程式同乘 2 或 3。
-  這樣詳解就可以先明確示範：
-  有共同因數時先約分，再做十字交乘。
-  */
-
-  for (
-    let attempt = 0;
-    attempt < 500;
-    attempt++
-  ) {
-
-    r1 =
-      nonZeroRand(
-        -6,
-        6
-      );
-
-
-    r2 =
-      nonZeroRand(
-        -6,
-        6
-      );
-
-
-    if (
-      r2 ===
-      r1
-    ) {
-
-      continue;
-    }
-
-
-    a1 =
-      pick(
-        [
-          1,
-          1,
-          1,
-          2,
-          3
-        ]
-      );
-
-
-    a2 =
-      pick(
-        [
-          1,
-          1,
-          2
-        ]
-      );
-
-
-    p =
-      -a1 *
-      r1;
-
-
-    q =
-      -a2 *
-      r2;
-
-
-    baseA =
-      a1 *
-      a2;
-
-
-    baseB =
-      a1 *
-      q +
-      a2 *
-      p;
-
-
-    baseC =
-      p *
-      q;
-
-
-    if (
-      gcd3(
-        Math.abs(baseA),
-        Math.abs(baseB),
-        Math.abs(baseC)
-      ) ===
-      1
-    ) {
-
-      break;
-    }
+  // 十字交乘保持原模式，增添非首一、共同係數與分數係數先化整數的題型。
+  let a1,a2,p,q,A,B,C;
+  for(let i=0;i<500;i++){
+    a1=pick([1,1,2,3,4]);a2=pick([1,1,2,3,4]);
+    p=nonZeroRand(-8,8);q=nonZeroRand(-8,8);
+    if(gcd(a1,Math.abs(p))>1||gcd(a2,Math.abs(q))>1)continue;
+    if(p*a2===q*a1)continue;
+    A=a1*a2;B=a1*q+a2*p;C=p*q;
+    if(gcd3(A,Math.abs(B),Math.abs(C))===1)break;
   }
-
-
-  const scale =
-    pick(
-      [
-        1,
-        1,
-        2,
-        2,
-        3
-      ]
-    );
-
-
-  const A =
-    baseA *
-    scale;
-
-
-  const B =
-    baseB *
-    scale;
-
-
-  const C =
-    baseC *
-    scale;
-
-
-  const factor1 =
-
-    p >=
-    0
-
-      ? `(${a1 === 1 ? "" : a1}x＋${p})`
-
-      : `(${a1 === 1 ? "" : a1}x－${Math.abs(p)})`;
-
-
-  const factor2 =
-
-    q >=
-    0
-
-      ? `(${a2 === 1 ? "" : a2}x＋${q})`
-
-      : `(${a2 === 1 ? "" : a2}x－${Math.abs(q)})`;
-
-
-  const linear1 =
-
-    p >=
-    0
-
-      ? `${a1 === 1 ? "" : a1}x＋${p}＝0`
-
-      : `${a1 === 1 ? "" : a1}x－${Math.abs(p)}＝0`;
-
-
-  const linear2 =
-
-    q >=
-    0
-
-      ? `${a2 === 1 ? "" : a2}x＋${q}＝0`
-
-      : `${a2 === 1 ? "" : a2}x－${Math.abs(q)}＝0`;
-
-
-  const simplifyStep =
-
-    scale >
-    1
-
-      ? `
-        三項係數都有公因數 ${scale}，
-        先將方程式兩邊同除以 ${scale}，
-        化成最簡整數係數後再進行因式分解。
-
-        <div class="calculation-box math">
-
-          ${polynomialHTML(A, B, C)}＝0
-
-          <br>
-
-          ÷ ${scale}
-
-          <br>
-
-          ${polynomialHTML(baseA, baseB, baseC)}＝0
-
-        </div>
-        `
-
-      : `
-        三項係數已沒有共同因數，
-        已是最簡整數係數，可直接進行十字交乘。
-        `;
-
-
+  const scale=pick([1,1,1,2,3]);
+  const useFraction=Math.random()<0.32;
+  const denominator=useFraction?pick([2,3,4,5]):1;
+  const AA=A*scale,BB=B*scale,CC=C*scale;
+  // 如果碰巧三項都能消掉分母，換一個分母使題目真的含分數係數。
+  const den=useFraction&&AA%denominator===0&&BB%denominator===0&&CC%denominator===0?denominator+1:denominator;
+  const root1=-p/a1,root2=-q/a2,values=[root1,root2];
+  const f1=q41FactorHTML(a1,p),f2=q41FactorHTML(a2,q);
+  const original=q41FractionPolynomialHTML(AA,BB,CC,den);
+  const base=q41FractionPolynomialHTML(A,B,C);
+  const norm=q41FractionPolynomialHTML(AA,BB,CC);
+  const stages=[];
+  if(den>1)stages.push(`題目含有分數係數，先將方程式兩邊同乘 ${den}，得到：<div class="calculation-box math">${norm}＝0</div>`);
+  if(scale>1)stages.push(`三項係數都有公因數 ${scale}，將方程式兩邊同除以 ${scale}，得到：<div class="calculation-box math">${base}＝0</div>`);
+  if(!stages.length)stages.push('三項係數已無共同因數，可以直接進行十字交乘。');
   return rootsQuestion({
-
-    label:
-      "請利用十字交乘法因式分解並解方程式",
-
-    html:
-      equationHTML(
-        A,
-        B,
-        C
-      ),
-
-    values:
-      [
-        r1,
-        r2
-      ],
-
-    answerHTML:
-      `x＝${r1} 或 ${r2}`,
-
-    method:
-      "十字交乘法",
-
-    explanation:
-      [
-
-        simplifyStep,
-
-        `
-        先用十字交乘找出兩個一次因式：
-
-        ${crossFactorDiagramHTML(
-          a1,
-          p,
-          a2,
-          q,
-          baseB
-        )}
-
-        確認交叉相乘後的兩項相加正好等於中間項，
-        再寫成橫式因式分解：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${polynomialHTML(baseA, baseB, baseC)}
-            ＝
-            ${factor1}${factor2}
-          </span>
-
-        </div>
-        `,
-
-        `
-        所以方程式變為：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${factor1}${factor2}＝0
-          </span>
-
-        </div>
-        `,
-
-        `
-        利用零乘積性質，分別令兩個因式等於 0：
-
-        <div class="calculation-box math single-line-calculation">
-
-          <span>
-            ${linear1}
-          </span>
-
-          <span>
-            或
-          </span>
-
-          <span>
-            ${linear2}
-          </span>
-
-        </div>
-        `,
-
-        `
-        解得：
-        x＝${r1}
-        或
-        x＝${r2}。
-        `
-      ]
+    label:'請利用十字交乘法因式分解並解方程式',
+    html:`<span class="math">${original}＝0</span>`,
+    values,answerHTML:q41RootsHTML(values),method:'十字交乘法',
+    explanation:[
+      ...stages,
+      `將 ${base} 進行十字交乘：${crossFactorDiagramHTML(a1,p,a2,q,B)}交叉相乘後的兩項相加為 ${B}x。`,
+      `<div class="calculation-box math">${base}＝${f1}${f2}＝0</div>`,
+      `<div class="calculation-box math">${q41LinearHTML(a1,p)}＝0　或　${q41LinearHTML(a2,q)}＝0</div>`,
+      `解得 ${q41RootsHTML(values)}。`
+    ]
   });
 }
+
 
 function makeMode2() {
 
@@ -7365,132 +6567,23 @@ function makeFormulaABC() {
 
 
 function makeStandardizeABC() {
-
-  const a =
-    nonZeroRand(
-      1,
-      5
-    );
-
-
-  const b =
-    nonZeroRand(
-      -8,
-      8
-    );
-
-
-  const c =
-    nonZeroRand(
-      -9,
-      9
-    );
-
-
-  const rightCoefficient =
-    -b;
-
-
+  let a=pick([1,2,3,4,5,-2,-3,-4]),b=nonZeroRand(-9,9),c=nonZeroRand(-9,9);
+  const t=pick([0,0,0,nonZeroRand(-5,5)]);
+  // 將一部分的一次項放在等號右側，訓練真正的移項整理。
+  const leftB=b+t;
+  const right=t;
+  const lhs=q41FractionPolynomialHTML(a,leftB,c);
+  const rhs=right===0?'0':q41LinearHTML(right,0);
   return abcQuestion({
-
-    label:
-      "請先整理成標準式，再填出 a、b、c",
-
-    html: `
-
-      ${formulaBoxHTML()}
-
-      <span class="math">
-
-        ${
-          a ===
-          1
-
-            ? ""
-
-            : a
-        }x<sup>2</sup>
-
-        ${
-          c >=
-          0
-
-            ? `＋${c}`
-
-            : `－${Math.abs(c)}`
-        }
-
-        ＝
-
-        ${
-          rightCoefficient ===
-          1
-
-            ? ""
-
-            : rightCoefficient ===
-              -1
-
-              ? "−"
-
-              : rightCoefficient
-        }x
-
-      </span>
-    `,
-
-    a,
-
-    b,
-
-    c,
-
-    standardPreview:
-      true,
-
-    method:
-      "整理標準式後判斷 a、b、c",
-
-    explanation:
-      [
-
-        `
-        公式中的 a、b、c
-        必須從
-        ax²＋bx＋c＝0
-        的標準形式判斷。
-        `,
-
-        `
-        先將右邊的一次項移到左邊。
-        `,
-
-        `
-
-        <div class="calculation-box math">
-
-          ${polynomialHTML(
-            a,
-            b,
-            c
-          )}＝0
-
-        </div>
-        `,
-
-        `
-
-        因此：
-
-        <div class="calculation-box math">
-
-          a＝${a}，
-          b＝${b}，
-          c＝${c}
-
-        </div>
-        `
-      ]
+    label:'請先整理成標準式，再填出 a、b、c',
+    html:`${formulaBoxHTML()}<span class="math">${lhs}＝${rhs}</span>`,
+    a,b,c,standardPreview:true,method:'等價標準式與係數辨認',
+    explanation:[
+      `將等號右側各項移到左側，整理為 ax²＋bx＋c＝0。整個方程式同乘非零常數（包括 −1）不改變根。`,
+      `<div class="calculation-box math">${polynomialHTML(a,b,c)}＝0</div>`,
+      `所以可填 a＝${a}、b＝${b}、c＝${c}；也可以填 a＝${-a}、b＝${-b}、c＝${-c}，這是同乘 −1 的等價標準式。`,
+      `若係數整體成相同的非零倍數，方程式仍等價；但請勿只改動某一項的正負號。`
+    ]
   });
 }
 
@@ -8935,14 +8028,14 @@ function make41EquationRoot(){return shuffle([
   makeParameterQuestion(),makeParameterQuestion(),makeParameterQuestion(),
   makeStandardizeABC(),makeStandardizeABC(),makeSimpleRoots()
 ]);}
-function make41ZeroProduct(){return shuffle(Array.from({length:10},()=>makePreFactored()));}
-function make41CommonFactor(){return shuffle(Array.from({length:10},()=>makeCommonFactorEquation()));}
+function make41ZeroProduct(){return q41NoRepeat(makePreFactored,10);}
+function make41CommonFactor(){return q41NoRepeat(makeCommonFactorEquation,10);}
 function make41IdentityFactor(){return shuffle([
   makeDifferenceSquaresEquation(),makeDifferenceSquaresEquation(),makeDifferenceSquaresEquation(),
   makePerfectSquarePlus(),makePerfectSquarePlus(),makePerfectSquareMinus(),makePerfectSquareMinus(),
   makeDifferenceSquaresEquation(),makePerfectSquarePlus(),makePerfectSquareMinus()
 ]);}
-function make41CrossFactor(){return shuffle(Array.from({length:10},()=>makeCrossFactorEquation()));}
+function make41CrossFactor(){return q41NoRepeat(makeCrossFactorEquation,10);}
 function make41Comprehensive(){return shuffle([
   makeRootCheck(),makeParameterQuestion(),makeStandardizeABC(),makePreFactored(),makeCommonFactorEquation(),
   makeDifferenceSquaresEquation(),makePerfectSquarePlus(),makePerfectSquareMinus(),makeCrossFactorEquation(),makeCrossFactorEquation()
@@ -10334,7 +9427,7 @@ function renderRootsAnswer(
           : `
               目前答案：
               <span class="preview-value">
-                x＝${first.display}
+                x＝${first.display}${question.isRepeatedRoot?'（重根）':''}
               </span>
             `;
     };
@@ -11472,17 +10565,13 @@ function checkCorrect(
     "standardAbc"
   ) {
 
-    return (
-
-      answer.value.a ===
-        question.a &&
-
-      answer.value.b ===
-        question.b &&
-
-      answer.value.c ===
-        question.c
-    );
+    if(question.type === "standardAbc") {
+      const x=answer.value, q=question;
+      // 全部係數必須同乘同一個非零數，允許移到另一側形成相反號。
+      return Number.isFinite(x.a)&&x.a!==0 &&
+        x.a*q.b===x.b*q.a && x.a*q.c===x.c*q.a;
+    }
+    return (answer.value.a===question.a && answer.value.b===question.b && answer.value.c===question.c);
   }
 
 
