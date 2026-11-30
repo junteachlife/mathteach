@@ -2178,6 +2178,44 @@
     }
 
 
+
+    /* 首頁訪客統計｜僅依瀏覽器裝置估算人數 */
+    .visitor-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .visitor-stat-card {
+      min-width: 0;
+      padding: 14px 16px;
+      border: 1px solid #d9e7f7;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #f5faff, #ffffff);
+      text-align: center;
+    }
+    .visitor-stat-label {
+      color: #456582;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .visitor-stat-number {
+      display: block;
+      margin-top: 5px;
+      font-size: clamp(25px, 2.4vw, 34px);
+      font-weight: 900;
+      color: #13578e;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .visitor-stat-card.today .visitor-stat-number { color: #be6512; }
+    .visitor-stats-note {
+      margin: 0;
+      color: #64748b;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
   </style>
 
 </head>
@@ -2361,6 +2399,18 @@
 
             </div>
 
+            <!-- 首頁訪客統計：不需登入，同一裝置每天只計一次 -->
+            <section aria-label="網站訪客統計" class="visitor-stats" id="visitorStats">
+              <div class="visitor-stat-card">
+                <span class="visitor-stat-label">👥 總瀏覽人數</span>
+                <output class="visitor-stat-number" id="totalVisitors" aria-live="polite">—</output>
+              </div>
+              <div class="visitor-stat-card today">
+                <span class="visitor-stat-label">☀️ 今日瀏覽人數</span>
+                <output class="visitor-stat-number" id="todayVisitors" aria-live="polite">—</output>
+              </div>
+            </section>
+            <p class="visitor-stats-note" id="visitorStatsNote">以瀏覽器裝置估算，每日依臺灣時間計算；自啟用日起累計。</p>
 
           </section>
 
@@ -2817,7 +2867,7 @@
 
     import {
       getGamesBySemester
-    } from "./js/game-config.js?v=20261119-bridge-v3";
+    } from "./js/game-config.js?v=20261124-grade8-ch2-card-fix";
 
 
     import {
@@ -3767,6 +3817,58 @@
 
     renderAllGames();
 
+    /*
+    ==================================================
+    八下第2章上線入口保護
+    說明：若瀏覽器讀到較舊的遊戲設定，或該卡片仍為
+    「開發中」，只修復本卡片，不干涉其他學期與遊戲。
+    遊戲真正的成績模式仍由 game-config.js 定義。
+    ==================================================
+    */
+    function ensureGrade8LinearFunctionCard() {
+      if (!grade8SecondGames) return;
+
+      const fallbackGame = {
+        id: "linear-function",
+        name: "第2章 線型函數與其圖形",
+        shortName: "線型函數與其圖形",
+        semester: "grade8-second",
+        grade: 8,
+        order: 4,
+        icon: "📈",
+        file: "games/grade8-2/linear-function.html",
+        description: "八下第2章：函數關係、函數值、一次與常數函數、坐標圖形、兩點求函數及生活應用。",
+        finished: true,
+        difficulty: 2,
+        theme: {
+          primary: "#F57C00",
+          dark: "#E65100",
+          light: "#FFF3E0",
+          border: "#FFCC80"
+        }
+      };
+
+      const cards = Array.from(
+        grade8SecondGames.querySelectorAll(".game-card")
+      );
+      const existing = cards.find(card =>
+        (card.textContent || "").includes("線型函數與其圖形")
+      );
+      const correctPath = "/games/grade8-2/linear-function.html";
+
+      if (existing) {
+        const startLink = existing.querySelector("a.start-button");
+        if (startLink && new URL(startLink.href, location.href).pathname.endsWith(correctPath)) {
+          return;
+        }
+        existing.replaceWith(createGameCard(fallbackGame));
+      } else {
+        grade8SecondGames.appendChild(createGameCard(fallbackGame));
+      }
+    }
+
+    ensureGrade8LinearFunctionCard();
+
 
     /*
     ==================================================
@@ -4617,6 +4719,87 @@
 
   </script>
 
+
+
+  <!-- 首頁訪客統計｜與主遊戲系統分離，避免影響登入及排行榜 -->
+  <script type="module">
+    import { db } from "./js/firebase-config.js";
+    import {
+      collection, doc, getDoc, setDoc, serverTimestamp,
+      getCountFromServer, query, where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const totalOutput = document.getElementById("totalVisitors");
+    const todayOutput = document.getElementById("todayVisitors");
+    const noteOutput = document.getElementById("visitorStatsNote");
+    const numberFormat = new Intl.NumberFormat("zh-TW");
+    const storageKey = "mathteach.visitorId.v1";
+    const visitorIdPattern = /^[0-9a-f]{32}$/;
+
+    // 僅儲存隨機 ID，不上傳姓名、電子郵件、IP 或裝置資訊。
+    function visitorId() {
+      try {
+        const oldId = localStorage.getItem(storageKey);
+        if (oldId && visitorIdPattern.test(oldId)) return oldId;
+      } catch (_) { /* 瀏覽器禁用儲存空間時仍能顯示統計 */ }
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      const id = Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+      try { localStorage.setItem(storageKey, id); } catch (_) {}
+      return id;
+    }
+
+    function taiwanDay() {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const value = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return `${value.year}${value.month}${value.day}`;
+    }
+
+    async function createOnce(ref, data) {
+      // 先查詢是否已有紀錄：重新整理不會反覆更新 Firebase 文件。
+      const existing = await getDoc(ref);
+      if (!existing.exists()) {
+        try {
+          await setDoc(ref, { ...data, createdAt: serverTimestamp() });
+        } catch (error) {
+          // 同一裝置多分頁同時建立時，另一頁可能先成功；再讀一次確認。
+          const retry = await getDoc(ref);
+          if (!retry.exists()) throw error;
+        }
+      }
+    }
+
+    async function loadVisitorStats() {
+      const id = visitorId();
+      const day = taiwanDay();
+      const allRef = doc(db, "siteVisitors", id);
+      const todayRef = doc(db, "siteDailyVisitors", `${day}_${id}`);
+      const totalCollection = collection(db, "siteVisitors");
+      const dailyCollection = collection(db, "siteDailyVisitors");
+
+      try {
+        // 個別處理兩筆紀錄，網路暫時斷線也不會使首頁其他功能停止。
+        await Promise.all([
+          createOnce(allRef, {}),
+          createOnce(todayRef, { day })
+        ]);
+        const [total, today] = await Promise.all([
+          getCountFromServer(totalCollection),
+          getCountFromServer(query(dailyCollection, where("day", "==", day)))
+        ]);
+        totalOutput.textContent = numberFormat.format(total.data().count);
+        todayOutput.textContent = numberFormat.format(today.data().count);
+      } catch (error) {
+        console.warn("訪客統計無法取得：", error);
+        totalOutput.textContent = "—";
+        todayOutput.textContent = "—";
+        noteOutput.textContent = "訪客統計尚未啟用或暫時無法讀取，請確認 Firestore 規則。";
+      }
+    }
+
+    loadVisitorStats();
+  </script>
 
 </body>
 
