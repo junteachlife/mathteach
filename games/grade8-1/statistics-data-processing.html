@@ -615,7 +615,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 </style>
 
 <style>
-.choice-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding-bottom:8px!important}.choice-button{flex:0 0 auto!important;min-width:170px!important}.question-content{text-align:left!important;align-items:stretch!important}.stat-table-wrap{width:100%;overflow-x:auto;margin:10px 0}.stat-table{width:100%;min-width:520px;border-collapse:collapse;font-size:16px;background:#fff}.stat-table th,.stat-table td{border:1px solid #94a3b8;padding:8px 10px;text-align:center}.stat-table th{background:#ecfeff;color:#155e75}.stat-chart{width:100%;max-width:720px;margin:10px auto;padding:10px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.stat-chart svg{display:block;width:100%;height:auto}.chart-grid{stroke:#e2e8f0;stroke-width:1}.chart-axis{stroke:#334155;stroke-width:2}.chart-line{fill:none;stroke:var(--primary);stroke-width:4}.chart-dot{fill:var(--primary-dark)}.chart-label{font-size:13px;fill:#475569;font-family:"Microsoft JhengHei",sans-serif}.chart-title{font-size:15px;font-weight:700;fill:#0f172a}.keep-unit{display:inline-block;white-space:nowrap}
+.choice-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding-bottom:8px!important}.choice-button{flex:0 0 auto!important;min-width:170px!important}.question-content{text-align:left!important;align-items:stretch!important}.stat-table-wrap{width:100%;overflow-x:auto;margin:10px 0}.stat-table{width:100%;min-width:520px;border-collapse:collapse;font-size:16px;background:#fff}.stat-table th,.stat-table td{border:1px solid #94a3b8;padding:8px 10px;text-align:center}.stat-table th{background:#ecfeff;color:#155e75}.stat-chart{width:100%;max-width:820px;margin:10px auto;padding:12px;overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.stat-chart svg{display:block;width:100%;min-width:610px;height:auto}.chart-grid{stroke:#e2e8f0;stroke-width:1}.chart-axis{stroke:#334155;stroke-width:2}.chart-line{fill:none;stroke:var(--primary);stroke-width:4}.chart-dot{fill:var(--primary-dark)}.chart-label{font-size:16px;fill:#1e293b;font-family:"Microsoft JhengHei",sans-serif}.chart-title{font-size:22px;font-weight:900;fill:#0f172a}.chart-tick{font-size:18px;font-weight:800;fill:#0f172a;font-family:"Microsoft JhengHei",sans-serif}.chart-value{font-size:20px;font-weight:900;fill:#073b51;font-family:"Microsoft JhengHei",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}.chart-axis-title{font-size:18px;font-weight:800;fill:#334155;font-family:"Microsoft JhengHei",sans-serif}.keep-unit{display:inline-block;white-space:nowrap}
 </style>
 
   <style>
@@ -2242,122 +2242,207 @@ function qCentroidFromCEF(){
 
 
 /* ==================================================
-第 5 章統計題型產生器
+第 5 章統計題型產生器｜新版動態資料與圖表標示
 ================================================== */
 function statTable(headers,rows){
   return `<div class="stat-table-wrap"><table class="stat-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
+// 第五章專用：圖表、動態資料與近期題目防重複（2026-12-06）
 function statChart(points,{xMin=40,xMax=100,yMax=100,xStep=10,yStep=20,xLabel="成績（分）",yLabel="％",title="折線圖"}={}){
-  const W=680,H=360,L=68,R=20,T=45,B=62;
-  const sx=x=>L+(x-xMin)/(xMax-xMin)*(W-L-R);
-  const sy=y=>H-B-y/yMax*(H-T-B);
-  let grid="",labels="";
-  for(let y=0;y<=yMax;y+=yStep){const py=sy(y);grid+=`<line class="chart-grid" x1="${L}" y1="${py}" x2="${W-R}" y2="${py}"></line>`;labels+=`<text class="chart-label" x="${L-10}" y="${py+4}" text-anchor="end">${y}</text>`;}
-  for(let x=xMin;x<=xMax;x+=xStep){const px=sx(x);grid+=`<line class="chart-grid" x1="${px}" y1="${T}" x2="${px}" y2="${H-B}"></line>`;labels+=`<text class="chart-label" x="${px}" y="${H-B+24}" text-anchor="middle">${x}</text>`;}
-  const poly=points.map(p=>`${sx(p[0])},${sy(p[1])}`).join(" ");
-  const dots=points.map(p=>`<circle class="chart-dot" cx="${sx(p[0])}" cy="${sy(p[1])}" r="5"></circle><text class="chart-label" x="${sx(p[0])+7}" y="${sy(p[1])-8}">${p[1]}</text>`).join("");
-  return `<div class="stat-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><text class="chart-title" x="${W/2}" y="24" text-anchor="middle">${title}</text>${grid}<line class="chart-axis" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"></line><line class="chart-axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line><polyline class="chart-line" points="${poly}"></polyline>${dots}${labels}<text class="chart-label" x="${W/2}" y="${H-10}" text-anchor="middle">${xLabel}</text><text class="chart-label" x="18" y="${H/2}" transform="rotate(-90 18 ${H/2})" text-anchor="middle">${yLabel}</text></svg></div>`;
+  const W=760,H=408,L=92,R=76,T=74,B=82;
+  const xmax=Math.max(xMax,xMin+1), ymax=Math.max(1,yMax);
+  const sx=x=>L+(x-xMin)/(xmax-xMin)*(W-L-R);
+  const sy=y=>H-B-y/ymax*(H-T-B);
+  let grid='',ticks='';
+  const yticks=new Set([0,ymax]);
+  for(let y=yStep;y<ymax;y+=yStep)yticks.add(y);
+  for(const y of [...yticks].sort((a,b)=>a-b)){
+    const py=sy(y);
+    grid+=`<line class="chart-grid" x1="${L}" y1="${py}" x2="${W-R}" y2="${py}"></line>`;
+    ticks+=`<text class="chart-tick" x="${L-17}" y="${py+6}" text-anchor="end">${y}</text>`;
+  }
+  for(let x=xMin;x<=xmax;x+=xStep){
+    const px=sx(x);
+    grid+=`<line class="chart-grid" x1="${px}" y1="${T}" x2="${px}" y2="${H-B}"></line>`;
+    ticks+=`<text class="chart-tick" x="${px}" y="${H-B+33}" text-anchor="middle">${x}</text>`;
+  }
+  const poly=points.map(([x,y])=>`${sx(x)},${sy(y)}`).join(' ');
+  const dots=points.map(([x,y],i)=>{
+    const px=sx(x),py=sy(y);
+    const atLeft=px<L+28,atRight=px>W-R-28;
+    const atTop=py<T+30,atBottom=py>H-B-27;
+    // 橫向左右端點的標籤固定往圖內移動；靠近頂部的往下放
+    const dx=atRight?-13:atLeft?13:(i%2===0?0:12);
+    const dy=atTop?30:atBottom?-19:(i%2===0?-18:28);
+    const anchor=atRight?'end':atLeft?'start':i%2===0?'middle':'start';
+    return `<circle class="chart-dot" cx="${px}" cy="${py}" r="6"></circle><text class="chart-value" x="${px+dx}" y="${py+dy}" text-anchor="${anchor}">${y}</text>`;
+  }).join('');
+  return `<div class="stat-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}。橫軸${xLabel}，縱軸${yLabel}"><text class="chart-title" x="${W/2}" y="34" text-anchor="middle">${title}</text>${grid}<line class="chart-axis" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"></line><line class="chart-axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line><polyline class="chart-line" points="${poly}"></polyline>${dots}${ticks}<text class="chart-axis-title" x="${W/2}" y="${H-14}" text-anchor="middle">${xLabel}</text><text class="chart-axis-title" x="27" y="${H/2}" transform="rotate(-90 27 ${H/2})" text-anchor="middle">${yLabel}</text></svg></div>`;
 }
-
 function eStats(think,steps,tip,answer){return {think,steps,tip,answer};}
 function percent(v,total){return v/total*100;}
-
+function cumulativeArray(counts){let s=0;return counts.map(x=>s+=x);}
+// 任意組數、最小次數與總人數，確保數值合理且沒有負數/小數人數
+function statCounts(total,n=5,min=2){
+  const a=Array(n).fill(min);
+  for(let i=n*min;i<total;i++)a[rand(0,n-1)]++;
+  return shuffle(a);
+}
+function statBoundaries(n=5){
+  const step=pick([5,10]);
+  const first=pick(step===5?[40,45,50,55,60]:[30,40,50]);
+  return Array.from({length:n+1},(_,i)=>first+i*step);
+}
+function statYRange(max){return max<=25?Math.ceil(max/5)*5:Math.ceil(max/10)*10;}
+function statStep(max){return max<=25?5:10;}
+function statChoice(label,html,texts,correctIndex,family,explanation){
+  const items=shuffle(texts.map((text,i)=>({text,original:i})));
+  return choiceQuestion({label,html,choices:items.map((o,i)=>({value:String(i),text:o.text})),answer:String(items.findIndex(o=>o.original===correctIndex)),family,explanation});
+}
 function qRelativePercent(){
-  const total=pick([20,25,40,50]);
-  const opts=[10,20,25,30,40,50].filter(p=>total*p%100===0);
-  const p=pick(opts), count=total*p/100;
-  const other1=Math.max(1,Math.floor((total-count)/2)), other2=total-count-other1;
-  return numberQuestion({label:"計算相對次數（％）",html:`某班共有 ${total} 人，其中某組有 ${count} 人。${statTable(["組別","次數（人）"],[["目標組",count],["其他 A",other1],["其他 B",other2],["合計",total]])}<div class="question-note">目標組的相對次數是多少％？</div>`,answer:p,family:"relative",explanation:eStats("相對次數＝該組次數÷全體次數。",[`${count} ÷ ${total} ×100%＝${p}%`],"同一份資料各組相對次數合計應為 100%。",`${p}%`) });
+  const total=pick([20,25,30,40,50,60,80,100]);
+  const counts=statCounts(total,4,2),idx=rand(0,3),p=percent(counts[idx],total);
+  // 題目允許小數相對次數，但統一使答案最多一位小數
+  if(Math.round(p*10)!==p*10)return qRelativePercent();
+  const labels=['甲組','乙組','丙組','丁組'];
+  return numberQuestion({label:'計算相對次數（％）',html:`某班整理了 ${total} 筆資料。${statTable(['組別','次數（人）'],[...labels.map((x,i)=>[x,counts[i]]),['合計',total]])}<div class="question-note">${labels[idx]}的相對次數是多少％？</div>`,answer:p,family:'relative',explanation:eStats('相對次數＝該組次數÷總次數。',[`${counts[idx]}÷${total}×100%＝${p}%`],'所有組別的相對次數相加應為 100%。',`${p}%`)});
 }
 function qTotalFromRelative(){
-  const p=pick([10,15,20,25,30,40]), total=pick([20,40,50,60]);
-  if(total*p%100!==0)return qTotalFromRelative();
-  const count=total*p/100;
-  return numberQuestion({label:"由相對次數反推總人數",html:`<div class="question-note">某社團一組有 ${count} 人，這一組的相對次數為 ${p}%。請問社團共有多少人？</div>`,answer:total,family:"relative",explanation:eStats("把相對次數寫成「該組人數／總人數」。",[`設總人數為 N，則 ${count} ÷ N＝${p/100}。`,`N＝${count} ÷ ${p/100}＝${total}。`],"百分比要先換成小數或分數再計算。",`${total} 人`) });
+  const total=pick([20,25,30,40,50,60,80,100,120]),div=pick([2,4,5,10]);
+  if(total%div)return qTotalFromRelative();
+  const count=rand(1,div-1)*(total/div),p=percent(count,total);
+  return numberQuestion({label:'由相對次數反推總人數',html:`<div class="question-note">某社團的其中一組有 ${count} 人，這一組占全體的 ${p}%。請問社團總共有多少人？</div>`,answer:total,family:'relative',explanation:eStats('相對次數＝該組人數÷總人數。',[`設總人數為 N，則 ${count}÷N＝${p}%。`,`N＝${count}÷${p/100}＝${total}。`],'求總人數要用已知人數除以所占比例。',`${total} 人`)});
 }
 function qMidpoint(){
-  const low=rand(3,8)*10, high=low+10, mid=(low+high)/2;
-  return numberQuestion({label:"找出組中點",html:`<div class="question-note">製作相對次數分配折線圖時，${low}～${high} 這一組的組中點是多少？</div>`,answer:mid,family:"relativeGraph",explanation:eStats("相對次數分配折線圖以各組的組中點作為橫坐標。",[`(${low}＋${high})÷2＝${mid}`],"不要用組上限或組下限當折點。",`${mid}`) });
+  const step=pick([5,10,20]),low=rand(4,12)*5,high=low+step,mid=(low+high)/2;
+  return numberQuestion({label:'找出組中點',html:`<div class="question-note">製作相對次數分配折線圖時，${low}～${high} 這一組的組中點是多少？</div>`,answer:mid,family:'relativeGraph',explanation:eStats('折點橫坐標使用組中點。',[`(${low}＋${high})÷2＝${mid}`],'組中點是上下限的平均數。',String(mid))});
 }
 function qRelativeCoordinate(){
-  const low=pick([40,50,60,70]), high=low+10, mid=(low+high)/2, p=pick([10,15,20,25,30,35,40]);
-  const vals=[`${mid}，${p}`,`${low}，${p}`,`${high}，${p}`,`${mid}，${100-p}`];
-  return choiceQuestion({label:"判讀相對次數折線圖折點",html:`<div class="question-note">${low}～${high} 分這一組的相對次數為 ${p}%。製作相對次數分配折線圖時，這個折點坐標應為何？</div>`,choices:vals.map((x,i)=>({value:String(i),text:`(${x})`})),answer:"0",family:"relativeGraph",explanation:eStats("橫坐標用組中點，縱坐標用相對次數。",[`組中點＝(${low}＋${high})÷2＝${mid}。`,`所以折點是 (${mid}，${p})。`],"相對次數折線圖不是使用組上限。",`(${mid}，${p})`) });
+  const step=pick([5,10]),low=rand(6,12)*5,high=low+step,mid=(low+high)/2,p=rand(2,12)*5;
+  const vals=[`(${mid}，${p})`,`(${low}，${p})`,`(${high}，${p})`,`(${mid}，${100-p})`];
+  return statChoice('判讀相對次數折線圖折點',`<div class="question-note">${low}～${high} 分這組的相對次數為 ${p}%。製作相對次數分配折線圖時，折點坐標應為何？</div>`,vals,0,'relativeGraph',eStats('橫坐標用組中點，縱坐標用相對次數。',[`組中點＝(${low}＋${high})÷2＝${mid}。`,`折點是 (${mid}，${p})。`],'不能把組下限當作組中點。',vals[0]));
 }
 function qRelativeGraphRead(){
-  const ps=shuffle([10,20,20,30,20]); const xs=[55,65,75,85,95]; const idx=rand(0,4);
-  return numberQuestion({label:"由折線圖讀相對次數",html:`${statChart(xs.map((x,i)=>[x,ps[i]]),{xMin:50,xMax:100,yMax:40,xStep:10,yStep:10,title:"相對次數分配折線圖"})}<div class="question-note">組中點 ${xs[idx]} 所對應這一組的相對次數是多少％？</div>`,answer:ps[idx],family:"relativeGraph",explanation:eStats("先找橫軸的組中點，再向上找到折線上的點。",[`x＝${xs[idx]} 時，縱坐標為 ${ps[idx]}。`],"折線上的縱坐標就是該組的相對次數。",`${ps[idx]}%`) });
+  const boundaries=statBoundaries(),xs=boundaries.slice(0,5).map((x,i)=>(x+boundaries[i+1])/2);
+  const units=statCounts(20,5,1),ps=units.map(x=>x*5),idx=rand(0,4);
+  const ymax=statYRange(Math.max(...ps)+5);
+  return numberQuestion({label:'由折線圖讀相對次數',html:`${statChart(xs.map((x,i)=>[x,ps[i]]),{xMin:boundaries[0],xMax:boundaries[5],yMax:ymax,xStep:boundaries[1]-boundaries[0],yStep:statStep(ymax),yLabel:'相對次數（%）',title:'相對次數分配折線圖'})}<div class="question-note">組中點 ${xs[idx]} 對應這組的相對次數為多少％？</div>`,answer:ps[idx],family:'relativeGraph',explanation:eStats('找到橫坐標，再讀取對應折點的縱坐標。',[`組中點 ${xs[idx]} 對應 ${ps[idx]}%。`],'整張圖的各組相對次數合計為 100%。',`${ps[idx]}%`)});
 }
-function cumulativeArray(counts){let s=0;return counts.map(x=>s+=x);}
 function qCumulativeTable(){
-  const counts=[rand(2,6),rand(3,8),rand(3,8),rand(2,7),rand(1,5)], cum=cumulativeArray(counts), idx=rand(1,4);
-  const ranges=["40～50","50～60","60～70","70～80","80～90"];
-  return numberQuestion({label:"完成累積次數分配表",html:`${statTable(["成績（分）","次數（人）","累積次數（人）"],ranges.map((r,i)=>[r,counts[i],i===idx?"？":cum[i]]))}<div class="question-note">表中的「？」是多少？</div>`,answer:cum[idx],family:"cum",explanation:eStats("累積次數要從第一組開始依序相加。",[`前 ${idx+1} 組次數相加＝${counts.slice(0,idx+1).join("＋")}＝${cum[idx]}。`],"累積次數最後一組一定等於總人數。",`${cum[idx]} 人`) });
+  const total=pick([25,30,35,40,45,50,60]),counts=statCounts(total),cum=cumulativeArray(counts),idx=rand(1,4),bs=statBoundaries();
+  const ranges=counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`);
+  return numberQuestion({label:'完成累積次數分配表',html:`${statTable(['成績（分）','次數（人）','累積次數（人）'],ranges.map((r,i)=>[r,counts[i],i===idx?'？':cum[i]]))}<div class="question-note">表中的「？」應填多少？</div>`,answer:cum[idx],family:'cum',explanation:eStats('累積次數是從第一組逐組相加。',[`前 ${idx+1} 組相加：${counts.slice(0,idx+1).join('＋')}＝${cum[idx]}。`],'最後一組的累積次數等於總人數。',`${cum[idx]} 人`)});
 }
 function qCumulativeBelow(){
-  const counts=[3,7,8,5,2], cum=cumulativeArray(counts), xs=[50,60,70,80,90,100], pts=[[50,0],...cum.map((v,i)=>[60+i*10,v])], idx=rand(1,4), boundary=60+(idx-1)*10;
-  return numberQuestion({label:"由累積次數折線圖求未達人數",html:`${statChart(pts,{xMin:50,xMax:100,yMax:25,xStep:10,yStep:5,yLabel:"累積次數（人）",title:"累積次數分配折線圖"})}<div class="question-note">成績未達 ${boundary+10} 分的人數是多少？</div>`,answer:cum[idx],family:"cum",explanation:eStats("累積次數折線圖在組上限的位置，表示未達該上限的累積人數。",[`在 ${boundary+10} 分的折點，累積次數是 ${cum[idx]}。`],"讀『未達』時直接讀該上限的累積值。",`${cum[idx]} 人`) });
+  const total=pick([25,30,35,40,45,50]),counts=statCounts(total),cum=cumulativeArray(counts),bs=statBoundaries(),idx=rand(0,4);
+  const pts=[[bs[0],0],...cum.map((v,i)=>[bs[i+1],v])],max=statYRange(total);
+  return numberQuestion({label:'由累積次數折線圖求未達人數',html:`${statChart(pts,{xMin:bs[0],xMax:bs[5],yMax:max,xStep:bs[1]-bs[0],yStep:statStep(max),yLabel:'累積次數（人）',title:'累積次數分配折線圖'})}<div class="question-note">成績未達 ${bs[idx+1]} 分的人數是多少？</div>`,answer:cum[idx],family:'cum',explanation:eStats('累積折線在組上限的縱坐標，表示未達該上限的人數。',[`在 ${bs[idx+1]} 分的折點讀得 ${cum[idx]} 人。`],'未達表示不包含上限。',`${cum[idx]} 人`)});
 }
 function qCumulativeAbove(){
-  const counts=[4,6,10,7,3], cum=cumulativeArray(counts), total=cum.at(-1), idx=rand(1,3), upper=50+idx*10;
-  return numberQuestion({label:"由累積次數求某分數以上人數",html:`${statTable(["成績","40～50","50～60","60～70","70～80","80～90"],[ ["累積次數",...cum] ])}<div class="question-note">成績 ${upper} 分以上（含）共有多少人？</div>`,answer:total-cum[idx],family:"cum",explanation:eStats("先找未達該下限的人數，再用總人數扣掉。",[`總人數＝${total}。`,`未達 ${upper} 分有 ${cum[idx]} 人。`,`${total}－${cum[idx]}＝${total-cum[idx]}。`],"『以上（含）』＝總數－『未達下限』。",`${total-cum[idx]} 人`) });
+  const total=pick([25,30,35,40,50,60]),counts=statCounts(total),cum=cumulativeArray(counts),bs=statBoundaries(),idx=rand(1,4),lower=bs[idx];
+  return numberQuestion({label:'由累積次數求某分數以上人數',html:`${statTable(['成績',...counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`)],[['累積次數',...cum]])}<div class="question-note">成績 ${lower} 分以上（含）共有多少人？</div>`,answer:total-cum[idx-1],family:'cum',explanation:eStats('用總人數扣掉未達下限的人數。',[`總人數＝${total}。`,`未達 ${lower} 分有 ${cum[idx-1]} 人。`,`${total}－${cum[idx-1]}＝${total-cum[idx-1]}。`],'以上（含）＝全體－未達。',`${total-cum[idx-1]} 人`)});
+}
+function statCumRelative(){
+  const counts=statCounts(20,5,1).map(n=>n*5);
+  return [0,...cumulativeArray(counts)];
 }
 function qCumRelativeBelow(){
-  const values=[10,20,45,70,90,100], xs=[40,50,60,70,80,90]; const idx=rand(1,4);
-  return numberQuestion({label:"由累積相對次數折線圖求百分比",html:`${statChart(xs.map((x,i)=>[x,values[i]]),{xMin:40,xMax:90,yMax:100,xStep:10,yStep:20,yLabel:"累積相對次數（%）",title:"累積相對次數分配折線圖"})}<div class="question-note">未達 ${xs[idx]} 的百分比是多少％？</div>`,answer:values[idx],family:"cumRelative",explanation:eStats("在累積相對次數圖上，某上限的縱坐標就是未達該上限的累積百分比。",[`讀取 x＝${xs[idx]} 的縱坐標，可得 ${values[idx]}%。`],"累積相對次數最後會到 100%。",`${values[idx]}%`) });
+  const vals=statCumRelative(),bs=statBoundaries(),idx=rand(1,4);
+  return numberQuestion({label:'由累積相對次數折線圖求百分比',html:`${statChart(bs.map((x,i)=>[x,vals[i]]),{xMin:bs[0],xMax:bs[5],yMax:100,xStep:bs[1]-bs[0],yStep:20,yLabel:'累積相對次數（%）',title:'累積相對次數分配折線圖'})}<div class="question-note">未達 ${bs[idx]} 分的資料占多少％？</div>`,answer:vals[idx],family:'cumRelative',explanation:eStats('累積相對次數折線的縱坐標，就是未達該組上限的比例。',[`x＝${bs[idx]} 的縱坐標是 ${vals[idx]}%。`],'最後一點應為 100%。',`${vals[idx]}%`)});
 }
 function qCumRelativeRange(){
-  const vals=[0,10,25,50,70,90,100], xs=[40,50,60,70,80,90,100], a=rand(1,4), b=rand(a+1,5), ans=vals[b]-vals[a];
-  return numberQuestion({label:"由累積相對次數求區間百分比",html:`${statChart(xs.map((x,i)=>[x,vals[i]]),{xMin:40,xMax:100,yMax:100,xStep:10,yStep:20,yLabel:"累積相對次數（%）",title:"累積相對次數分配折線圖"})}<div class="question-note">${xs[a]}～${xs[b]} 的資料占全部多少％？</div>`,answer:ans,family:"cumRelative",explanation:eStats("區間百分比＝較高上限的累積百分比－較低下限的累積百分比。",[`${vals[b]}%－${vals[a]}%＝${ans}%。`],"兩個累積值相減，才是中間這一段的比例。",`${ans}%`) });
+  const vals=statCumRelative(),bs=statBoundaries(),a=rand(0,3),b=rand(a+1,5),ans=vals[b]-vals[a];
+  return numberQuestion({label:'由累積相對次數求區間百分比',html:`${statChart(bs.map((x,i)=>[x,vals[i]]),{xMin:bs[0],xMax:bs[5],yMax:100,xStep:bs[1]-bs[0],yStep:20,yLabel:'累積相對次數（%）',title:'累積相對次數分配折線圖'})}<div class="question-note">${bs[a]} 分以上（含）、未達 ${bs[b]} 分的資料占全部多少％？</div>`,answer:ans,family:'cumRelative',explanation:eStats('區間的百分比＝終點累積百分比－起點累積百分比。',[`${vals[b]}%－${vals[a]}%＝${ans}%。`],'兩個累積值相減，得到中間區間。',`${ans}%`)});
 }
 function qCumRelativeCount(){
-  const total=pick([40,50,80,100]), below=pick([20,30,40,50,60]), ans=total*below/100;
-  return numberQuestion({label:"把累積百分比換成人數",html:`<div class="question-note">某校共有 ${total} 人。累積相對次數分配折線圖顯示「未達 60 分」為 ${below}%。請問未達 60 分有多少人？</div>`,answer:ans,family:"cumRelative",explanation:eStats("先把百分比換成小數，再乘總人數。",[`${total}×${below}%＝${total}×${below/100}＝${ans}。`],"人數應為整數；本題資料設計會得到整數。",`${ans} 人`) });
+  const total=pick([20,40,60,80,100,120]),p=rand(2,18)*5,ans=total*p/100,limit=pick([50,60,70,80]);
+  return numberQuestion({label:'把累積百分比換成人數',html:`<div class="question-note">某校共有 ${total} 人，累積相對次數資料顯示「未達 ${limit} 分」占 ${p}%。請問未達 ${limit} 分有多少人？</div>`,answer:ans,family:'cumRelative',explanation:eStats('人數＝總人數×累積相對次數。',[`${total}×${p}%＝${ans}（人）。`],'百分比要先換成小數再乘。',`${ans} 人`)});
 }
 function qSteepestInterval(){
-  const counts=shuffle([3,5,8,12,4]), cum=cumulativeArray(counts), pts=[[50,0],...cum.map((v,i)=>[60+i*10,v])], max=Math.max(...counts), idx=counts.indexOf(max), low=50+idx*10, high=low+10;
-  return choiceQuestion({label:"判讀累積折線圖最陡區段",html:`${statChart(pts,{xMin:50,xMax:100,yMax:cum.at(-1),xStep:10,yStep:Math.max(2,Math.ceil(cum.at(-1)/5)),yLabel:"累積次數（人）",title:"累積次數分配折線圖"})}<div class="question-note">哪一個組距的人數最多？</div>`,choices:[0,1,2,3,4].map(i=>({value:String(i),text:`${50+i*10}～${60+i*10}`})),answer:String(idx),family:"interpret",explanation:eStats("累積折線在某一組距上升得越多，表示該組新增的人數越多。",[`各段增加量中最大的是 ${max}，出現在 ${low}～${high}。`],"累積圖看的是『相鄰兩點的增加量』，不是直接看縱坐標最大值。",`${low}～${high}`) });
+  const total=pick([25,30,35,40,45,50]),bs=statBoundaries();
+  let counts=statCounts(total);let max=Math.max(...counts);
+  for(let tries=0;tries<30&&counts.filter(x=>x===max).length>1;tries++){counts=statCounts(total);max=Math.max(...counts);}
+  if(counts.filter(x=>x===max).length>1){const i=counts.indexOf(max);for(let j=0;j<counts.length;j++){if(j!==i&&counts[j]===max&&counts[j]>2){counts[i]++;counts[j]--;}}max=Math.max(...counts);}
+  const idx=counts.indexOf(max),cum=cumulativeArray(counts),pts=[[bs[0],0],...cum.map((v,i)=>[bs[i+1],v])],ymax=statYRange(total);
+  const opts=counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`);
+  return statChoice('判讀累積折線圖最陡區段',`${statChart(pts,{xMin:bs[0],xMax:bs[5],yMax:ymax,xStep:bs[1]-bs[0],yStep:statStep(ymax),yLabel:'累積次數（人）',title:'累積次數分配折線圖'})}<div class="question-note">哪一個組距的人數最多？</div>`,opts,idx,'interpret',eStats('相鄰兩折點的累積次數差，就是該組的人數。',[`各組次數為 ${counts.join('、')} 人。`,`最多是 ${max} 人，位於 ${opts[idx]}。`],'不是直接讀最高點，而是比較各段增加量。',opts[idx]));
 }
 function qCompareClasses(){
-  const totalA=25,totalB=30, highA=15, highB=20;
-  const pa=Math.round(highA/totalA*100), pb=Math.round(highB/totalB*100);
-  return choiceQuestion({label:"比較不同人數的兩組資料",html:`${statTable(["班級","全班人數","70 分以上人數"],[["甲班",totalA,highA],["乙班",totalB,highB]])}<div class="question-note">若要比較兩班 70 分以上的表現，哪一種說法較合理？</div>`,choices:[{value:"A",text:`甲班較高（${pa}%）`},{value:"B",text:`乙班較高（約 ${pb}%）`},{value:"same",text:"兩班完全相同"}],answer:pb>pa?"B":"A",family:"interpret",explanation:eStats("兩班人數不同時，用相對次數比較比直接比較人數更有意義。",[`甲班：${highA}/${totalA}×100%＝${pa}%。`,`乙班：${highB}/${totalB}×100%≈${pb}%。`],"不同母數要先換成比例再比較。",pb>pa?"乙班的相對次數較高":"甲班的相對次數較高") });
+  const aTotal=pick([20,25,30,35,40,45,50]),bTotal=pick([20,25,30,35,40,45,50]);
+  let aHigh=rand(Math.ceil(aTotal*.25),Math.floor(aTotal*.8));
+  let bHigh=rand(Math.ceil(bTotal*.25),Math.floor(bTotal*.8));
+  let pa=Math.round(aHigh/aTotal*1000)/10,pb=Math.round(bHigh/bTotal*1000)/10;
+  if(pa===pb)return qCompareClasses();
+  const threshold=pick([60,70,80]);
+  return statChoice('比較不同人數的兩組資料',`${statTable(['班級','全班人數',`${threshold} 分以上人數`],[['甲班',aTotal,aHigh],['乙班',bTotal,bHigh]])}<div class="question-note">比較兩班 ${threshold} 分以上的比例，哪一班較高？</div>`,['甲班','乙班','一樣高'],pa>pb?0:1,'interpret',eStats('不同班級人數應比較比例，不是只比較人數。',[`甲班：${aHigh}÷${aTotal}×100%≈${pa}%。`,`乙班：${bHigh}÷${bTotal}×100%≈${pb}%。`],'同時考慮分子與總人數。',pa>pb?'甲班':'乙班'));
 }
 function qGraphConcept(){
   const items=[
-    ["相對次數分配折線圖的折點，橫坐標通常使用哪個位置？",["組中點","組下限","任意位置"],"0","相對次數折線圖使用組中點。"],
-    ["累積次數分配折線圖的折點，橫坐標通常使用哪個位置？",["各組右端點（組上限）","各組中點","各組左端點"],"0","累積次數折線圖使用各組右端點。"],
-    ["一份資料各組相對次數的總和應為多少？",["100%","50%","資料組數"],"0","各組相對次數合計為 100%。"]
+    ['相對次數分配折線圖的折點，橫坐標應取哪裡？',['組中點','組下限','組上限'],0,'相對次數折線圖以組中點作橫坐標。'],
+    ['累積次數分配折線圖的折點，橫坐標應取哪裡？',['組上限','組中點','任意位置'],0,'累積折線圖取組上限。'],
+    ['一份資料各組相對次數相加應為多少？',['100%','50%','組數'],0,'合計為 100%。'],
+    ['累積次數分配表最後一組的累積次數等於什麼？',['總次數','第一組次數','總次數的一半'],0,'最後一組的累積次數等於總次數。'],
+    ['哪一張圖適合讀取「未達某分數」的總人數？',['累積次數分配折線圖','圓形圖','相對次數分配折線圖'],0,'累積次數圖直接顯示未達上限的人數。'],
+    ['由累積相對次數折線圖計算兩上限間的資料比例，應如何處理？',['兩個累積百分比相減','兩個累積百分比相加','兩個百分比相乘'],0,'用終點減起點。'],
+    ['相對次數和次數的差異，下列何者正確？',['相對次數代表比例','相對次數一定是整數人數','次數合計一定是100'],0,'相對次數是比例，次數是筆數。'],
+    ['兩班人數不同時，要比較達標表現，應優先比較什麼？',['達標比例','達標人數','班級名稱'],0,'比較母數不同的群體應換算比例。'],
+    ['累積次數分配折線圖上升最陡的一段表示什麼？',['該組次數較多','該組分數最高','該組總人數最少'],0,'相鄰兩點差值即該組次數。'],
+    ['相對次數為 0.25，換成百分比是多少？',['25%','2.5%','250%'],0,'0.25×100%＝25%。'],
+    ['一組次數為 8，總次數為 40，該組相對次數是多少？',['20%','40%','8%'],0,'8÷40×100%＝20%。'],
+    ['某組累積相對次數為 75%，代表什麼？',['未達該組上限者占75%','該組單獨占75%','超過上限者占75%'],0,'累積百分比是從起點累加到該組上限。']
   ];
   const q=pick(items);
-  return choiceQuestion({label:"統計圖表核心概念",html:`<div class="question-note">${q[0]}</div>`,choices:q[1].map((x,i)=>({value:String(i),text:x})),answer:q[2],family:"interpret",explanation:eStats("先辨認題目問的是哪一種分配表或折線圖。",[q[3]],"相對次數折線圖與累積折線圖的橫坐標取點方式不同。",q[1][Number(q[2])]) });
+  return statChoice('統計圖表核心概念',`<div class="question-note">${q[0]}</div>`,q[1],q[2],'interpret',eStats('先分辨一般次數、相對次數與累積次數。',[q[3]],'留意「累積」與「單組」的差異。',q[1][q[2]]));
 }
 function qAdvancedDamaged(){
-  return numberQuestion({label:"🔥 精熟題｜缺漏資料推理",html:`<div class="question-note">某班有 30 人。由累積相對次數折線圖可知：未達 55 公斤占 30%，未達 65 公斤占 70%。又已知 60～65 公斤的人數比 55～60 公斤多 6 人。請問 60～65 公斤有多少人？</div>`,answer:9,family:"advanced",explanation:eStats("先用兩個累積百分比相減，求 55～65 公斤的總人數。",[`55～65 公斤占 70%－30%＝40%。`,`30×40%＝12（人）。`,`設 60～65 公斤有 x 人，則 55～60 公斤有 x－6 人。`,`x＋(x－6)＝12，所以 2x＝18，x＝9。`],"累積相對次數的兩點相減，代表中間區間的相對次數。","9 人") });
+  const total=pick([20,30,40,50,60]),unit=total/10,chunk=rand(2,5),diff=rand(0,chunk)*2;
+  const midTotal=chunk*unit,delta=Math.min(diff,midTotal-2);
+  const lower=(midTotal-delta)/2,upper=(midTotal+delta)/2;
+  if(!Number.isInteger(lower)||lower<0||!Number.isInteger(upper))return qAdvancedDamaged();
+  const firstPct=rand(1,10-chunk)*10,secondPct=firstPct+chunk*10,base=pick([40,50,60]);
+  return numberQuestion({label:'🔥 精熟題｜缺漏資料推理',html:`<div class="question-note">某班有 ${total} 人。累積相對次數資料顯示：未達 ${base} 分占 ${firstPct}%，未達 ${base+20} 分占 ${secondPct}%。已知 ${base+10}～${base+20} 分的人數比 ${base}～${base+10} 分多 ${delta} 人，求 ${base+10}～${base+20} 分的人數。</div>`,answer:upper,family:'advanced',explanation:eStats('兩個累積百分比相減，再用兩組的人數差求解。',[`中間兩組共占 ${secondPct}－${firstPct}＝${chunk*10}%。`,`兩組共 ${total}×${chunk*10}%＝${midTotal} 人。`,`設較多人數為 x，則另一組為 x－${delta}。`,`x＋(x－${delta})＝${midTotal}，x＝${upper}。`],'累積資料相減才是區間資料。',`${upper} 人`)});
 }
 function qTableMissing(){
-  return numberQuestion({label:"🔥 精熟題｜表格缺漏",html:`${statTable(["金額","次數","累積次數","累積相對次數"],[["100～200",12,12,"24%"],["200～300","a","b","40%"]])}<div class="question-note">若第一組 12 人占全部 24%，請問 b＝？</div>`,answer:20,family:"advanced",explanation:eStats("先由第一組求總人數，再用 40% 求累積人數。",[`總人數＝12÷24%＝50。`,`b＝50×40%＝20。`],"累積相對次數 40% 對應的是前兩組合計人數。","20") });
+  const total=pick([40,50,60,80,100]),percent1=pick([10,20,25,30]),percent2=percent1+pick([10,20,25]);
+  if(percent2>=100||total*percent1%100!==0||total*percent2%100!==0)return qTableMissing();
+  const first=total*percent1/100,b=total*percent2/100,a=b-first,low=pick([100,200,300,400]),step=pick([50,100]);
+  return numberQuestion({label:'🔥 精熟題｜表格缺漏',html:`${statTable(['金額','次數','累積次數','累積相對次數'],[[`${low}～${low+step}`,first,first,`${percent1}%`],[`${low+step}～${low+2*step}`,'a','b',`${percent2}%`]])}<div class="question-note">第一組 ${first} 人占全體 ${percent1}%，求表中的 b。</div>`,answer:b,family:'advanced',explanation:eStats('先算總人數，再乘累積相對次數。',[`總人數＝${first}÷${percent1}%＝${total}。`,`b＝${total}×${percent2}%＝${b}。`],'b 是前兩組累積次數，不是第二組單獨次數。',String(b))});
 }
-
-function make5Relative(){return shuffle([qRelativePercent(),qRelativePercent(),qRelativePercent(),qRelativePercent(),qRelativePercent(),qTotalFromRelative(),qTotalFromRelative(),qTotalFromRelative(),qCompareClasses(),qGraphConcept()]);}
-function make5RelativeGraph(){return shuffle([qMidpoint(),qMidpoint(),qMidpoint(),qMidpoint(),qRelativeCoordinate(),qRelativeCoordinate(),qRelativeCoordinate(),qRelativeGraphRead(),qRelativeGraphRead(),qRelativeGraphRead()]);}
-function make5Cumulative(){return shuffle([qCumulativeTable(),qCumulativeTable(),qCumulativeTable(),qCumulativeTable(),qCumulativeTable(),qCumulativeBelow(),qCumulativeBelow(),qCumulativeAbove(),qCumulativeAbove(),qSteepestInterval()]);}
-function make5CumulativeRelative(){return shuffle([qCumRelativeBelow(),qCumRelativeBelow(),qCumRelativeBelow(),qCumRelativeRange(),qCumRelativeRange(),qCumRelativeRange(),qCumRelativeCount(),qCumRelativeCount(),qAdvancedDamaged(),qTableMissing()]);}
-function make5Interpret(){return shuffle([qSteepestInterval(),qSteepestInterval(),qSteepestInterval(),qCompareClasses(),qCompareClasses(),qCompareClasses(),qGraphConcept(),qGraphConcept(),qAdvancedDamaged(),qTableMissing()]);}
-function make5Comprehensive(){return shuffle([qRelativePercent(),qTotalFromRelative(),qMidpoint(),qRelativeGraphRead(),qCumulativeTable(),qCumulativeAbove(),qCumRelativeRange(),qCumRelativeCount(),qSteepestInterval(),pick([qAdvancedDamaged(),qTableMissing()])]);}
-
-
+// 仍沿用既有六模式、10題分布，僅將題目改成「生成時才呼叫」以便去重
+function make5Relative(){return [qRelativePercent,qRelativePercent,qRelativePercent,qRelativePercent,qRelativePercent,qTotalFromRelative,qTotalFromRelative,qTotalFromRelative,qCompareClasses,qGraphConcept];}
+function make5RelativeGraph(){return [qMidpoint,qMidpoint,qMidpoint,qMidpoint,qRelativeCoordinate,qRelativeCoordinate,qRelativeCoordinate,qRelativeGraphRead,qRelativeGraphRead,qRelativeGraphRead];}
+function make5Cumulative(){return [qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeBelow,qCumulativeBelow,qCumulativeAbove,qCumulativeAbove,qSteepestInterval];}
+function make5CumulativeRelative(){return [qCumRelativeBelow,qCumRelativeBelow,qCumRelativeBelow,qCumRelativeRange,qCumRelativeRange,qCumRelativeRange,qCumRelativeCount,qCumRelativeCount,qAdvancedDamaged,qTableMissing];}
+function make5Interpret(){return [qSteepestInterval,qSteepestInterval,qSteepestInterval,qCompareClasses,qCompareClasses,qCompareClasses,qGraphConcept,qGraphConcept,qAdvancedDamaged,qTableMissing];}
+function make5Comprehensive(){return [qRelativePercent,qTotalFromRelative,qMidpoint,qRelativeGraphRead,qCumulativeTable,qCumulativeAbove,qCumRelativeRange,qCumRelativeCount,qSteepestInterval,pick([qAdvancedDamaged,qTableMissing])];}
+// 使用實際題目文字與圖表數據當指紋，避免短時間重複相同題目。
+function statQuestionFingerprint(q){
+  const text=(q.html||'').replace(/\s+/g,' ').trim();
+  let h=2166136261;
+  for(let i=0;i<text.length;i++){h=Math.imul(h^text.charCodeAt(i),16777619);}
+  return (h>>>0).toString(36);
+}
 function createQuestions(selected){
-  const map={
-    relativeFrequency:make5Relative,
-    relativeGraph:make5RelativeGraph,
-    cumulativeFrequency:make5Cumulative,
-    cumulativeRelative:make5CumulativeRelative,
-    graphInterpretation:make5Interpret,
-    comprehensive:make5Comprehensive
-  };
-  return (map[selected]||make5Relative)();
+  const map={relativeFrequency:make5Relative,relativeGraph:make5RelativeGraph,cumulativeFrequency:make5Cumulative,cumulativeRelative:make5CumulativeRelative,graphInterpretation:make5Interpret,comprehensive:make5Comprehensive};
+  const factories=shuffle((map[selected]||make5Relative)()),key=`mathteach-stats-recent-v2:${selected}`;
+  let recent=[];
+  try{recent=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(recent))recent=[];}catch(e){}
+  const seen=new Set(),old=new Set(recent),questions=[],newIds=[];
+  for(const build of factories){
+    let q=null,fp='',fallback=null;
+    for(let tries=0;tries<120;tries++){
+      const candidate=build(),sig=statQuestionFingerprint(candidate);
+      if(seen.has(sig))continue;
+      if(!old.has(sig)){q=candidate;fp=sig;break;}
+      if(!fallback)fallback={q:candidate,fp:sig};
+    }
+    if(!q&&fallback){q=fallback.q;fp=fallback.fp;}
+    if(!q){q=build();fp=statQuestionFingerprint(q);}
+    seen.add(fp);newIds.push(fp);questions.push(q);
+  }
+  try{localStorage.setItem(key,JSON.stringify([...recent,...newIds].slice(-300)));}catch(e){}
+  return questions;
 }
 
 /*
