@@ -4908,9 +4908,9 @@ function makeRootCheck() {
   const square=a*candidate*candidate,linear=b*candidate;
   const substituted=square+linear+c;
   return choiceQuestion({
-    label:'判斷此數是否為方程式的一個根',
-    html:`${equationHTML(a,b,c)}<div class="question-note">x＝${candidate} 是否為此方程式的一個根？</div>`,
-    choices:[{value:'yes',text:'是方程式的根'},{value:'no',text:'不是方程式的根'}],
+    label:'將指定的 x 值代入，判斷方程式是否成立',
+    html:`${equationHTML(a,b,c)}<div class="question-note">當 x＝${candidate} 時，上面的方程式成立嗎？</div>`,
+    choices:[{value:'yes',text:'成立（是方程式的根）'},{value:'no',text:'不成立（不是方程式的根）'}],
     answer:isRoot?'yes':'no',method:'根的定義',
     explanation:[
       `將 x＝${candidate} 代入原方程式，負數必須使用括號。`,
@@ -5253,8 +5253,8 @@ function makePreFactored() {
   const eq1=`${q41LinearHTML(a,b)}＝0`;
   const eq2=`${q41LinearHTML(c,d)}＝0`;
   return rootsQuestion({
-    label:'請利用零乘積性質解方程式',
-    html:`<span class="math">${lhs}＝0</span>`,values,answerHTML:q41RootsHTML(values),method:'零乘積性質',
+    label:'請利用零乘積性質，求出 x 的值',
+    html:`<span class="math">${lhs}＝0</span><div class="question-note">求 x＝？</div>`,values,answerHTML:q41RootsHTML(values),method:'零乘積性質',
     explanation:[
       `題目已是乘積等於 0 的形式。${outer!==1?'因為前面的常數 '+outer+' 不等於 0，':''}利用零乘積性質，直接令各個一次因式等於 0，不必重新因式分解。`,
       `<div class="calculation-box math">${eq1}${repeated?'':`　或　${eq2}`}</div>`,
