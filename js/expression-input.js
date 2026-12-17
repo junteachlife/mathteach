@@ -1,885 +1,2104 @@
 /*
 ==================================================
-數學遊戲樂園｜ExpressionInput 共用輸入元件
-版本：5.1
+MathExpressionInput 共用數學運算式輸入元件
+版本：2.3.1（觸控負號修正）
 ==================================================
 
-支援：
+設計原則：
+- 介面只保留「一個答案框＋必要功能鍵」。
+- 數字、+、- 直接用鍵盤輸入。
+- 特殊符號才使用按鈕：√ 根號、分數、± 正負號、次方、x。
+- 次方是通用功能，可接在數字、x、括號、根號或其他完整底數後。
+- 分數內可以再插入根號；根號內也可以再插入分數。
+- 主答案框直接顯示正式數學排版。
+- 實際鍵盤輸入仍使用原生 input，避免 Android contenteditable 問題。
 
-1. number
-2. expression
-3. polynomial
-4. 整數係數
-5. 分數係數
-6. 最簡分數檢查
-7. 保留學生原始分子／分母
-8. 多項式等價比較
-9. 舊遊戲相容
-
-重要：
-
-requireSimplifiedFraction: true
-
-例如學生輸入：
-
-2 / 4
-
-不會自動變成：
-
-1 / 2
-
-validate() 會回傳提醒，
-要求學生自行約分後才能提交。
-
+編輯時直接使用可讀數學符號：
+√5
+(2√5)/(3)
+√((3)/(5))
+2√3+√7
 ==================================================
 */
 
 (function () {
-
   "use strict";
 
+  const PLACEHOLDER = "□";
 
-  /*
-  ==================================================
-  預設設定
-  ==================================================
-  */
-
-  const DEFAULT_OPTIONS = {
-
-    mountId:
-      "",
-
-
-    /*
-    模式
-    */
-
-    defaultMode:
-      "number",
-
-    allowNumber:
-      true,
-
-    allowExpression:
-      true,
-
-    allowPolynomial:
-      false,
-
+  const DEFAULTS = {
+    mountId: "",
+    placeholder: "請輸入答案",
+    allowRadical: true,
+    allowFraction: true,
+    allowPower: false,
+    allowVariable: false,
+    allowPlusMinus: false,
+    variable: "x",
 
     /*
-    Number
+    numeric-radical：
+      原本數值／根式模式
+
+    polynomial：
+      支援 x、多項式、括號、乘法、分數係數與任意整數次方
     */
-
-    numberPlaceholder:
-      "請輸入答案",
-
-    numberInputMode:
-      "numeric",
-
+    validationMode: "numeric-radical",
 
     /*
-    Expression
+    是否顯示元件內建的「系統判斷」預覽。
+    如果遊戲本身已有「目前答案」區塊，
+    可設為 false，避免出現兩個預覽視窗。
     */
-
-    baseOptions:
-      [
-        1,2,3,4,5,6,7,
-        8,9,10,11,12,13
-      ],
-
-    exponentOptions:
-      [
-        0,1,2,3,4,5,
-        6,7,8,9,10
-      ],
-
-    allowCustomBase:
-      true,
-
-    allowNegativeBase:
-      false,
-
-    allowZeroBase:
-      false,
-
-    maxTerms:
-      7,
-
-    operator:
-      "×",
-
-    // Opt-in: each expression connector can be chosen from a compact dropdown.
-    allowOperatorSelect: false,
-
-    requireAscendingBases:
-      false,
-
-    disallowDuplicateBases:
-      false,
-
-    omitExponentOne:
-      true,
-
+    showPreview: true,
 
     /*
-    Polynomial
+    外部遊戲可直接接收元件值改變通知，
+    不必只依賴原生 input event。
     */
-
-    polynomialVariable:
-      "x",
-
-    polynomialExponentOptions:
-      [
-        3,
-        2,
-        1,
-        0
-      ],
-
-    maxPolynomialTerms:
-      5,
-
-    allowNegativePolynomialCoefficient:
-      true,
-
-    allowZeroPolynomialCoefficient:
-      false,
-
-    allowFractionPolynomialCoefficient:
-      false,
-
+    onChange: null,
 
     /*
-    ★ 新功能
-
-    false：
-    學生輸入 2/4，
-    判定時可視為 1/2。
-
-    true：
-    學生必須自行輸入最簡分數。
-    2/4 不允許提交。
+    工具列順序可依遊戲調整。
     */
-
-    requireSimplifiedFraction:
-      false,
-
-
-    requireDescendingPowers:
-      false,
-
-    disallowDuplicatePowers:
-      false,
-
-    omitPolynomialCoefficientOne:
-      true,
-
-
-    /*
-    UI
-
-    compactPolynomialUI:
-    供需要「橫向線性輸入」的頁面使用。
-    預設 false，確保既有遊戲外觀不受影響。
-    */
-
-    compactPolynomialUI:
-      false,
-
-
-    /*
-    Theme
-    */
-
+    toolOrder: [
+      "radical",
+      "fraction",
+      "plusMinus",
+      "power",
+      "variable"
+    ],
+    requireSimplifiedRadical: true,
+    requireSimplifiedFraction: true,
+    requireRationalDenominator: true,
+    autoFocus: true,
     theme: {
-
-      primary:
-        "#1565c0",
-
-      light:
-        "#eef7ff",
-
-      border:
-        "#90caf9"
-    },
-
-
-    /*
-    Labels
-    */
-
-    labels: {
-
-      numberMode:
-        "一般答案",
-
-      expressionMode:
-        "標準形式",
-
-      polynomialMode:
-        "多項式",
-
-      numberLabel:
-        "請輸入答案",
-
-      expressionLabel:
-        "請輸入標準形式",
-
-      polynomialLabel:
-        "請輸入完整多項式",
-
-      baseLabel:
-        "選擇底數",
-
-      exponentLabel:
-        "選擇指數",
-
-      editLabel:
-        "編輯答案",
-
-      polynomialSignLabel:
-        "正負號",
-
-      polynomialCoefficientLabel:
-        "輸入係數",
-
-      polynomialExponentLabel:
-        "選擇這一項",
-
-      polynomialEditLabel:
-        "編輯多項式",
-
-      numeratorLabel:
-        "分子",
-
-      denominatorLabel:
-        "分母"
-    },
-
-
-    onChange:
-      null,
-
-    onModeChange:
-      null
+      primary: "#7b1fa2",
+      dark: "#4a148c",
+      light: "#f3e5f5",
+      border: "#ce93d8"
+    }
   };
 
-
-  /*
-  ==================================================
-  基本工具
-  ==================================================
-  */
-
-  function mergeOptions(
-    defaults,
-    options
-  ) {
-
-    return {
-
-      ...defaults,
-      ...options,
-
-      theme: {
-
-        ...defaults.theme,
-        ...(options.theme || {})
-      },
-
-      labels: {
-
-        ...defaults.labels,
-        ...(options.labels || {})
-      },
-
-      baseOptions:
-
-        Array.isArray(
-          options.baseOptions
-        )
-
-          ? [...options.baseOptions]
-
-          : [...defaults.baseOptions],
-
-
-      exponentOptions:
-
-        Array.isArray(
-          options.exponentOptions
-        )
-
-          ? [...options.exponentOptions]
-
-          : [...defaults.exponentOptions],
-
-
-      polynomialExponentOptions:
-
-        Array.isArray(
-          options.polynomialExponentOptions
-        )
-
-          ? [...options.polynomialExponentOptions]
-
-          : [...defaults.polynomialExponentOptions]
-    };
+  function escapeHTML(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
 
-  function gcd(
-    a,
-    b
-  ) {
+  const SUPERSCRIPT_DIGITS = {
+    "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴",
+    "5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"
+  };
 
-    a =
-      Math.abs(
-        Number(a)
-      );
+  function toSuperscriptDigits(value) {
+    return String(value ?? "")
+      .split("")
+      .map(ch => SUPERSCRIPT_DIGITS[ch] || "")
+      .join("");
+  }
 
+  function needsGrouping(source) {
+    source = String(source ?? "").trim();
 
-    b =
-      Math.abs(
-        Number(b)
-      );
-
-
-    while (
-      b !== 0
-    ) {
-
-      const temp =
-        b;
-
-      b =
-        a % b;
-
-      a =
-        temp;
+    if (!source) {
+      return false;
     }
 
+    let depth = 0;
+
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i];
+
+      if (ch === "(") {
+        depth++;
+      } else if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+      } else if (
+        depth === 0 &&
+        (
+          ch === "+" ||
+          ch === "±" ||
+          (
+            ch === "-" &&
+            i > 0
+          )
+        )
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(Math.trunc(Number(a) || 0));
+    b = Math.abs(Math.trunc(Number(b) || 0));
+
+    while (b) {
+      const t = a % b;
+      a = b;
+      b = t;
+    }
 
     return a || 1;
   }
 
+  function gcdMany(values) {
+    const nums = values
+      .map(v => Math.abs(Math.trunc(Number(v) || 0)))
+      .filter(v => v !== 0);
 
-  function isSimplifiedFraction(
-    numerator,
-    denominator
-  ) {
+    if (!nums.length) {
+      return 1;
+    }
 
-    numerator =
-      Number(
-        numerator
+    return nums.reduce((a, b) => gcd(a, b));
+  }
+
+  function largestSquareFactor(n) {
+    n = Math.abs(Math.trunc(Number(n)));
+
+    if (!Number.isFinite(n) || n <= 1) {
+      return 1;
+    }
+
+    let largest = 1;
+
+    for (let i = 2; i * i <= n; i++) {
+      const sq = i * i;
+
+      if (n % sq === 0) {
+        largest = sq;
+      }
+    }
+
+    return largest;
+  }
+
+  function simplifySquareRoot(n) {
+    n = Math.trunc(Number(n));
+
+    if (!Number.isFinite(n) || n < 0) {
+      return null;
+    }
+
+    if (n === 0) {
+      return {
+        coefficient: 0,
+        radicand: 1
+      };
+    }
+
+    const square =
+      largestSquareFactor(n);
+
+    return {
+      coefficient:
+        Math.sqrt(square),
+      radicand:
+        n / square
+    };
+  }
+
+  class Fraction {
+    constructor(numerator = 0, denominator = 1) {
+      numerator = Number(numerator);
+      denominator = Number(denominator);
+
+      if (
+        !Number.isInteger(numerator) ||
+        !Number.isInteger(denominator)
+      ) {
+        throw new Error("Fraction 只接受整數分子與分母。");
+      }
+
+      if (denominator === 0) {
+        throw new Error("分母不能是 0。");
+      }
+
+      if (denominator < 0) {
+        numerator *= -1;
+        denominator *= -1;
+      }
+
+      const d =
+        gcd(
+          Math.abs(numerator),
+          denominator
+        );
+
+      this.numerator =
+        numerator / d;
+
+      this.denominator =
+        denominator / d;
+    }
+
+    add(other) {
+      other = Fraction.from(other);
+
+      return new Fraction(
+        this.numerator * other.denominator +
+          other.numerator * this.denominator,
+        this.denominator * other.denominator
       );
+    }
 
-
-    denominator =
-      Number(
-        denominator
+    subtract(other) {
+      return this.add(
+        Fraction.from(other).negate()
       );
+    }
+
+    multiply(other) {
+      other = Fraction.from(other);
+
+      return new Fraction(
+        this.numerator * other.numerator,
+        this.denominator * other.denominator
+      );
+    }
+
+    divide(other) {
+      other = Fraction.from(other);
+
+      if (other.numerator === 0) {
+        throw new Error("不能除以 0。");
+      }
+
+      return new Fraction(
+        this.numerator * other.denominator,
+        this.denominator * other.numerator
+      );
+    }
+
+    negate() {
+      return new Fraction(
+        -this.numerator,
+        this.denominator
+      );
+    }
+
+    isZero() {
+      return this.numerator === 0;
+    }
+
+    isInteger() {
+      return this.denominator === 1;
+    }
+
+    equals(other) {
+      other = Fraction.from(other);
+
+      return (
+        this.numerator === other.numerator &&
+        this.denominator === other.denominator
+      );
+    }
+
+    static from(value) {
+      return value instanceof Fraction
+        ? value
+        : new Fraction(value, 1);
+    }
+  }
+
+  // Only guard native text insertion; do not change pasted or programmatic expressions.
+  function guardNativeMinus(input) {
+    if (!input) return;
+    const isMinus = ch => /^[-－−–—﹣‒]$/.test(ch);
+    let last = null;
+    input.addEventListener("blur", () => { last = null; });
+    input.addEventListener("beforeinput", event => {
+      if (event.isComposing || event.inputType !== "insertText" || !event.data) {
+        last = null;
+        return;
+      }
+      const data = Array.from(event.data);
+      if (!data.every(isMinus)) { last = null; return; }
+      const start = input.selectionStart, end = input.selectionEnd;
+      if (start == null || end == null) { last = null; return; }
+      const now = performance.now();
+      const duplicate = start === end && start > 0 &&
+        isMinus(input.value[start - 1]) && last &&
+        last.position === start && now - last.time < 120 &&
+        input.value === last.expected;
+      if (duplicate && event.cancelable) {
+        event.preventDefault();
+        last = null;
+        return;
+      }
+      if (data.length > 1 && event.cancelable) {
+        event.preventDefault();
+        input.setRangeText("-", start, end, "end");
+        last = null;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+      last = { position: start + 1, time: now,
+        expected: input.value.slice(0, start) + "-" + input.value.slice(end) };
+    });
+    // Normalize native minus variants in auxiliary fields as well.
+    input.addEventListener("input", event => {
+      if (event.isComposing) return;
+      const value = input.value.replace(/[－−–—﹣‒]/g, "-");
+      if (value !== input.value) {
+        const start = input.selectionStart, end = input.selectionEnd;
+        input.value = value;
+        if (start != null && end != null) input.setSelectionRange(start, end);
+      }
+    });
+  }
+
+  function normalizeEditableSource(raw) {
+    return String(raw ?? "")
+      .replace(/[＋﹢]/g, "+")
+      .replace(/[－−–—﹣‒]/g, "-")
+      .replace(/[×＊]/g, "*")
+      .replace(/[÷／]/g, "/")
+      .replace(/[ＸｘX]/g, "x")
+      .replace(/sqrt\s*/gi, "√")
+      .replace(/\s+/g, "");
+  }
 
 
-    if (
-      !Number.isInteger(numerator) ||
-      !Number.isInteger(denominator) ||
-      denominator === 0
-    ) {
+  function normalizeSource(raw) {
+    return String(raw ?? "")
+      .replace(/[＋﹢]/g, "+")
+      .replace(/[－−–—﹣‒]/g, "-")
+      .replace(/[×＊]/g, "*")
+      .replace(/[÷／]/g, "/")
+      .replace(/[ＸｘX]/g, "x")
+      .replace(/sqrt\s*/gi, "√")
+      .replace(
+        /[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
+        superscriptRun => {
+          const map = {
+            "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4",
+            "⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"
+          };
+
+          const digits =
+            [...superscriptRun]
+              .map(ch => map[ch] || "")
+              .join("");
+
+          return digits
+            ? `^(${digits})`
+            : "";
+        }
+      )
+      .replace(/\s+/g, "");
+  }
+
+  function tokenize(source) {
+    const tokens = [];
+    let i = 0;
+
+    while (i < source.length) {
+      const ch = source[i];
+
+      if (/\d/.test(ch)) {
+        let text = ch;
+        i++;
+
+        while (
+          i < source.length &&
+          /\d/.test(source[i])
+        ) {
+          text += source[i++];
+        }
+
+        tokens.push({
+          type: "number",
+          value: Number(text),
+          raw: text
+        });
+
+        continue;
+      }
+
+      if (
+        /[a-zA-Z]/.test(ch)
+      ) {
+        let word = ch;
+        i++;
+
+        while (
+          i < source.length &&
+          /[a-zA-Z]/.test(source[i])
+        ) {
+          word += source[i++];
+        }
+
+        tokens.push({
+          type: "word",
+          value: word.toLowerCase()
+        });
+
+        continue;
+      }
+
+      if (ch === PLACEHOLDER) {
+        tokens.push({
+          type: "placeholder",
+          value: ch
+        });
+        i++;
+        continue;
+      }
+
+      if (ch === "√") {
+        tokens.push({
+          type: "sqrtSymbol",
+          value: ch
+        });
+        i++;
+        continue;
+      }
+
+      if ("+-*/^(),±".includes(ch)) {
+        tokens.push({
+          type: ch,
+          value: ch
+        });
+        i++;
+        continue;
+      }
+
+      throw new Error(
+        `無法辨識的符號：${ch}`
+      );
+    }
+
+    tokens.push({
+      type: "eof",
+      value: ""
+    });
+
+    return tokens;
+  }
+
+  class Parser {
+    constructor(source, variable = "x") {
+      this.source =
+        normalizeSource(source);
+
+      this.variable =
+        String(variable || "x")
+          .toLowerCase();
+
+      this.tokens =
+        tokenize(this.source);
+
+      this.index = 0;
+    }
+
+    peek(offset = 0) {
+      return (
+        this.tokens[
+          this.index + offset
+        ] ||
+        {
+          type: "eof"
+        }
+      );
+    }
+
+    consume(type) {
+      const token =
+        this.peek();
+
+      if (
+        type &&
+        token.type !== type
+      ) {
+        throw new Error(
+          `預期 ${type}，但讀到 ${token.type}。`
+        );
+      }
+
+      this.index++;
+
+      return token;
+    }
+
+    match(type) {
+      if (
+        this.peek().type ===
+        type
+      ) {
+        this.index++;
+        return true;
+      }
 
       return false;
     }
 
-
-    /*
-    0 一律視為 0/1
-    */
-
-    if (
-      numerator === 0
-    ) {
-
+    isFactorStart(token = this.peek()) {
       return (
-        Math.abs(
-          denominator
-        ) === 1
+        token.type === "number" ||
+        token.type === "placeholder" ||
+        token.type === "sqrtSymbol" ||
+        token.type === "(" ||
+        (
+          token.type === "word" &&
+          [
+            "sqrt",
+            "frac",
+            this.variable
+          ].includes(
+            token.value
+          )
+        )
       );
     }
 
-
-    return (
-      gcd(
-        numerator,
-        denominator
-      ) === 1
-    );
-  }
-
-
-  function normalizeFraction(
-    numerator,
-    denominator = 1
-  ) {
-
-    numerator =
-      Number(
-        numerator
-      );
-
-
-    denominator =
-      Number(
-        denominator
-      );
-
-
-    if (
-      !Number.isFinite(numerator) ||
-      !Number.isFinite(denominator)
-    ) {
-
-      return {
-
-        numerator:
-          NaN,
-
-        denominator:
-          NaN
-      };
-    }
-
-
-    if (
-      denominator === 0
-    ) {
-
-      return {
-
-        numerator,
-
-        denominator:
-          0
-      };
-    }
-
-
-    if (
-      numerator === 0
-    ) {
-
-      return {
-
-        numerator:
-          0,
-
-        denominator:
-          1
-      };
-    }
-
-
-    if (
-      denominator < 0
-    ) {
-
-      numerator =
-        -numerator;
-
-      denominator =
-        -denominator;
-    }
-
-
-    const divisor =
-      gcd(
-        numerator,
-        denominator
-      );
-
-
-    return {
-
-      numerator:
-        numerator /
-        divisor,
-
-      denominator:
-        denominator /
-        divisor
-    };
-  }
-
-
-  function addFractions(
-    first,
-    second
-  ) {
-
-    return normalizeFraction(
-
-      first.numerator *
-        second.denominator +
-
-      second.numerator *
-        first.denominator,
-
-      first.denominator *
-        second.denominator
-    );
-  }
-
-
-  function subtractFractions(
-    first,
-    second
-  ) {
-
-    return addFractions(
-
-      first,
-
-      {
-        numerator:
-          -second.numerator,
-
-        denominator:
-          second.denominator
-      }
-    );
-  }
-
-
-  function multiplyFractions(
-    first,
-    second
-  ) {
-
-    return normalizeFraction(
-
-      first.numerator *
-        second.numerator,
-
-      first.denominator *
-        second.denominator
-    );
-  }
-
-
-  function divideFractions(
-    first,
-    second
-  ) {
-
-    return normalizeFraction(
-
-      first.numerator *
-        second.denominator,
-
-      first.denominator *
-        second.numerator
-    );
-  }
-
-
-  function multiplyFraction(
-    fraction,
-    multiplier
-  ) {
-
-    return normalizeFraction(
-
-      fraction.numerator *
-        multiplier,
-
-      fraction.denominator
-    );
-  }
-
-
-  function coefficientToFraction(
-    coefficient,
-    sign
-  ) {
-
-    if (
-      coefficient === null ||
-      coefficient === undefined
-    ) {
-
-      return null;
-    }
-
-
-    let result;
-
-
-    if (
-      typeof coefficient ===
-      "number"
-    ) {
-
-      result =
-        normalizeFraction(
-          coefficient,
-          1
-        );
-
-    } else if (
-      typeof coefficient ===
-      "object"
-    ) {
+    parse() {
+      const ast =
+        this.parseExpression();
 
       if (
-        coefficient.numerator === null ||
-        coefficient.numerator === undefined ||
-        coefficient.numerator === ""
+        this.peek().type !==
+        "eof"
+      ) {
+        throw new Error(
+          "答案後方還有無法辨識的內容。"
+        );
+      }
+
+      return ast;
+    }
+
+    parseExpression() {
+      let node =
+        this.parseTerm();
+
+      while (
+        this.peek().type === "+" ||
+        this.peek().type === "-" ||
+        this.peek().type === "±"
+      ) {
+        const op =
+          this.consume().type;
+
+        const right =
+          this.parseTerm();
+
+        node = {
+          type: "binary",
+          op,
+          left: node,
+          right
+        };
+      }
+
+      return node;
+    }
+
+    parseTerm() {
+      let node =
+        this.parseUnary();
+
+      while (true) {
+        if (
+          this.peek().type === "*" ||
+          this.peek().type === "/"
+        ) {
+          const op =
+            this.consume().type;
+
+          const right =
+            this.parseUnary();
+
+          node = {
+            type: "binary",
+            op,
+            left: node,
+            right
+          };
+
+          continue;
+        }
+
+        if (
+          this.isFactorStart(
+            this.peek()
+          )
+        ) {
+          const right =
+            this.parseUnary();
+
+          node = {
+            type: "binary",
+            op: "*",
+            implicit: true,
+            left: node,
+            right
+          };
+
+          continue;
+        }
+
+        break;
+      }
+
+      return node;
+    }
+
+    parseUnary() {
+      if (
+        this.match("+")
+      ) {
+        return {
+          type: "unary",
+          op: "+",
+          value:
+            this.parseUnary()
+        };
+      }
+
+      if (
+        this.match("-")
+      ) {
+        return {
+          type: "unary",
+          op: "-",
+          value:
+            this.parseUnary()
+        };
+      }
+
+      return this.parsePower();
+    }
+
+    parsePower() {
+      let node =
+        this.parsePrimary();
+
+      while (
+        this.match("^")
+      ) {
+        let exponent;
+
+        if (
+          this.match("(")
+        ) {
+          exponent =
+            this.parseExpression();
+
+          this.consume(")");
+        } else {
+          exponent =
+            this.parsePrimary();
+        }
+
+        node = {
+          type: "power",
+          base: node,
+          exponent
+        };
+      }
+
+      return node;
+    }
+
+    parsePrimary() {
+      const token =
+        this.peek();
+
+      if (
+        token.type ===
+        "number"
+      ) {
+        this.consume();
+
+        return {
+          type: "number",
+          value:
+            token.value
+        };
+      }
+
+      if (
+        token.type ===
+        "placeholder"
+      ) {
+        this.consume();
+
+        return {
+          type: "placeholder"
+        };
+      }
+
+      if (
+        token.type ===
+        "sqrtSymbol"
+      ) {
+        this.consume();
+
+        let value;
+
+        if (
+          this.match("(")
+        ) {
+          value =
+            this.parseExpression();
+
+          this.consume(")");
+        } else {
+          value =
+            this.parsePrimary();
+        }
+
+        return {
+          type: "sqrt",
+          value
+        };
+      }
+
+      if (
+        token.type ===
+        "word"
+      ) {
+        if (
+          token.value ===
+          this.variable
+        ) {
+          this.consume();
+
+          return {
+            type: "variable",
+            name:
+              this.variable
+          };
+        }
+
+        if (
+          token.value ===
+          "sqrt"
+        ) {
+          this.consume();
+          this.consume("(");
+
+          const value =
+            this.parseExpression();
+
+          this.consume(")");
+
+          return {
+            type: "sqrt",
+            value
+          };
+        }
+
+        if (
+          token.value ===
+          "frac"
+        ) {
+          this.consume();
+          this.consume("(");
+
+          const numerator =
+            this.parseExpression();
+
+          this.consume(",");
+
+          const denominator =
+            this.parseExpression();
+
+          this.consume(")");
+
+          return {
+            type: "fraction",
+            numerator,
+            denominator
+          };
+        }
+
+        throw new Error(
+          `不支援的文字：${token.value}`
+        );
+      }
+
+      if (
+        this.match("(")
+      ) {
+        const value =
+          this.parseExpression();
+
+        this.consume(")");
+
+        return {
+          type: "group",
+          value
+        };
+      }
+
+      throw new Error(
+        "答案尚未輸入完整。"
+      );
+    }
+  }
+
+
+  function containsPlusMinus(
+    ast
+  ) {
+
+    if (!ast) {
+      return false;
+    }
+
+    if (
+      ast.type === "binary" &&
+      ast.op === "±"
+    ) {
+      return true;
+    }
+
+    switch (
+      ast.type
+    ) {
+
+      case "group":
+      case "sqrt":
+      case "unary":
+
+        return containsPlusMinus(
+          ast.value
+        );
+
+      case "power":
+
+        return (
+          containsPlusMinus(
+            ast.base
+          ) ||
+          containsPlusMinus(
+            ast.exponent
+          )
+        );
+
+      case "fraction":
+
+        return (
+          containsPlusMinus(
+            ast.numerator
+          ) ||
+          containsPlusMinus(
+            ast.denominator
+          )
+        );
+
+      case "binary":
+
+        return (
+          containsPlusMinus(
+            ast.left
+          ) ||
+          containsPlusMinus(
+            ast.right
+          )
+        );
+
+      default:
+
+        return false;
+    }
+  }
+
+
+  function cloneAst(
+    ast
+  ) {
+
+    if (
+      typeof structuredClone ===
+      "function"
+    ) {
+      return structuredClone(
+        ast
+      );
+    }
+
+    return JSON.parse(
+      JSON.stringify(
+        ast
+      )
+    );
+  }
+
+
+  function expandPlusMinusAst(
+    ast
+  ) {
+
+    if (!ast) {
+      return [];
+    }
+
+    if (
+      ast.type === "binary" &&
+      ast.op === "±"
+    ) {
+
+      const leftBranches =
+        expandPlusMinusAst(
+          ast.left
+        );
+
+      const rightBranches =
+        expandPlusMinusAst(
+          ast.right
+        );
+
+      const results =
+        [];
+
+      for (
+        const left of
+        leftBranches
       ) {
 
-        return null;
+        for (
+          const right of
+          rightBranches
+        ) {
+
+          results.push({
+            type:
+              "binary",
+            op:
+              "+",
+            left:
+              cloneAst(
+                left
+              ),
+            right:
+              cloneAst(
+                right
+              )
+          });
+
+          results.push({
+            type:
+              "binary",
+            op:
+              "-",
+            left:
+              cloneAst(
+                left
+              ),
+            right:
+              cloneAst(
+                right
+              )
+          });
+        }
+      }
+
+      return results;
+    }
+
+
+    const expandChild =
+      child =>
+        expandPlusMinusAst(
+          child
+        );
+
+
+    switch (
+      ast.type
+    ) {
+
+      case "group":
+      case "sqrt":
+      case "unary": {
+
+        return expandChild(
+          ast.value
+        )
+          .map(
+            value => ({
+              ...cloneAst(
+                ast
+              ),
+              value
+            })
+          );
       }
 
 
-      result =
-        normalizeFraction(
+      case "power": {
 
-          Number(
-            coefficient.numerator
-          ),
+        const bases =
+          expandChild(
+            ast.base
+          );
 
-          coefficient.denominator === null ||
-          coefficient.denominator === undefined ||
-          coefficient.denominator === ""
+        const exponents =
+          expandChild(
+            ast.exponent
+          );
 
-            ? 1
+        const result =
+          [];
 
-            : Number(
-                coefficient.denominator
-              )
+        for (
+          const base of
+          bases
+        ) {
+
+          for (
+            const exponent of
+            exponents
+          ) {
+
+            result.push({
+              ...cloneAst(
+                ast
+              ),
+              base,
+              exponent
+            });
+          }
+        }
+
+        return result;
+      }
+
+
+      case "fraction": {
+
+        const numerators =
+          expandChild(
+            ast.numerator
+          );
+
+        const denominators =
+          expandChild(
+            ast.denominator
+          );
+
+        const result =
+          [];
+
+        for (
+          const numerator of
+          numerators
+        ) {
+
+          for (
+            const denominator of
+            denominators
+          ) {
+
+            result.push({
+              ...cloneAst(
+                ast
+              ),
+              numerator,
+              denominator
+            });
+          }
+        }
+
+        return result;
+      }
+
+
+      case "binary": {
+
+        const lefts =
+          expandChild(
+            ast.left
+          );
+
+        const rights =
+          expandChild(
+            ast.right
+          );
+
+        const result =
+          [];
+
+        for (
+          const left of
+          lefts
+        ) {
+
+          for (
+            const right of
+            rights
+          ) {
+
+            result.push({
+              ...cloneAst(
+                ast
+              ),
+              left,
+              right
+            });
+          }
+        }
+
+        return result;
+      }
+
+
+      default:
+
+        return [
+          cloneAst(
+            ast
+          )
+        ];
+    }
+  }
+
+
+  function containsPlaceholder(ast) {
+    if (!ast) {
+      return true;
+    }
+
+    switch (ast.type) {
+      case "placeholder":
+        return true;
+
+      case "number":
+      case "variable":
+        return false;
+
+      case "group":
+      case "sqrt":
+      case "unary":
+        return containsPlaceholder(
+          ast.value
         );
 
-    } else {
+      case "power":
+        return (
+          containsPlaceholder(
+            ast.base
+          ) ||
+          containsPlaceholder(
+            ast.exponent
+          )
+        );
 
+      case "fraction":
+        return (
+          containsPlaceholder(
+            ast.numerator
+          ) ||
+          containsPlaceholder(
+            ast.denominator
+          )
+        );
+
+      case "binary":
+        return (
+          containsPlaceholder(
+            ast.left
+          ) ||
+          containsPlaceholder(
+            ast.right
+          )
+        );
+
+      default:
+        return true;
+    }
+  }
+
+  function renderFraction(top, bottom) {
+    if (
+      window.RadicalDisplay?.fraction
+    ) {
+      return window.RadicalDisplay.fraction(
+        top,
+        bottom
+      );
+    }
+
+    return `
+      <span class="mei-fraction">
+        <span class="mei-fraction-top">${top}</span>
+        <span class="mei-fraction-bottom">${bottom}</span>
+      </span>
+    `;
+  }
+
+  function renderSqrt(content) {
+    if (
+      window.RadicalDisplay?.sqrt
+    ) {
+      return window.RadicalDisplay.sqrt(
+        content
+      );
+    }
+
+    return `
+      <span class="mei-fallback-root">
+        <span class="mei-fallback-root-sign">√</span>
+        <span class="mei-fallback-root-content">${content}</span>
+      </span>
+    `;
+  }
+
+  function renderAst(ast, parentPrecedence = 0) {
+    if (!ast) {
+      return "";
+    }
+
+    switch (ast.type) {
+      case "number":
+        return escapeHTML(
+          ast.value
+        );
+
+      case "placeholder":
+        return `<span class="mei-slot" aria-label="待輸入"></span>`;
+
+      case "variable":
+        return `<span class="mei-variable">${escapeHTML(ast.name)}</span>`;
+
+      case "group":
+        return `(${renderAst(ast.value, 0)})`;
+
+      case "sqrt":
+        return renderSqrt(
+          renderAst(
+            ast.value,
+            0
+          )
+        );
+
+      case "fraction":
+        return renderFraction(
+          renderAst(
+            ast.numerator,
+            0
+          ),
+          renderAst(
+            ast.denominator,
+            0
+          )
+        );
+
+      case "unary": {
+        const body =
+          renderAst(
+            ast.value,
+            4
+          );
+
+        return (
+          ast.op === "-"
+            ? `−${body}`
+            : body
+        );
+      }
+
+      case "power": {
+        const base =
+          renderAst(
+            ast.base,
+            4
+          );
+
+        const exponent =
+          renderAst(
+            ast.exponent,
+            0
+          );
+
+        return `${base}<sup>${exponent}</sup>`;
+      }
+
+      case "binary": {
+        const precedence =
+          ast.op === "+" ||
+          ast.op === "-" ||
+          ast.op === "±"
+            ? 1
+            : 2;
+
+        const left =
+          renderAst(
+            ast.left,
+            precedence
+          );
+
+        const right =
+          renderAst(
+            ast.right,
+            precedence + (
+              ast.op === "-" ||
+              ast.op === "/"
+                ? 1
+                : 0
+            )
+          );
+
+        let html;
+
+        if (
+          ast.op === "+"
+        ) {
+          html =
+            `${left}<span class="mei-op">＋</span>${right}`;
+        } else if (
+          ast.op === "-"
+        ) {
+          html =
+            `${left}<span class="mei-op">−</span>${right}`;
+        } else if (
+          ast.op === "±"
+        ) {
+          html =
+            `${left}<span class="mei-op mei-op--plus-minus">±</span>${right}`;
+        } else if (
+          ast.op === "/"
+        ) {
+          html =
+            renderFraction(
+              left,
+              right
+            );
+        } else {
+          const showMultiply =
+            !ast.implicit ||
+            (
+              ast.left?.type === "sqrt" &&
+              ast.right?.type === "sqrt"
+            ) ||
+            ast.left?.type === "fraction" ||
+            ast.right?.type === "fraction";
+
+          html =
+            `${left}${showMultiply ? '<span class="mei-op">×</span>' : ""}${right}`;
+        }
+
+        if (
+          precedence <
+          parentPrecedence
+        ) {
+          return `(${html})`;
+        }
+
+        return html;
+      }
+
+      default:
+        return "";
+    }
+  }
+
+  function cloneLinear(linear) {
+    const result =
+      new Map();
+
+    linear.forEach(
+      (coefficient, radicand) => {
+        result.set(
+          Number(radicand),
+          new Fraction(
+            coefficient.numerator,
+            coefficient.denominator
+          )
+        );
+      }
+    );
+
+    return result;
+  }
+
+  function addTerm(
+    target,
+    radicand,
+    coefficient
+  ) {
+    radicand =
+      Number(radicand);
+
+    coefficient =
+      Fraction.from(
+        coefficient
+      );
+
+    const old =
+      target.get(radicand) ||
+      new Fraction(0, 1);
+
+    const next =
+      old.add(
+        coefficient
+      );
+
+    if (
+      next.isZero()
+    ) {
+      target.delete(
+        radicand
+      );
+    } else {
+      target.set(
+        radicand,
+        next
+      );
+    }
+  }
+
+  function addLinear(a, b, sign = 1) {
+    const result =
+      cloneLinear(a);
+
+    b.forEach(
+      (coefficient, radicand) => {
+        addTerm(
+          result,
+          radicand,
+          sign === 1
+            ? coefficient
+            : coefficient.negate()
+        );
+      }
+    );
+
+    return result;
+  }
+
+  function multiplyLinear(a, b) {
+    const result =
+      new Map();
+
+    a.forEach(
+      (ca, ra) => {
+        b.forEach(
+          (cb, rb) => {
+            const productRadicand =
+              Number(ra) *
+              Number(rb);
+
+            const simplified =
+              simplifySquareRoot(
+                productRadicand
+              );
+
+            if (!simplified) {
+              throw new Error(
+                "目前不支援負數根號。"
+              );
+            }
+
+            const coefficient =
+              ca
+                .multiply(cb)
+                .multiply(
+                  new Fraction(
+                    simplified.coefficient,
+                    1
+                  )
+                );
+
+            addTerm(
+              result,
+              simplified.radicand,
+              coefficient
+            );
+          }
+        );
+      }
+    );
+
+    return result;
+  }
+
+  function scalarFromLinear(linear) {
+    if (
+      linear.size !== 1 ||
+      !linear.has(1)
+    ) {
       return null;
     }
 
+    return linear.get(1);
+  }
 
-    if (
-      sign !== undefined
-    ) {
 
-      result =
-        normalizeFraction(
+  /*
+  ==================================================
+  Polynomial mode
+  ==================================================
+  Map<exponent, Fraction>
+  ==================================================
+  */
 
-          Math.abs(
-            result.numerator
-          ) *
+  function normalizePolynomialMap(poly) {
+    const result =
+      new Map();
 
-          (
-            Number(sign) < 0
-              ? -1
-              : 1
-          ),
+    poly.forEach(
+      (coefficient, exponent) => {
+        coefficient =
+          Fraction.from(
+            coefficient
+          );
 
-          result.denominator
-        );
-    }
+        exponent =
+          Number(
+            exponent
+          );
 
+        if (
+          !coefficient.isZero()
+        ) {
+          result.set(
+            exponent,
+            coefficient
+          );
+        }
+      }
+    );
 
     return result;
   }
 
 
-  function fractionToCompatibleCoefficient(
-    fraction
-  ) {
-
-    const normalized =
-      normalizeFraction(
-
-        fraction.numerator,
-        fraction.denominator
-      );
-
-
-    if (
-      normalized.denominator ===
-      1
-    ) {
-
-      return normalized.numerator;
-    }
-
-
-    return {
-
-      numerator:
-        normalized.numerator,
-
-      denominator:
-        normalized.denominator
-    };
-  }
-
-
-  function isCoefficientEmpty(
-    coefficient
-  ) {
-
-    if (
-      coefficient === null ||
-      coefficient === undefined
-    ) {
-
-      return true;
-    }
-
-
-    if (
-      typeof coefficient ===
-      "object"
-    ) {
-
-      return (
-
-        coefficient.numerator === null ||
-
-        coefficient.numerator === undefined ||
-
-        coefficient.numerator === ""
-      );
-    }
-
-
-    return false;
-  }
-
-
-  function cloneCoefficient(
-    coefficient
-  ) {
-
-    if (
-      coefficient &&
-      typeof coefficient ===
-      "object"
-    ) {
-
-      return {
-
-        ...coefficient
-      };
-    }
-
-
-    return coefficient;
-  }
-
-
-  /*
-  ==================================================
-  Polynomial utils
-  ==================================================
-  */
-
-  function normalizePolynomialTermsAsFractions(
-    terms
-  ) {
-
-    if (
-      !Array.isArray(
-        terms
-      )
-    ) {
-
-      return [];
-    }
-
-
-    const map =
+  function polynomialConstant(value) {
+    const result =
       new Map();
 
+    const coefficient =
+      Fraction.from(
+        value
+      );
 
-    for (
-      const term of
-      terms
+    if (
+      !coefficient.isZero()
     ) {
-
-      if (
-        isCoefficientEmpty(
-          term.coefficient
-        )
-      ) {
-
-        continue;
-      }
-
-
-      const exponent =
-        Number(
-          term.exponent
-        );
-
-
-      if (
-        !Number.isInteger(
-          exponent
-        ) ||
-        exponent < 0
-      ) {
-
-        continue;
-      }
-
-
-      const coefficient =
-        coefficientToFraction(
-
-          term.coefficient,
-          term.sign
-        );
-
-
-      if (
-        !coefficient ||
-        coefficient.denominator === 0
-      ) {
-
-        continue;
-      }
-
-
-      const previous =
-        map.get(
-          exponent
-        ) ||
-
-        {
-          numerator:
-            0,
-
-          denominator:
-            1
-        };
-
-
-      map.set(
-
-        exponent,
-
-        addFractions(
-          previous,
-          coefficient
-        )
+      result.set(
+        0,
+        coefficient
       );
     }
 
+    return result;
+  }
+
+
+  function polynomialVariable() {
+    return new Map([
+      [
+        1,
+        new Fraction(
+          1,
+          1
+        )
+      ]
+    ]);
+  }
+
+
+  function addPolynomial(
+    a,
+    b,
+    sign = 1
+  ) {
+    const result =
+      new Map();
+
+    a.forEach(
+      (coefficient, exponent) => {
+        result.set(
+          exponent,
+          Fraction.from(
+            coefficient
+          )
+        );
+      }
+    );
+
+    b.forEach(
+      (coefficient, exponent) => {
+        const old =
+          result.get(
+            exponent
+          ) ||
+          new Fraction(
+            0,
+            1
+          );
+
+        const next =
+          sign === 1
+            ? old.add(
+                coefficient
+              )
+            : old.subtract(
+                coefficient
+              );
+
+        if (
+          next.isZero()
+        ) {
+          result.delete(
+            exponent
+          );
+        } else {
+          result.set(
+            exponent,
+            next
+          );
+        }
+      }
+    );
+
+    return normalizePolynomialMap(
+      result
+    );
+  }
+
+
+  function multiplyPolynomial(
+    a,
+    b
+  ) {
+    const result =
+      new Map();
+
+    a.forEach(
+      (
+        coefficientA,
+        exponentA
+      ) => {
+
+        b.forEach(
+          (
+            coefficientB,
+            exponentB
+          ) => {
+
+            const exponent =
+              Number(
+                exponentA
+              ) +
+              Number(
+                exponentB
+              );
+
+            const old =
+              result.get(
+                exponent
+              ) ||
+              new Fraction(
+                0,
+                1
+              );
+
+            const next =
+              old.add(
+                coefficientA
+                  .multiply(
+                    coefficientB
+                  )
+              );
+
+            if (
+              next.isZero()
+            ) {
+              result.delete(
+                exponent
+              );
+            } else {
+              result.set(
+                exponent,
+                next
+              );
+            }
+          }
+        );
+      }
+    );
+
+    return normalizePolynomialMap(
+      result
+    );
+  }
+
+
+  function dividePolynomialByScalar(
+    polynomial,
+    scalar
+  ) {
+    scalar =
+      Fraction.from(
+        scalar
+      );
+
+    if (
+      scalar.isZero()
+    ) {
+      throw new Error(
+        "分母不能是 0。"
+      );
+    }
+
+    const result =
+      new Map();
+
+    polynomial.forEach(
+      (
+        coefficient,
+        exponent
+      ) => {
+        result.set(
+          exponent,
+          coefficient.divide(
+            scalar
+          )
+        );
+      }
+    );
+
+    return normalizePolynomialMap(
+      result
+    );
+  }
+
+
+  function scalarFromPolynomial(
+    polynomial
+  ) {
+    polynomial =
+      normalizePolynomialMap(
+        polynomial
+      );
+
+    if (
+      polynomial.size ===
+      0
+    ) {
+      return new Fraction(
+        0,
+        1
+      );
+    }
+
+    if (
+      polynomial.size !==
+      1 ||
+      !polynomial.has(
+        0
+      )
+    ) {
+      return null;
+    }
+
+    return polynomial.get(
+      0
+    );
+  }
+
+
+  function polynomialPower(
+    base,
+    exponent
+  ) {
+    exponent =
+      Number(
+        exponent
+      );
+
+    if (
+      !Number.isInteger(
+        exponent
+      ) ||
+      exponent < 0 ||
+      exponent > 12
+    ) {
+      throw new Error(
+        "次方目前支援 0～12 的整數。"
+      );
+    }
+
+    let result =
+      polynomialConstant(
+        1
+      );
+
+    let current =
+      normalizePolynomialMap(
+        base
+      );
+
+    let power =
+      exponent;
+
+    while (
+      power >
+      0
+    ) {
+      if (
+        power %
+        2 ===
+        1
+      ) {
+        result =
+          multiplyPolynomial(
+            result,
+            current
+          );
+      }
+
+      power =
+        Math.floor(
+          power /
+          2
+        );
+
+      if (
+        power >
+        0
+      ) {
+        current =
+          multiplyPolynomial(
+            current,
+            current
+          );
+      }
+    }
+
+    return result;
+  }
+
+
+  function polynomialize(ast) {
+    switch (
+      ast.type
+    ) {
+
+      case "number":
+
+        return polynomialConstant(
+          new Fraction(
+            ast.value,
+            1
+          )
+        );
+
+
+      case "variable":
+
+        return polynomialVariable();
+
+
+      case "group":
+
+        return polynomialize(
+          ast.value
+        );
+
+
+      case "unary": {
+
+        const inner =
+          polynomialize(
+            ast.value
+          );
+
+        if (
+          ast.op === "+"
+        ) {
+          return inner;
+        }
+
+        return multiplyPolynomial(
+          polynomialConstant(
+            new Fraction(
+              -1,
+              1
+            )
+          ),
+          inner
+        );
+      }
+
+
+      case "fraction": {
+
+        const numerator =
+          polynomialize(
+            ast.numerator
+          );
+
+        const denominator =
+          polynomialize(
+            ast.denominator
+          );
+
+        const scalar =
+          scalarFromPolynomial(
+            denominator
+          );
+
+        if (
+          !scalar
+        ) {
+          throw new Error(
+            "多項式分母目前只能是數值。"
+          );
+        }
+
+        return dividePolynomialByScalar(
+          numerator,
+          scalar
+        );
+      }
+
+
+      case "binary": {
+
+        const left =
+          polynomialize(
+            ast.left
+          );
+
+        const right =
+          polynomialize(
+            ast.right
+          );
+
+        if (
+          ast.op === "+"
+        ) {
+          return addPolynomial(
+            left,
+            right,
+            1
+          );
+        }
+
+        if (
+          ast.op === "-"
+        ) {
+          return addPolynomial(
+            left,
+            right,
+            -1
+          );
+        }
+
+        if (
+          ast.op === "*"
+        ) {
+          return multiplyPolynomial(
+            left,
+            right
+          );
+        }
+
+        if (
+          ast.op === "/"
+        ) {
+          const scalar =
+            scalarFromPolynomial(
+              right
+            );
+
+          if (
+            !scalar
+          ) {
+            throw new Error(
+              "多項式分母目前只能是數值。"
+            );
+          }
+
+          return dividePolynomialByScalar(
+            left,
+            scalar
+          );
+        }
+
+        throw new Error(
+          "目前不支援這個多項式運算。"
+        );
+      }
+
+
+      case "power": {
+
+        const exponentPolynomial =
+          polynomialize(
+            ast.exponent
+          );
+
+        const exponentFraction =
+          scalarFromPolynomial(
+            exponentPolynomial
+          );
+
+        if (
+          !exponentFraction ||
+          !exponentFraction.isInteger()
+        ) {
+          throw new Error(
+            "次方請輸入整數。"
+          );
+        }
+
+        return polynomialPower(
+          polynomialize(
+            ast.base
+          ),
+          exponentFraction.numerator
+        );
+      }
+
+
+      case "sqrt":
+
+        throw new Error(
+          "這個題型目前不需要根號。"
+        );
+
+
+      case "placeholder":
+
+        throw new Error(
+          "答案尚未輸入完整。"
+        );
+
+
+      default:
+
+        throw new Error(
+          "目前無法解析這個多項式答案。"
+        );
+    }
+  }
+
+
+  function polynomialMapToTerms(
+    polynomial
+  ) {
 
     return [
-      ...map.entries()
+      ...normalizePolynomialMap(
+        polynomial
+      )
+        .entries()
     ]
-
       .map(
         (
           [
@@ -887,5147 +2106,2104 @@ validate() 會回傳提醒，
             coefficient
           ]
         ) => ({
-
           exponent:
             Number(
               exponent
             ),
 
-          coefficient:
-            normalizeFraction(
+          numerator:
+            coefficient.numerator,
 
+          denominator:
+            coefficient.denominator,
+
+          coefficient: {
+            numerator:
               coefficient.numerator,
+            denominator:
               coefficient.denominator
-            )
+          }
         })
       )
-
-      .filter(
-        term =>
-          term.coefficient.numerator !==
-          0
-      )
-
       .sort(
         (
-          first,
-          second
+          a,
+          b
         ) =>
-          second.exponent -
-          first.exponent
+          b.exponent -
+          a.exponent
       );
   }
 
 
-  function normalizePolynomialTerms(
-    terms
+  /*
+  判斷「有沒有真的寫成乘積／次方形式」。
+  防止學生直接把原多項式照抄回去。
+  */
+  function isFactorizedAst(
+    ast
   ) {
 
-    return normalizePolynomialTermsAsFractions(
-      terms
-    )
-
-      .map(
-        term => ({
-
-          exponent:
-            term.exponent,
-
-          coefficient:
-            fractionToCompatibleCoefficient(
-              term.coefficient
-            )
-        })
-      );
-  }
-
-
-  function arePolynomialsEqual(
-    first,
-    second
-  ) {
-
-    const a =
-      normalizePolynomialTermsAsFractions(
-        first
-      );
-
-
-    const b =
-      normalizePolynomialTermsAsFractions(
-        second
-      );
-
-
-    if (
-      a.length !==
-      b.length
-    ) {
-
+    if (!ast) {
       return false;
     }
 
-
-    return a.every(
-      (
-        term,
-        index
-      ) => (
-
-        term.exponent ===
-          b[index].exponent &&
-
-        term.coefficient.numerator ===
-          b[index].coefficient.numerator &&
-
-        term.coefficient.denominator ===
-          b[index].coefficient.denominator
-      )
-    );
-  }
-
-
-  /*
-  ==================================================
-  HTML 顯示
-  ==================================================
-  */
-
-  function escapeHtml(
-    value
-  ) {
-
-    return String(
-      value
-    )
-
-      .replace(
-        /&/g,
-        "&amp;"
-      )
-
-      .replace(
-        /</g,
-        "&lt;"
-      )
-
-      .replace(
-        />/g,
-        "&gt;"
-      )
-
-      .replace(
-        /"/g,
-        "&quot;"
-      )
-
-      .replace(
-        /'/g,
-        "&#039;"
-      );
-  }
-
-
-  function fractionToHtml(
-    fraction
-  ) {
-
-    const value =
-      normalizeFraction(
-
-        Math.abs(
-          fraction.numerator
-        ),
-
-        fraction.denominator
-      );
-
-
     if (
-      value.denominator === 1
+      ast.type ===
+      "group"
     ) {
-
-      return String(
-        value.numerator
+      return isFactorizedAst(
+        ast.value
       );
     }
 
+    if (
+      ast.type ===
+      "unary"
+    ) {
+      return isFactorizedAst(
+        ast.value
+      );
+    }
 
-    return `
+    if (
+      ast.type ===
+      "binary" &&
+      ast.op === "*"
+    ) {
+      return true;
+    }
 
-      <span class="expression-input__inline-fraction">
+    if (
+      ast.type ===
+      "power"
+    ) {
+      try {
+        const exponentPolynomial =
+          polynomialize(
+            ast.exponent
+          );
 
-        <span>
-          ${value.numerator}
-        </span>
+        const scalar =
+          scalarFromPolynomial(
+            exponentPolynomial
+          );
 
-        <span>
-          ${value.denominator}
-        </span>
+        return Boolean(
+          scalar &&
+          scalar.isInteger() &&
+          scalar.numerator >= 2
+        );
+      } catch (_) {
+        return false;
+      }
+    }
 
-      </span>
-    `;
+    return false;
   }
 
 
-  function polynomialTermsToHtml(
-    terms,
-    variable = "x",
-    options = {}
-  ) {
+  function linearize(ast) {
+    switch (ast.type) {
+      case "number": {
+        const result =
+          new Map();
 
-    const normalized =
-      normalizePolynomialTermsAsFractions(
-        terms
-      );
+        addTerm(
+          result,
+          1,
+          new Fraction(
+            ast.value,
+            1
+          )
+        );
 
+        return result;
+      }
 
-    if (
-      !normalized.length
-    ) {
+      case "group":
+        return linearize(
+          ast.value
+        );
 
-      return "0";
-    }
+      case "unary": {
+        const inner =
+          linearize(
+            ast.value
+          );
 
+        if (
+          ast.op === "+"
+        ) {
+          return inner;
+        }
 
-    return normalized
-      .map(
-        (
-          term,
-          index
-        ) => {
+        const result =
+          new Map();
 
-          const negative =
-            term.coefficient.numerator <
-            0;
-
-
-          const sign =
-
-            index === 0
-
-              ? (
-                  negative
-                    ? "−"
-                    : ""
-                )
-
-              : (
-                  negative
-                    ? " − "
-                    : " ＋ "
-                );
-
-
-          const absolute =
-            normalizeFraction(
-
-              Math.abs(
-                term.coefficient.numerator
-              ),
-
-              term.coefficient.denominator
+        inner.forEach(
+          (coefficient, radicand) => {
+            addTerm(
+              result,
+              radicand,
+              coefficient.negate()
             );
+          }
+        );
 
+        return result;
+      }
 
-          if (
-            term.exponent ===
-            0
-          ) {
+      case "sqrt": {
+        const inner =
+          linearize(
+            ast.value
+          );
 
-            return (
-              sign +
-              fractionToHtml(
-                absolute
+        const scalar =
+          scalarFromLinear(
+            inner
+          );
+
+        if (
+          !scalar ||
+          !scalar.isInteger() ||
+          scalar.numerator < 0
+        ) {
+          throw new Error(
+            "根號內目前請輸入可判定的非負整數。"
+          );
+        }
+
+        const simplified =
+          simplifySquareRoot(
+            scalar.numerator
+          );
+
+        const result =
+          new Map();
+
+        addTerm(
+          result,
+          simplified.radicand,
+          new Fraction(
+            simplified.coefficient,
+            1
+          )
+        );
+
+        return result;
+      }
+
+      case "fraction": {
+        const numerator =
+          linearize(
+            ast.numerator
+          );
+
+        const denominator =
+          linearize(
+            ast.denominator
+          );
+
+        const scalar =
+          scalarFromLinear(
+            denominator
+          );
+
+        if (
+          !scalar
+        ) {
+          throw new Error(
+            "分母仍含根號或多個項，請先完成有理化。"
+          );
+        }
+
+        if (
+          scalar.isZero()
+        ) {
+          throw new Error(
+            "分母不能是 0。"
+          );
+        }
+
+        const result =
+          new Map();
+
+        numerator.forEach(
+          (coefficient, radicand) => {
+            addTerm(
+              result,
+              radicand,
+              coefficient.divide(
+                scalar
               )
             );
           }
+        );
 
+        return result;
+      }
 
-          const coefficientIsOne =
+      case "binary": {
+        const left =
+          linearize(
+            ast.left
+          );
 
-            absolute.numerator === 1 &&
-            absolute.denominator === 1;
+        const right =
+          linearize(
+            ast.right
+          );
 
-
-          const coefficientHtml =
-
-            coefficientIsOne &&
-            options.omitCoefficientOne !== false
-
-              ? ""
-
-              : fractionToHtml(
-                  absolute
-                );
-
-
-          return (
-
-            sign +
-
-            coefficientHtml +
-
-            escapeHtml(
-              variable
-            ) +
-
-            (
-              term.exponent === 1
-
-                ? ""
-
-                : `<sup>${term.exponent}</sup>`
-            )
+        if (
+          ast.op === "+"
+        ) {
+          return addLinear(
+            left,
+            right,
+            1
           );
         }
-      )
 
-      .join("");
-  }
+        if (
+          ast.op === "-"
+        ) {
+          return addLinear(
+            left,
+            right,
+            -1
+          );
+        }
 
+        if (
+          ast.op === "*"
+        ) {
+          return multiplyLinear(
+            left,
+            right
+          );
+        }
 
-  function polynomialTermsToPlain(
-    terms,
-    variable = "x"
-  ) {
-
-    const normalized =
-      normalizePolynomialTermsAsFractions(
-        terms
-      );
-
-
-    if (
-      !normalized.length
-    ) {
-
-      return "0";
-    }
-
-
-    return normalized
-
-      .map(
-        (
-          term,
-          index
-        ) => {
-
-          const negative =
-            term.coefficient.numerator <
-            0;
-
-
-          const sign =
-
-            index === 0
-
-              ? (
-                  negative
-                    ? "-"
-                    : ""
-                )
-
-              : (
-                  negative
-                    ? "-"
-                    : "+"
-                );
-
-
-          const absolute =
-            normalizeFraction(
-
-              Math.abs(
-                term.coefficient.numerator
-              ),
-
-              term.coefficient.denominator
+        if (
+          ast.op === "/"
+        ) {
+          const scalar =
+            scalarFromLinear(
+              right
             );
 
-
-          const coefficientText =
-
-            absolute.denominator === 1
-
-              ? String(
-                  absolute.numerator
-                )
-
-              : `${absolute.numerator}/${absolute.denominator}`;
-
-
-          if (
-            term.exponent === 0
-          ) {
-
-            return (
-              sign +
-              coefficientText
+          if (!scalar) {
+            throw new Error(
+              "分母仍含根號或多個項，請先完成有理化。"
             );
           }
 
-
-          const coefficientIsOne =
-
-            absolute.numerator === 1 &&
-            absolute.denominator === 1;
-
-
-          return (
-
-            sign +
-
-            (
-              coefficientIsOne
-                ? ""
-                : coefficientText
-            ) +
-
-            variable +
-
-            (
-              term.exponent === 1
-                ? ""
-                : `^${term.exponent}`
-            )
-          );
-        }
-      )
-
-      .join("");
-  }
-
-
-  /*
-  ==================================================
-  Expression utils
-  ==================================================
-  */
-
-  function toSuperscript(
-    value
-  ) {
-
-    const map = {
-
-      "-":
-        "⁻",
-
-      0:
-        "⁰",
-
-      1:
-        "¹",
-
-      2:
-        "²",
-
-      3:
-        "³",
-
-      4:
-        "⁴",
-
-      5:
-        "⁵",
-
-      6:
-        "⁶",
-
-      7:
-        "⁷",
-
-      8:
-        "⁸",
-
-      9:
-        "⁹"
-    };
-
-
-    return String(
-      value
-    )
-
-      .split("")
-
-      .map(
-        character =>
-          map[character] ||
-          character
-      )
-
-      .join("");
-  }
-
-
-  function termsToHtml(
-    terms,
-    operator = "×",
-    omitExponentOne = true
-  ) {
-
-    return terms
-
-      .map(
-        term => {
-
           if (
-            term.exponent === 1 &&
-            omitExponentOne
+            scalar.isZero()
           ) {
-
-            return String(
-              term.base
+            throw new Error(
+              "分母不能是 0。"
             );
           }
 
+          const result =
+            new Map();
 
-          return (
-            `${term.base}<sup>${term.exponent}</sup>`
+          left.forEach(
+            (coefficient, radicand) => {
+              addTerm(
+                result,
+                radicand,
+                coefficient.divide(
+                  scalar
+                )
+              );
+            }
           );
+
+          return result;
         }
-      )
 
-      .join(
-        ` ${operator} `
-      );
-  }
-
-
-  function termsToPlain(
-    terms,
-    operator = "×"
-  ) {
-
-    return terms
-
-      .map(
-        term =>
-          `${term.base}^${term.exponent}`
-      )
-
-      .join(
-        operator
-      );
-  }
-
-
-  function evaluateTerms(
-    terms
-  ) {
-
-    return terms.reduce(
-
-      (
-        product,
-        term
-      ) =>
-
-        product *
-
-        Math.pow(
-
-          Number(
-            term.base
-          ),
-
-          Number(
-            term.exponent
-          )
-        ),
-
-      1
-    );
-  }
-
-
-  function mergeTermsByBase(
-    terms
-  ) {
-
-    const map =
-      new Map();
-
-
-    terms.forEach(
-      term => {
-
-        const base =
-          Number(
-            term.base
-          );
-
-
-        map.set(
-
-          base,
-
-          (
-            map.get(
-              base
-            ) ||
-            0
-          ) +
-
-          Number(
-            term.exponent
-          )
+        throw new Error(
+          "目前不支援這個運算。"
         );
       }
-    );
 
+      case "power": {
+        const exponentLinear =
+          linearize(
+            ast.exponent
+          );
 
+        const exponentFraction =
+          scalarFromLinear(
+            exponentLinear
+          );
+
+        if (
+          !exponentFraction ||
+          !exponentFraction.isInteger()
+        ) {
+          throw new Error(
+            "次方目前請輸入整數。"
+          );
+        }
+
+        const exponent =
+          exponentFraction.numerator;
+
+        if (
+          exponent < 0 ||
+          exponent > 8
+        ) {
+          throw new Error(
+            "次方目前支援 0～8。"
+          );
+        }
+
+        let result =
+          new Map();
+
+        addTerm(
+          result,
+          1,
+          new Fraction(1, 1)
+        );
+
+        const base =
+          linearize(
+            ast.base
+          );
+
+        for (
+          let i = 0;
+          i < exponent;
+          i++
+        ) {
+          result =
+            multiplyLinear(
+              result,
+              base
+            );
+        }
+
+        return result;
+      }
+
+      case "variable":
+        throw new Error(
+          "這個題型目前不需要 x。"
+        );
+
+      case "placeholder":
+        throw new Error(
+          "答案尚未輸入完整。"
+        );
+
+      default:
+        throw new Error(
+          "目前無法判定這個答案。"
+        );
+    }
+  }
+
+  function astIntegerValue(ast) {
+    try {
+      const linear =
+        linearize(ast);
+
+      const scalar =
+        scalarFromLinear(
+          linear
+        );
+
+      if (
+        scalar &&
+        scalar.isInteger()
+      ) {
+        return scalar.numerator;
+      }
+    } catch (_) {
+      return null;
+    }
+
+    return null;
+  }
+
+  function collectSimplificationIssues(
+    ast,
+    options,
+    issues
+  ) {
+    if (!ast) {
+      return;
+    }
+
+    if (
+      ast.type === "sqrt"
+    ) {
+      const integer =
+        astIntegerValue(
+          ast.value
+        );
+
+      if (
+        options.requireSimplifiedRadical &&
+        Number.isInteger(integer) &&
+        integer > 0 &&
+        largestSquareFactor(integer) > 1
+      ) {
+        issues.push(
+          `√${integer} 還可以化簡。`
+        );
+      }
+
+      collectSimplificationIssues(
+        ast.value,
+        options,
+        issues
+      );
+
+      return;
+    }
+
+    if (
+      ast.type === "fraction"
+    ) {
+      if (
+        options.requireSimplifiedFraction
+      ) {
+        try {
+          const numerator =
+            linearize(
+              ast.numerator
+            );
+
+          const denominator =
+            linearize(
+              ast.denominator
+            );
+
+          const d =
+            scalarFromLinear(
+              denominator
+            );
+
+          if (
+            d &&
+            d.isInteger()
+          ) {
+            const denominatorInteger =
+              Math.abs(
+                d.numerator
+              );
+
+            const integerCoefficients =
+              [];
+
+            let allInteger =
+              true;
+
+            numerator.forEach(
+              coefficient => {
+                if (
+                  !coefficient.isInteger()
+                ) {
+                  allInteger =
+                    false;
+                } else {
+                  integerCoefficients.push(
+                    coefficient.numerator
+                  );
+                }
+              }
+            );
+
+            if (
+              allInteger &&
+              denominatorInteger > 1
+            ) {
+              const common =
+                gcd(
+                  gcdMany(
+                    integerCoefficients
+                  ),
+                  denominatorInteger
+                );
+
+              if (
+                common > 1
+              ) {
+                issues.push(
+                  `分數還可以約分（公因數 ${common}）。`
+                );
+              }
+            }
+          }
+        } catch (_) {
+          // 真正錯誤由 linearize() 統一回報。
+        }
+      }
+
+      collectSimplificationIssues(
+        ast.numerator,
+        options,
+        issues
+      );
+
+      collectSimplificationIssues(
+        ast.denominator,
+        options,
+        issues
+      );
+
+      return;
+    }
+
+    if (
+      ast.type === "binary"
+    ) {
+      collectSimplificationIssues(
+        ast.left,
+        options,
+        issues
+      );
+
+      collectSimplificationIssues(
+        ast.right,
+        options,
+        issues
+      );
+
+      return;
+    }
+
+    if (
+      ast.type === "unary" ||
+      ast.type === "group"
+    ) {
+      collectSimplificationIssues(
+        ast.value,
+        options,
+        issues
+      );
+
+      return;
+    }
+
+    if (
+      ast.type === "power"
+    ) {
+      collectSimplificationIssues(
+        ast.base,
+        options,
+        issues
+      );
+
+      collectSimplificationIssues(
+        ast.exponent,
+        options,
+        issues
+      );
+    }
+  }
+
+  function linearToTerms(linear) {
     return [
-      ...map.entries()
+      ...linear.entries()
     ]
-
       .map(
-        (
-          [
-            base,
-            exponent
-          ]
-        ) => ({
+        ([radicand, coefficient]) => ({
+          radicand:
+            Number(radicand),
 
-          base,
-          exponent
+          numerator:
+            coefficient.numerator,
+
+          denominator:
+            coefficient.denominator
         })
       )
-
       .sort(
-        (
-          first,
-          second
-        ) =>
-          first.base -
-          second.base
+        (a, b) => {
+          if (
+            a.radicand === 1 &&
+            b.radicand !== 1
+          ) {
+            return -1;
+          }
+
+          if (
+            b.radicand === 1 &&
+            a.radicand !== 1
+          ) {
+            return 1;
+          }
+
+          return (
+            a.radicand -
+            b.radicand
+          );
+        }
       );
   }
 
+  function locateFunctionContext(
+    source,
+    caret
+  ) {
+    const stack = [];
 
-  /*
-  ==================================================
-  ExpressionInput
-  ==================================================
-  */
-
-  class ExpressionInput {
-
-    constructor(
-      options = {}
+    for (
+      let i = 0;
+      i < caret;
+      i++
     ) {
+      const rest =
+        source.slice(i);
 
-      this.options =
-        mergeOptions(
-
-          DEFAULT_OPTIONS,
-          options
+      let match =
+        rest.match(
+          /^(sqrt|frac)\(/
         );
 
+      if (match) {
+        stack.push({
+          type:
+            match[1],
+          open:
+            i + match[1].length,
+          start:
+            i,
+          commaSeen:
+            false
+        });
+
+        i +=
+          match[0].length -
+          1;
+
+        continue;
+      }
+
+      if (
+        source.startsWith(
+          "^(",
+          i
+        )
+      ) {
+        stack.push({
+          type: "power",
+          open:
+            i + 1,
+          start:
+            i,
+          commaSeen:
+            false
+        });
+
+        i += 1;
+
+        continue;
+      }
+
+      if (
+        source[i] === "," &&
+        stack.length &&
+        stack[
+          stack.length - 1
+        ].type === "frac"
+      ) {
+        stack[
+          stack.length - 1
+        ].commaSeen =
+          true;
+
+        continue;
+      }
+
+      if (
+        source[i] === ")" &&
+        stack.length
+      ) {
+        stack.pop();
+      }
+    }
+
+    return (
+      stack[
+        stack.length - 1
+      ] ||
+      null
+    );
+  }
+
+
+  function hasTopLevelAddSubtract(source) {
+    let depth = 0;
+
+    for (
+      let i = 0;
+      i < source.length;
+      i++
+    ) {
+      const ch =
+        source[i];
+
+      if (
+        ch === "("
+      ) {
+        depth++;
+        continue;
+      }
+
+      if (
+        ch === ")"
+      ) {
+        depth =
+          Math.max(
+            0,
+            depth - 1
+          );
+        continue;
+      }
+
+      if (
+        depth === 0 &&
+        (
+          ch === "+" ||
+          (
+            ch === "-" &&
+            i > 0
+          )
+        )
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function stripOuterParentheses(source) {
+    source =
+      String(source ?? "")
+        .trim();
+
+    if (
+      !source.startsWith("(") ||
+      !source.endsWith(")")
+    ) {
+      return source;
+    }
+
+    let depth = 0;
+
+    for (
+      let i = 0;
+      i < source.length;
+      i++
+    ) {
+      const ch =
+        source[i];
+
+      if (
+        ch === "("
+      ) {
+        depth++;
+      } else if (
+        ch === ")"
+      ) {
+        depth--;
+
+        if (
+          depth === 0 &&
+          i <
+            source.length - 1
+        ) {
+          return source;
+        }
+      }
+    }
+
+    return (
+      depth === 0
+        ? source.slice(
+            1,
+            -1
+          )
+        : source
+    );
+  }
+
+  function cleanupEditableFractionText(source) {
+    source =
+      String(source ?? "")
+        .trim();
+
+    /*
+    新版不再產生括號。
+    只相容舊版：
+    (2√3)/(3) → 2√3/3
+    */
+    const oldStyle =
+      source.match(
+        /^\((.+)\)\/\((.+)\)$/
+      );
+
+    if (
+      oldStyle
+    ) {
+      return (
+        `${oldStyle[1]}/${oldStyle[2]}`
+      );
+    }
+
+    return source;
+  }
+
+
+  class MathExpressionInput {
+    constructor(options = {}) {
+      this.options = {
+        ...DEFAULTS,
+        ...options,
+        theme: {
+          ...DEFAULTS.theme,
+          ...(
+            options.theme ||
+            {}
+          )
+        }
+      };
 
       this.mount =
         document.getElementById(
           this.options.mountId
         );
 
-
-      if (
-        !this.mount
-      ) {
-
+      if (!this.mount) {
         throw new Error(
-          `ExpressionInput 找不到掛載位置：${this.options.mountId}`
+          `MathExpressionInput 找不到 mountId：${this.options.mountId}`
         );
       }
 
-
-      this.terms = [
-
-        {
-          base:
-            null,
-
-          exponent:
-            1,
-          operator: "×"
-        }
-      ];
-
-
-      this.activeTermIndex =
-        0;
-
-
-      this.polynomialTerms = [
-
-        this.createEmptyPolynomialTerm()
-      ];
-
-
-      this.activePolynomialTermIndex =
-        0;
-
-
-      this.mode =
-        this.resolveInitialMode();
-
+      this.disabled = false;
+      this.lastSelection = {
+        start: 0,
+        end: 0
+      };
 
       this.render();
+      this.bind();
+      this.updateEditorLayout();
+      this.update();
 
-
-      this.emitChange();
+      if (
+        this.options.autoFocus
+      ) {
+        setTimeout(
+          () => this.focus(),
+          0
+        );
+      }
     }
-
-
-    /*
-    ==================================================
-    Mode
-    ==================================================
-    */
-
-    resolveInitialMode() {
-
-      if (
-        this.options.defaultMode === "number" &&
-        this.options.allowNumber
-      ) {
-
-        return "number";
-      }
-
-
-      if (
-        this.options.defaultMode === "expression" &&
-        this.options.allowExpression
-      ) {
-
-        return "expression";
-      }
-
-
-      if (
-        this.options.defaultMode === "polynomial" &&
-        this.options.allowPolynomial
-      ) {
-
-        return "polynomial";
-      }
-
-
-      if (
-        this.options.allowNumber
-      ) {
-
-        return "number";
-      }
-
-
-      if (
-        this.options.allowExpression
-      ) {
-
-        return "expression";
-      }
-
-
-      return "polynomial";
-    }
-
-
-    getMode() {
-
-      return this.mode;
-    }
-
-
-    setMode(
-      mode
-    ) {
-
-      if (
-        mode === "number" &&
-        !this.options.allowNumber
-      ) {
-
-        return;
-      }
-
-
-      if (
-        mode === "expression" &&
-        !this.options.allowExpression
-      ) {
-
-        return;
-      }
-
-
-      if (
-        mode === "polynomial" &&
-        !this.options.allowPolynomial
-      ) {
-
-        return;
-      }
-
-
-      this.mode =
-        mode;
-
-
-      this.clearMessage();
-
-      this.syncPanels();
-
-      this.syncPolynomialInputs();
-
-      this.renderPreview();
-
-      this.emitModeChange();
-
-      this.emitChange();
-    }
-
-
-    /*
-    ==================================================
-    Render
-    ==================================================
-    */
 
     render() {
-
-      this.mount.innerHTML =
-        "";
-
-
-      this.root =
-        document.createElement(
-          "section"
-        );
-
-
-      this.root.className =
-        "expression-input";
-
+      const tools = [];
 
       if (
-        this.options.compactPolynomialUI
+        this.options.allowRadical
       ) {
-
-        this.root.classList.add(
-          "expression-input--compact-polynomial"
-        );
+        tools.push(`
+          <button
+            type="button"
+            class="mei-tool-button"
+            data-tool="sqrt"
+            title="插入根號"
+          >
+            <span class="mei-tool-symbol">√</span>
+            根號
+          </button>
+        `);
       }
 
+      if (
+        this.options.allowFraction
+      ) {
+        tools.push(`
+          <button
+            type="button"
+            class="mei-tool-button"
+            data-tool="fraction"
+            title="插入分數"
+          >
+            <span class="mei-mini-fraction">
+              <span>□</span>
+              <span>□</span>
+            </span>
+            分數
+          </button>
+        `);
+      }
 
-      this.root.style.setProperty(
+      if (
+        this.options.allowPlusMinus
+      ) {
+        tools.push(`
+          <button
+            type="button"
+            class="mei-tool-button"
+            data-tool="plusMinus"
+            title="插入正負號"
+          >
+            <span class="mei-tool-symbol">±</span>
+            正負號
+          </button>
+        `);
+      }
 
-        "--expression-primary",
-        this.options.theme.primary
-      );
+      if (
+        this.options.allowPower
+      ) {
+        tools.push(`
+          <button
+            type="button"
+            class="mei-tool-button"
+            data-tool="power"
+            title="在目前底數後插入次方"
+          >
+            <span class="mei-tool-symbol">
+              □<sup>n</sup>
+            </span>
+            次方
+          </button>
+        `);
+      }
 
+      if (
+        this.options.allowVariable
+      ) {
+        tools.push(`
+          <button
+            type="button"
+            class="mei-tool-button"
+            data-tool="variable"
+            title="插入 ${escapeHTML(this.options.variable)}"
+          >
+            <span class="mei-tool-symbol">
+              ${escapeHTML(this.options.variable)}
+            </span>
+          </button>
+        `);
+      }
 
-      this.root.style.setProperty(
+      this.mount.innerHTML = `
+        <div
+          class="mei-shell"
+          style="
+            --mei-primary:${escapeHTML(this.options.theme.primary)};
+            --mei-primary-dark:${escapeHTML(this.options.theme.dark)};
+            --mei-primary-light:${escapeHTML(this.options.theme.light)};
+            --mei-primary-border:${escapeHTML(this.options.theme.border)};
+          "
+        >
+          <div class="mei-main-row">
+            <div class="mei-editor-wrap">
+              <div
+                class="mei-rich-display mei-rich-display--placeholder"
+                aria-hidden="true"
+              >
+                ${escapeHTML(this.options.placeholder)}
+              </div>
 
-        "--expression-light",
-        this.options.theme.light
-      );
+              <input
+                class="mei-source-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="數學答案輸入"
+              >
+            </div>
 
+            ${
+              tools.length
+                ? `
+                  <div class="mei-toolbar">
+                    ${
+                      this.options.toolOrder
+                        .map(
+                          toolName =>
+                            tools.find(
+                              html =>
+                                html.includes(
+                                  `data-tool="${toolName === "radical" ? "sqrt" : toolName}"`
+                                )
+                            ) || ""
+                        )
+                        .join("")
+                    }
+                  </div>
+                `
+                : ""
+            }
+          </div>
 
-      this.root.style.setProperty(
+          <div
+            class="mei-special-editor mei-special-editor--root"
+            data-special-editor="root"
+            hidden
+          >
+            <div class="mei-inline-root-editor">
+              <span class="mei-inline-root-symbol">√</span>
+              <input
+                class="mei-special-input mei-root-value"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="根號內"
+                aria-label="根號內"
+              >
+            </div>
 
-        "--expression-border",
-        this.options.theme.border
-      );
+            <div class="mei-special-editor-actions">
+              <button
+                type="button"
+                class="mei-special-confirm"
+                data-special-confirm="root"
+              >
+                插入
+              </button>
 
+              <button
+                type="button"
+                class="mei-special-cancel"
+                data-special-cancel
+              >
+                取消
+              </button>
+            </div>
+          </div>
 
-      this.mount.appendChild(
-        this.root
-      );
+          <div
+            class="mei-special-editor mei-special-editor--fraction"
+            data-special-editor="fraction"
+            hidden
+          >
+            <div class="mei-special-editor-title">
+              分數
+            </div>
 
+            <div class="mei-fraction-editor">
+              <input
+                class="mei-special-input mei-fraction-numerator"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="分子"
+                aria-label="分子"
+              >
+              <span class="mei-fraction-editor-line"></span>
+              <input
+                class="mei-special-input mei-fraction-denominator"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="分母"
+                aria-label="分母"
+              >
+            </div>
 
-      this.renderModeSwitch();
+            <div class="mei-special-editor-actions">
+              <button
+                type="button"
+                class="mei-special-confirm"
+                data-special-confirm="fraction"
+              >
+                插入
+              </button>
 
-      this.renderNumberPanel();
+              <button
+                type="button"
+                class="mei-special-cancel"
+                data-special-cancel
+              >
+                取消
+              </button>
+            </div>
+          </div>
 
-      this.renderExpressionPanel();
+          <div
+            class="mei-special-editor mei-special-editor--power"
+            data-special-editor="power"
+            hidden
+          >
+            <div class="mei-special-editor-title">
+              次方
+            </div>
 
-      this.renderPolynomialPanel();
+            <div class="mei-power-editor-preview">
+              □<sup>
+                <input
+                  class="mei-special-input mei-power-value"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="n"
+                  aria-label="次方"
+                >
+              </sup>
+            </div>
 
+            <div class="mei-special-editor-actions">
+              <button
+                type="button"
+                class="mei-special-confirm"
+                data-special-confirm="power"
+              >
+                插入
+              </button>
 
-      this.messageElement =
-        document.createElement(
-          "div"
+              <button
+                type="button"
+                class="mei-special-cancel"
+                data-special-cancel
+              >
+                取消
+              </button>
+            </div>
+          </div>
+
+          <div class="mei-hint">
+            數字、＋、−、括號可直接輸入；需要特殊符號時再按功能鍵。
+          </div>
+
+          <div
+            class="mei-preview mei-preview--empty"
+            ${this.options.showPreview ? "" : "hidden"}
+          >
+            系統判斷：目前尚未完成答案。
+          </div>
+        </div>
+      `;
+
+      this.shell =
+        this.mount.querySelector(
+          ".mei-shell"
         );
 
-
-      this.messageElement.className =
-        "expression-input__message";
-
-
-      this.root.appendChild(
-        this.messageElement
-      );
-
-
-      this.previewElement =
-        document.createElement(
-          "div"
+      this.input =
+        this.mount.querySelector(
+          ".mei-source-input"
         );
 
+      this.display =
+        this.mount.querySelector(
+          ".mei-rich-display"
+        );
 
-      this.previewElement.className =
-        "expression-input__preview";
+      this.preview =
+        this.mount.querySelector(
+          ".mei-preview"
+        );
 
+      this.toolButtons =
+        [
+          ...this.mount.querySelectorAll(
+            ".mei-tool-button"
+          )
+        ];
 
-      this.root.appendChild(
-        this.previewElement
-      );
+      this.rootEditor =
+        this.mount.querySelector(
+          '[data-special-editor="root"]'
+        );
 
+      this.rootValueInput =
+        this.mount.querySelector(
+          ".mei-root-value"
+        );
 
-      this.syncPanels();
+      this.fractionEditor =
+        this.mount.querySelector(
+          '[data-special-editor="fraction"]'
+        );
 
-      this.renderPreview();
+      this.powerEditor =
+        this.mount.querySelector(
+          '[data-special-editor="power"]'
+        );
+
+      this.fractionNumerator =
+        this.mount.querySelector(
+          ".mei-fraction-numerator"
+        );
+
+      this.fractionDenominator =
+        this.mount.querySelector(
+          ".mei-fraction-denominator"
+        );
+
+      this.powerValueInput =
+        this.mount.querySelector(
+          ".mei-power-value"
+        );
+
+      this.activeFractionInput =
+        null;
+
+      this.powerTargetInput =
+        null;
+
+      this.powerTargetSelection =
+        null;
+
+      this.rootTargetInput =
+        null;
+
+      this.rootTargetSelection =
+        null;
     }
 
+    bind() {
+      [this.input, this.rootValueInput, this.fractionNumerator,
+        this.fractionDenominator, this.powerValueInput].forEach(guardNativeMinus);
+      const rememberSelection =
+        () => {
+          if (!this.input) {
+            return;
+          }
 
-    renderModeSwitch() {
+          this.lastSelection = {
+            start:
+              this.input.selectionStart ??
+              this.input.value.length,
 
-      const modes =
-        [];
-
-
-      if (
-        this.options.allowNumber
-      ) {
-
-        modes.push(
-          [
-            "number",
-            this.options.labels.numberMode
-          ]
-        );
-      }
-
-
-      if (
-        this.options.allowExpression
-      ) {
-
-        modes.push(
-          [
-            "expression",
-            this.options.labels.expressionMode
-          ]
-        );
-      }
-
-
-      if (
-        this.options.allowPolynomial
-      ) {
-
-        modes.push(
-          [
-            "polynomial",
-            this.options.labels.polynomialMode
-          ]
-        );
-      }
-
-
-      if (
-        modes.length <= 1
-      ) {
-
-        return;
-      }
-
-
-      const switcher =
-        document.createElement(
-          "div"
-        );
-
-
-      switcher.className =
-        "expression-input__mode-switch";
-
-
-      modes.forEach(
-        (
-          [
-            mode,
-            label
-          ]
-        ) => {
-
-          const button =
-            document.createElement(
-              "button"
-            );
-
-
-          button.type =
-            "button";
-
-
-          button.className =
-            "expression-input__mode-button";
-
-
-          button.textContent =
-            label;
-
-
-          button.addEventListener(
-            "click",
-            () =>
-              this.setMode(
-                mode
-              )
-          );
-
-
-          this[
-            `${mode}ModeButton`
-          ] =
-            button;
-
-
-          switcher.appendChild(
-            button
-          );
-        }
-      );
-
-
-      this.root.appendChild(
-        switcher
-      );
-    }
-
-
-    syncPanels() {
+            end:
+              this.input.selectionEnd ??
+              this.input.value.length
+          };
+        };
 
       [
-        "number",
-        "expression",
-        "polynomial"
-      ]
-
-        .forEach(
-          mode => {
-
-            this[
-              `${mode}Panel`
-            ]
-              ?.classList
-              .toggle(
-
-                "active",
-                this.mode === mode
-              );
-
-
-            this[
-              `${mode}ModeButton`
-            ]
-              ?.classList
-              .toggle(
-
-                "active",
-                this.mode === mode
-              );
-          }
-        );
-    }
-
-
-    /*
-    ==================================================
-    Number
-    ==================================================
-    */
-
-    renderNumberPanel() {
-
-      this.numberPanel =
-        document.createElement(
-          "div"
-        );
-
-
-      this.numberPanel.className =
-        "expression-input__panel";
-
-
-      const label =
-        document.createElement(
-          "div"
-        );
-
-
-      label.className =
-        "expression-input__label";
-
-
-      label.textContent =
-        this.options.labels.numberLabel;
-
-
-      this.numberInput =
-        document.createElement(
-          "input"
-        );
-
-
-      this.numberInput.type =
-        "text";
-
-
-      this.numberInput.className =
-        "expression-input__number-input";
-
-
-      this.numberInput.placeholder =
-        this.options.numberPlaceholder;
-
-
-      this.numberInput.inputMode =
-        this.options.numberInputMode;
-
-
-      this.numberInput.autocomplete =
-        "off";
-
-
-      this.numberInput.addEventListener(
-        "input",
-        () => {
-
-          this.clearMessage();
-
-          this.renderPreview();
-
-          this.emitChange();
-        }
-      );
-
-
-      this.numberPanel.append(
-        label,
-        this.numberInput
-      );
-
-
-      this.root.appendChild(
-        this.numberPanel
-      );
-    }
-
-
-    /*
-    ==================================================
-    Control helpers
-    ==================================================
-    */
-
-    createControlGroup(
-      title
-    ) {
-
-      const group =
-        document.createElement(
-          "div"
-        );
-
-
-      group.className =
-        "expression-input__control-group";
-
-
-      const heading =
-        document.createElement(
-          "div"
-        );
-
-
-      heading.className =
-        "expression-input__control-title";
-
-
-      heading.textContent =
-        title;
-
-
-      const row =
-        document.createElement(
-          "div"
-        );
-
-
-      row.className =
-        "expression-input__button-row";
-
-
-      group.append(
-        heading,
-        row
-      );
-
-
-      return group;
-    }
-
-
-    createKeyButton(
-      label,
-      callback,
-      extraClass = ""
-    ) {
-
-      const button =
-        document.createElement(
-          "button"
-        );
-
-
-      button.type =
-        "button";
-
-
-      button.className =
-        `expression-input__key ${extraClass}`.trim();
-
-
-      button.textContent =
-        label;
-
-
-      button.addEventListener(
         "click",
-        callback
-      );
-
-
-      return button;
-    }
-
-
-    /*
-    ==================================================
-    Expression
-    ==================================================
-    */
-
-    renderExpressionPanel() {
-
-      this.expressionPanel =
-        document.createElement(
-          "div"
-        );
-
-
-      this.expressionPanel.className =
-        "expression-input__panel";
-
-
-      const title =
-        document.createElement(
-          "div"
-        );
-
-
-      title.className =
-        "expression-input__label";
-
-
-      title.textContent =
-        this.options.labels.expressionLabel;
-
-
-      this.expressionDisplay =
-        document.createElement(
-          "div"
-        );
-
-
-      this.expressionDisplay.className =
-        "expression-input__expression-display";
-
-
-      this.expressionPanel.append(
-        title,
-        this.expressionDisplay
-      );
-
-
-      /*
-      Base
-      */
-
-      let group =
-        this.createControlGroup(
-          this.options.labels.baseLabel
-        );
-
-
-      let row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      this.options.baseOptions
-        .forEach(
-          base => {
-
-            row.appendChild(
-
-              this.createKeyButton(
-
-                String(
-                  base
-                ),
-
-                () =>
-                  this.setActiveBase(
-                    Number(base)
-                  )
-              )
-            );
-          }
-        );
-
-
-      if (
-        this.options.allowCustomBase
-      ) {
-
-        this.customBaseInput =
-          document.createElement(
-            "input"
+        "keyup",
+        "select"
+      ].forEach(
+        eventName => {
+          this.input.addEventListener(
+            eventName,
+            rememberSelection
           );
-
-
-        this.customBaseInput.type =
-          "number";
-
-
-        this.customBaseInput.className =
-          "expression-input__custom-base";
-
-
-        this.customBaseInput.placeholder =
-          "其他底數";
-
-
-        this.customBaseInput.addEventListener(
-          "change",
-          () => {
-
-            const value =
-              Number(
-                this.customBaseInput.value
-              );
-
-
-            if (
-              Number.isFinite(
-                value
-              )
-            ) {
-
-              this.setActiveBase(
-                value
-              );
-            }
-
-
-            this.customBaseInput.value =
-              "";
-          }
-        );
-
-
-        row.appendChild(
-          this.customBaseInput
-        );
-      }
-
-
-      this.expressionPanel.appendChild(
-        group
+        }
       );
 
+      this.input.addEventListener(
+        "focus",
+        () => {
+          rememberSelection();
 
-      /*
-      Exponent
-      */
-
-      group =
-        this.createControlGroup(
-          this.options.labels.exponentLabel
-        );
-
-
-      row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      this.options.exponentOptions
-        .forEach(
-          exponent => {
-
-            row.appendChild(
-
-              this.createKeyButton(
-
-                exponent === 1 &&
-                this.options.omitExponentOne
-
-                  ? "1（省略）"
-
-                  : toSuperscript(
-                      exponent
-                    ),
-
-                () =>
-                  this.setActiveExponent(
-                    exponent
-                  )
-              )
+          this.shell
+            ?.classList
+            .remove(
+              "mei-shell--power-display"
             );
-          }
-        );
 
-
-      this.expressionPanel.appendChild(
-        group
-      );
-
-      // Optional operator selector. The first item has no preceding operator.
-      if (this.options.allowOperatorSelect) {
-        const operatorGroup = this.createControlGroup("運算符號（選取第二項以後可修改）");
-        const operatorRow = operatorGroup.querySelector(".expression-input__button-row");
-        const select = document.createElement("select");
-        select.className = "expression-input__operator-select";
-        select.setAttribute("aria-label", "選擇運算符號");
-        select.style.cssText = "min-width:104px;min-height:44px;padding:8px 12px;border:2px solid var(--expression-border,#90caf9);border-radius:10px;background:#fff;font:inherit;font-weight:800;";
-        [["×","×"],["＋","+"],["－","-"]].forEach(([label,value]) => {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = label;
-          select.appendChild(option);
-        });
-        select.addEventListener("change", () => {
-          if (this.activeTermIndex === 0) return;
-          this.terms[this.activeTermIndex].operator = select.value;
-          this.clearMessage();
-          this.renderExpressionTerms();
-          this.emitChange();
-        });
-        this.expressionOperatorSelect = select;
-        operatorRow.appendChild(select);
-        this.expressionPanel.appendChild(operatorGroup);
-      }
-
-      /*
-      Edit
-      */
-
-      group =
-        this.createControlGroup(
-          this.options.labels.editLabel
-        );
-
-
-      row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      row.append(
-
-        this.createKeyButton(
-          "＋ 新增一項",
-          () => this.addTerm(),
-          "action"
-        ),
-
-        this.createKeyButton(
-          "⌫ 刪除",
-          () => this.deleteActiveTerm(),
-          "action"
-        ),
-
-        this.createKeyButton(
-          "清除",
-          () => this.resetExpression(),
-          "danger"
-        )
-      );
-
-
-      this.expressionPanel.appendChild(
-        group
-      );
-
-
-      this.root.appendChild(
-        this.expressionPanel
-      );
-
-
-      this.renderExpressionTerms();
-    }
-
-
-    setActiveBase(
-      base
-    ) {
-
-      if (
-        !Number.isInteger(
-          base
-        )
-      ) {
-
-        this.showMessage(
-          "底數必須是整數。"
-        );
-
-        return;
-      }
-
-
-      if (
-        base === 0 &&
-        !this.options.allowZeroBase
-      ) {
-
-        this.showMessage(
-          "此題型不允許底數為 0。"
-        );
-
-        return;
-      }
-
-
-      if (
-        base < 0 &&
-        !this.options.allowNegativeBase
-      ) {
-
-        this.showMessage(
-          "此題型不允許負底數。"
-        );
-
-        return;
-      }
-
-
-      this.terms[
-        this.activeTermIndex
-      ].base =
-        base;
-
-
-      this.clearMessage();
-
-      this.renderExpressionTerms();
-
-      this.emitChange();
-    }
-
-
-    setActiveExponent(
-      exponent
-    ) {
-
-      this.terms[
-        this.activeTermIndex
-      ].exponent =
-        Number(
-          exponent
-        );
-
-
-      this.clearMessage();
-
-      this.renderExpressionTerms();
-
-      this.emitChange();
-    }
-
-
-    addTerm() {
-
-      if (
-        this.terms.length >=
-        this.options.maxTerms
-      ) {
-
-        this.showMessage(
-          `最多可輸入 ${this.options.maxTerms} 項。`
-        );
-
-        return;
-      }
-
-
-      this.terms.push(
-        {
-
-          base:
-            null,
-
-          exponent:
-            1,
-          operator: this.options.operator
+          this.shell
+            ?.classList
+            .add(
+              "mei-shell--editing"
+            );
         }
       );
 
+      this.input.addEventListener(
+        "blur",
+        () => {
+          this.shell
+            ?.classList
+            .remove(
+              "mei-shell--editing"
+            );
 
-      this.activeTermIndex =
-        this.terms.length -
-        1;
-
-
-      this.renderExpressionTerms();
-
-      this.emitChange();
-    }
-
-
-    deleteActiveTerm() {
-
-      if (
-        this.terms.length === 1
-      ) {
-
-        this.terms[0] = {
-
-          base:
-            null,
-
-          exponent:
-            1,
-          operator: this.options.operator
-        };
-
-      } else {
-
-        this.terms.splice(
-          this.activeTermIndex,
-          1
-        );
-      }
-
-
-      this.activeTermIndex =
-        Math.max(
-
-          0,
-
-          Math.min(
-
-            this.activeTermIndex,
-
-            this.terms.length -
-            1
-          )
-        );
-
-
-      this.renderExpressionTerms();
-
-      this.emitChange();
-    }
-
-
-    resetExpression() {
-
-      this.terms = [
-
-        {
-          base:
-            null,
-
-          exponent:
-            1,
-          operator: this.options.operator
-        }
-      ];
-
-
-      this.activeTermIndex =
-        0;
-
-
-      this.renderExpressionTerms();
-
-      this.emitChange();
-    }
-
-
-    renderExpressionTerms() {
-
-      if (
-        !this.expressionDisplay
-      ) {
-
-        return;
-      }
-
-
-      this.expressionDisplay.innerHTML =
-        "";
-
-      if (this.expressionOperatorSelect) {
-        this.expressionOperatorSelect.disabled = this.activeTermIndex === 0;
-        this.expressionOperatorSelect.value = this.activeTermIndex === 0 ? "×" : (this.terms[this.activeTermIndex].operator || this.options.operator);
-      }
-
-      this.terms.forEach(
-        (
-          term,
-          index
-        ) => {
+          const cleaned =
+            cleanupEditableFractionText(
+              this.input.value
+            );
 
           if (
-            index > 0
+            cleaned !==
+            this.input.value
           ) {
-
-            const operator =
-              document.createElement(
-                "span"
-              );
-
-
-            operator.className =
-              "expression-input__operator";
-
-
-            operator.textContent =
-              this.options.allowOperatorSelect ? ({"+":"＋","-":"－","×":"×"}[term.operator] || "×") : this.options.operator;
-
-
-            this.expressionDisplay.appendChild(
-              operator
-            );
-          }
-
-
-          const button =
-            document.createElement(
-              "button"
-            );
-
-
-          button.type =
-            "button";
-
-
-          button.className =
-            "expression-input__term";
-
-
-          button.classList.toggle(
-
-            "active",
-
-            index ===
-              this.activeTermIndex
-          );
-
-
-          button.addEventListener(
-            "click",
-            () => {
-
-              this.activeTermIndex =
-                index;
-
-
-              this.renderExpressionTerms();
-            }
-          );
-
-
-          if (
-            term.base ===
-            null
-          ) {
-
-            button.innerHTML =
-              `<span class="expression-input__placeholder">選底數</span>`;
-
-          } else {
-
-            button.innerHTML =
-
-              `${term.base}` +
-
-              (
-                term.exponent === 1 &&
-                this.options.omitExponentOne
-
-                  ? ""
-
-                  : `<sup>${term.exponent}</sup>`
-              );
-          }
-
-
-          this.expressionDisplay.appendChild(
-            button
-          );
-        }
-      );
-
-
-      this.renderPreview();
-    }
-
-
-    /*
-    ==================================================
-    Polynomial
-    ==================================================
-    */
-
-    createEmptyPolynomialTerm() {
-
-      return {
-
-        sign:
-          1,
-
-
-        /*
-        ★ rawNumerator / rawDenominator
-        保留學生實際輸入
-        */
-
-        coefficient: {
-
-          numerator:
-            null,
-
-          denominator:
-            1,
-
-          rawNumerator:
-            "",
-
-          rawDenominator:
-            "1"
-        },
-
-
-        exponent:
-          this.options
-            ?.polynomialExponentOptions
-            ?.[0] ??
-          2
-      };
-    }
-
-
-    renderPolynomialPanel() {
-
-      this.polynomialPanel =
-        document.createElement(
-          "div"
-        );
-
-
-      this.polynomialPanel.className =
-        "expression-input__panel";
-
-
-      const title =
-        document.createElement(
-          "div"
-        );
-
-
-      title.className =
-        "expression-input__label";
-
-
-      title.textContent =
-        this.options.labels.polynomialLabel;
-
-
-      this.polynomialDisplay =
-        document.createElement(
-          "div"
-        );
-
-
-      this.polynomialDisplay.className =
-        "expression-input__polynomial-display";
-
-
-      this.polynomialPanel.append(
-        title,
-        this.polynomialDisplay
-      );
-
-
-      /*
-      Sign
-      */
-
-      let group =
-        this.createControlGroup(
-          this.options.labels.polynomialSignLabel
-        );
-
-
-      let row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      row.append(
-
-        this.createKeyButton(
-          "＋",
-          () => this.setPolynomialSign(1),
-          "sign-key"
-        ),
-
-        this.createKeyButton(
-          "－",
-          () => this.setPolynomialSign(-1),
-          "sign-key"
-        )
-      );
-
-
-      this.polynomialPanel.appendChild(
-        group
-      );
-
-
-      /*
-      Coefficient
-      */
-
-      group =
-        this.createControlGroup(
-          this.options.labels.polynomialCoefficientLabel
-        );
-
-
-      row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      if (
-        this.options.allowFractionPolynomialCoefficient
-      ) {
-
-        const fractionBox =
-          document.createElement(
-            "div"
-          );
-
-
-        fractionBox.className =
-          "expression-input__fraction-coefficient";
-
-
-        /*
-        Numerator
-        */
-
-        const numeratorWrap =
-          document.createElement(
-            "label"
-          );
-
-
-        numeratorWrap.className =
-          "expression-input__fraction-field";
-
-
-        const numeratorLabel =
-          document.createElement(
-            "span"
-          );
-
-
-        numeratorLabel.textContent =
-          this.options.labels.numeratorLabel;
-
-
-        this.polynomialNumeratorInput =
-          document.createElement(
-            "input"
-          );
-
-
-        this.polynomialNumeratorInput.type =
-          "text";
-
-
-        this.polynomialNumeratorInput.inputMode =
-          "numeric";
-
-
-        this.polynomialNumeratorInput.autocomplete =
-          "off";
-
-
-        this.polynomialNumeratorInput.placeholder =
-          "分子";
-
-
-        numeratorWrap.append(
-
-          numeratorLabel,
-          this.polynomialNumeratorInput
-        );
-
-
-        /*
-        Slash
-        */
-
-        const slash =
-          document.createElement(
-            "span"
-          );
-
-
-        slash.className =
-          "expression-input__fraction-slash";
-
-
-        slash.textContent =
-          "/";
-
-
-        /*
-        Denominator
-        */
-
-        const denominatorWrap =
-          document.createElement(
-            "label"
-          );
-
-
-        denominatorWrap.className =
-          "expression-input__fraction-field";
-
-
-        const denominatorLabel =
-          document.createElement(
-            "span"
-          );
-
-
-        denominatorLabel.textContent =
-          this.options.labels.denominatorLabel;
-
-
-        this.polynomialDenominatorInput =
-          document.createElement(
-            "input"
-          );
-
-
-        this.polynomialDenominatorInput.type =
-          "text";
-
-
-        this.polynomialDenominatorInput.inputMode =
-          "numeric";
-
-
-        this.polynomialDenominatorInput.autocomplete =
-          "off";
-
-
-        this.polynomialDenominatorInput.placeholder =
-          "分母";
-
-
-        this.polynomialDenominatorInput.value =
-          "1";
-
-
-        denominatorWrap.append(
-
-          denominatorLabel,
-          this.polynomialDenominatorInput
-        );
-
-
-        fractionBox.append(
-
-          numeratorWrap,
-          slash,
-          denominatorWrap
-        );
-
-
-        row.appendChild(
-          fractionBox
-        );
-
-
-        /*
-        ★ 這裡不約分
-        */
-
-        this.polynomialNumeratorInput
-          .addEventListener(
-            "input",
-            () =>
-              this.readPolynomialFractionRaw()
-          );
-
-
-        this.polynomialDenominatorInput
-          .addEventListener(
-            "input",
-            () =>
-              this.readPolynomialFractionRaw()
-          );
-
-      } else {
-
-        this.polynomialCoefficientInput =
-          document.createElement(
-            "input"
-          );
-
-
-        this.polynomialCoefficientInput.type =
-          "text";
-
-
-        this.polynomialCoefficientInput.inputMode =
-          "numeric";
-
-
-        this.polynomialCoefficientInput.autocomplete =
-          "off";
-
-
-        this.polynomialCoefficientInput.className =
-          "expression-input__coefficient-input";
-
-
-        this.polynomialCoefficientInput.placeholder =
-          "係數";
-
-
-        this.polynomialCoefficientInput
-          .addEventListener(
-            "input",
-            () =>
-              this.readPolynomialInteger()
-          );
-
-
-        row.appendChild(
-          this.polynomialCoefficientInput
-        );
-      }
-
-
-      /*
-      快速數字
-      */
-
-      for (
-        let value = 1;
-        value <= 9;
-        value++
-      ) {
-
-        row.appendChild(
-
-          this.createKeyButton(
-
-            String(value),
-
-            () =>
-              this.setPolynomialCoefficient(
-                value
-              )
-          )
-        );
-      }
-
-
-      this.polynomialPanel.appendChild(
-        group
-      );
-
-
-      /*
-      Exponent
-      */
-
-      group =
-        this.createControlGroup(
-          this.options.labels.polynomialExponentLabel
-        );
-
-
-      row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      this.options.polynomialExponentOptions
-        .forEach(
-          exponent => {
-
-            const label =
-
-              exponent === 0
-
-                ? "常數"
-
-                : exponent === 1
-
-                  ? this.options.polynomialVariable
-
-                  : this.options.polynomialVariable +
-                    toSuperscript(
-                      exponent
-                    );
-
-
-            row.appendChild(
-
-              this.createKeyButton(
-
-                label,
-
-                () =>
-                  this.setPolynomialExponent(
-                    exponent
-                  )
-              )
-            );
-          }
-        );
-
-
-      this.polynomialPanel.appendChild(
-        group
-      );
-
-
-      /*
-      Edit
-      */
-
-      group =
-        this.createControlGroup(
-          this.options.labels.polynomialEditLabel
-        );
-
-
-      row =
-        group.querySelector(
-          ".expression-input__button-row"
-        );
-
-
-      row.append(
-
-        this.createKeyButton(
-
-          "＋ 新增一項",
-
-          () =>
-            this.addPolynomialTerm(),
-
-          "action"
-        ),
-
-        this.createKeyButton(
-
-          "⌫ 刪除",
-
-          () =>
-            this.deleteActivePolynomialTerm(),
-
-          "action"
-        ),
-
-        this.createKeyButton(
-
-          "清除",
-
-          () =>
-            this.resetPolynomial(),
-
-          "danger"
-        )
-      );
-
-
-      this.polynomialPanel.appendChild(
-        group
-      );
-
-
-      this.root.appendChild(
-        this.polynomialPanel
-      );
-
-
-      this.renderPolynomialTerms();
-    }
-
-
-    setPolynomialSign(
-      sign
-    ) {
-
-      this.polynomialTerms[
-        this.activePolynomialTermIndex
-      ].sign =
-
-        Number(sign) < 0
-          ? -1
-          : 1;
-
-
-      this.clearMessage();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    setPolynomialCoefficient(
-      coefficient
-    ) {
-
-      const value =
-        Number(
-          coefficient
-        );
-
-
-      if (
-        !Number.isInteger(
-          value
-        )
-      ) {
-
-        return;
-      }
-
-
-      const term =
-        this.polynomialTerms[
-          this.activePolynomialTermIndex
-        ];
-
-
-      term.coefficient = {
-
-        numerator:
-          Math.abs(
-            value
-          ),
-
-        denominator:
-          1,
-
-        rawNumerator:
-          String(
-            Math.abs(value)
-          ),
-
-        rawDenominator:
-          "1"
-      };
-
-
-      this.syncPolynomialInputs();
-
-      this.clearMessage();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    readPolynomialInteger() {
-
-      const raw =
-        this.polynomialCoefficientInput
-          ?.value
-          .trim() ||
-        "";
-
-
-      const term =
-        this.polynomialTerms[
-          this.activePolynomialTermIndex
-        ];
-
-
-      if (
-        raw === ""
-      ) {
-
-        term.coefficient = {
-
-          numerator:
-            null,
-
-          denominator:
-            1,
-
-          rawNumerator:
-            "",
-
-          rawDenominator:
-            "1"
-        };
-
-
-        this.renderPolynomialTerms();
-
-        this.emitChange();
-
-        return;
-      }
-
-
-      if (
-        !/^-?\d+$/
-          .test(
-            raw
-          )
-      ) {
-
-        return;
-      }
-
-
-      const value =
-        Number(
-          raw
-        );
-
-
-      if (
-        value === 0 &&
-        !this.options.allowZeroPolynomialCoefficient
-      ) {
-
-        return;
-      }
-
-
-      if (
-        value < 0
-      ) {
-
-        term.sign =
-          -1;
-      }
-
-
-      term.coefficient = {
-
-        numerator:
-          Math.abs(
-            value
-          ),
-
-        denominator:
-          1,
-
-        rawNumerator:
-          String(
-            Math.abs(value)
-          ),
-
-        rawDenominator:
-          "1"
-      };
-
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    /*
-    ==================================================
-    ★ 分數原始輸入
-
-    不約分。
-    ==================================================
-    */
-
-    readPolynomialFractionRaw() {
-
-      const numeratorRaw =
-        this.polynomialNumeratorInput
-          ?.value
-          .trim() ||
-        "";
-
-
-      const denominatorRaw =
-        this.polynomialDenominatorInput
-          ?.value
-          .trim() ||
-        "";
-
-
-      const term =
-        this.polynomialTerms[
-          this.activePolynomialTermIndex
-        ];
-
-
-      /*
-      沒輸入分子
-      */
-
-      if (
-        numeratorRaw === ""
-      ) {
-
-        term.coefficient = {
-
-          numerator:
-            null,
-
-          denominator:
-            1,
-
-          rawNumerator:
-            "",
-
-          rawDenominator:
-            denominatorRaw ||
-            "1"
-        };
-
-
-        this.renderPolynomialTerms();
-
-        this.emitChange();
-
-        return;
-      }
-
-
-      if (
-        !/^-?\d+$/
-          .test(
-            numeratorRaw
-          )
-      ) {
-
-        return;
-      }
-
-
-      const actualDenominatorRaw =
-
-        denominatorRaw === ""
-          ? "1"
-          : denominatorRaw;
-
-
-      if (
-        !/^-?\d+$/
-          .test(
-            actualDenominatorRaw
-          )
-      ) {
-
-        return;
-      }
-
-
-      let numerator =
-        Number(
-          numeratorRaw
-        );
-
-
-      let denominator =
-        Number(
-          actualDenominatorRaw
-        );
-
-
-      if (
-        denominator === 0
-      ) {
-
-        this.showMessage(
-          "⚠️ 分母不能是 0。"
-        );
-
-
-        /*
-        保留學生輸入，
-        不讓系統偷偷更改。
-        */
-
-        term.coefficient = {
-
-          numerator:
-            Math.abs(
-              numerator
-            ),
-
-          denominator:
-            0,
-
-          rawNumerator:
-            String(
-              Math.abs(numerator)
-            ),
-
-          rawDenominator:
-            "0"
-        };
-
-
-        return;
-      }
-
-
-      /*
-      分母為負數：
-      把負號移到多項式正負號。
-      這不是約分。
-      */
-
-      if (
-        denominator < 0
-      ) {
-
-        denominator =
-          Math.abs(
-            denominator
-          );
-
-
-        numerator =
-          -numerator;
-      }
-
-
-      if (
-        numerator < 0
-      ) {
-
-        term.sign =
-          -1;
-
-        numerator =
-          Math.abs(
-            numerator
-          );
-      }
-
-
-      /*
-      ★ 關鍵：
-      直接保留原始分子與分母。
-
-      不呼叫 normalizeFraction。
-      */
-
-      term.coefficient = {
-
-        numerator,
-
-        denominator,
-
-        rawNumerator:
-          String(
-            numerator
-          ),
-
-        rawDenominator:
-          String(
-            denominator
-          )
-      };
-
-
-      this.clearMessage();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    setPolynomialExponent(
-      exponent
-    ) {
-
-      exponent =
-        Number(
-          exponent
-        );
-
-
-      if (
-        !Number.isInteger(
-          exponent
-        ) ||
-        exponent < 0
-      ) {
-
-        return;
-      }
-
-
-      if (
-        this.options.disallowDuplicatePowers
-      ) {
-
-        const duplicate =
-          this.polynomialTerms.some(
-
-            (
-              term,
-              index
-            ) =>
-
-              index !==
-                this.activePolynomialTermIndex &&
-
-              !isCoefficientEmpty(
-                term.coefficient
-              ) &&
-
-              term.exponent ===
-                exponent
-          );
-
-
-        if (
-          duplicate
-        ) {
-
-          this.showMessage(
-            "相同次方不可重複，請先合併同類項。"
-          );
-
-          return;
-        }
-      }
-
-
-      if (
-        this.options.requireDescendingPowers
-      ) {
-
-        const previous =
-          this.findPreviousPolynomialExponent();
-
-
-        const next =
-          this.findNextPolynomialExponent();
-
-
-        if (
-          previous !== null &&
-          exponent >= previous
-        ) {
-
-          this.showMessage(
-            "多項式請依次方由大到小排列。"
-          );
-
-          return;
-        }
-
-
-        if (
-          next !== null &&
-          exponent <= next
-        ) {
-
-          this.showMessage(
-            "多項式請依次方由大到小排列。"
-          );
-
-          return;
-        }
-      }
-
-
-      this.polynomialTerms[
-        this.activePolynomialTermIndex
-      ].exponent =
-        exponent;
-
-
-      this.clearMessage();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    findPreviousPolynomialExponent() {
-
-      for (
-        let i =
-          this.activePolynomialTermIndex -
-          1;
-
-        i >= 0;
-
-        i--
-      ) {
-
-        if (
-          !isCoefficientEmpty(
-            this.polynomialTerms[i]
-              .coefficient
-          )
-        ) {
-
-          return this.polynomialTerms[i]
-            .exponent;
-        }
-      }
-
-
-      return null;
-    }
-
-
-    findNextPolynomialExponent() {
-
-      for (
-        let i =
-          this.activePolynomialTermIndex +
-          1;
-
-        i <
-        this.polynomialTerms.length;
-
-        i++
-      ) {
-
-        if (
-          !isCoefficientEmpty(
-            this.polynomialTerms[i]
-              .coefficient
-          )
-        ) {
-
-          return this.polynomialTerms[i]
-            .exponent;
-        }
-      }
-
-
-      return null;
-    }
-
-
-    addPolynomialTerm() {
-
-      if (
-        this.polynomialTerms.length >=
-        this.options.maxPolynomialTerms
-      ) {
-
-        this.showMessage(
-          `最多可輸入 ${this.options.maxPolynomialTerms} 項。`
-        );
-
-        return;
-      }
-
-
-      this.polynomialTerms.push(
-        this.createEmptyPolynomialTerm()
-      );
-
-
-      this.activePolynomialTermIndex =
-        this.polynomialTerms.length -
-        1;
-
-
-      this.syncPolynomialInputs();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    deleteActivePolynomialTerm() {
-
-      if (
-        this.polynomialTerms.length === 1
-      ) {
-
-        this.polynomialTerms[0] =
-          this.createEmptyPolynomialTerm();
-
-      } else {
-
-        this.polynomialTerms.splice(
-
-          this.activePolynomialTermIndex,
-          1
-        );
-      }
-
-
-      this.activePolynomialTermIndex =
-        Math.max(
-
-          0,
-
-          Math.min(
-
-            this.activePolynomialTermIndex,
-
-            this.polynomialTerms.length -
-            1
-          )
-        );
-
-
-      this.syncPolynomialInputs();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    resetPolynomial() {
-
-      this.polynomialTerms = [
-
-        this.createEmptyPolynomialTerm()
-      ];
-
-
-      this.activePolynomialTermIndex =
-        0;
-
-
-      this.syncPolynomialInputs();
-
-      this.clearMessage();
-
-      this.renderPolynomialTerms();
-
-      this.emitChange();
-    }
-
-
-    syncPolynomialInputs() {
-
-      const term =
-        this.polynomialTerms[
-          this.activePolynomialTermIndex
-        ];
-
-
-      if (
-        !term
-      ) {
-
-        return;
-      }
-
-
-      if (
-        this.options.allowFractionPolynomialCoefficient
-      ) {
-
-        if (
-          this.polynomialNumeratorInput
-        ) {
-
-          this.polynomialNumeratorInput.value =
-
-            term.coefficient
-              ?.rawNumerator ??
-
-            term.coefficient
-              ?.numerator ??
-
-            "";
-        }
-
-
-        if (
-          this.polynomialDenominatorInput
-        ) {
-
-          this.polynomialDenominatorInput.value =
-
-            term.coefficient
-              ?.rawDenominator ??
-
-            term.coefficient
-              ?.denominator ??
-
-            "1";
-        }
-
-      } else {
-
-        if (
-          this.polynomialCoefficientInput
-        ) {
-
-          this.polynomialCoefficientInput.value =
-
-            term.coefficient
-              ?.numerator ??
-            "";
-        }
-      }
-    }
-
-
-    renderPolynomialTerms() {
-
-      if (
-        !this.polynomialDisplay
-      ) {
-
-        return;
-      }
-
-
-      this.polynomialDisplay.innerHTML =
-        "";
-
-
-      this.polynomialTerms.forEach(
-        (
-          term,
-          index
-        ) => {
-
-          if (
-            index > 0
-          ) {
-
-            const sign =
-              document.createElement(
-                "span"
-              );
-
-
-            sign.className =
-              "expression-input__polynomial-operator";
-
-
-            sign.textContent =
-
-              term.sign < 0
-                ? "−"
-                : "+";
-
-
-            this.polynomialDisplay.appendChild(
-              sign
-            );
-          }
-
-
-          const button =
-            document.createElement(
-              "button"
-            );
-
-
-          button.type =
-            "button";
-
-
-          button.className =
-            "expression-input__polynomial-term";
-
-
-          button.classList.toggle(
-
-            "active",
-
-            index ===
-              this.activePolynomialTermIndex
-          );
-
-
-          button.addEventListener(
-            "click",
-            () => {
-
-              this.activePolynomialTermIndex =
-                index;
-
-
-              this.syncPolynomialInputs();
-
-              this.renderPolynomialTerms();
-            }
-          );
-
-
-          if (
-            isCoefficientEmpty(
-              term.coefficient
-            )
-          ) {
-
-            button.innerHTML =
-              `<span class="expression-input__placeholder">輸入一項</span>`;
-
-          } else {
-
-            /*
-            顯示學生原始分數。
-            */
-
-            const numerator =
-              Number(
-                term.coefficient.numerator
-              );
-
-
-            const denominator =
-              Number(
-                term.coefficient.denominator
-              );
-
-
-            const signText =
-
-              index === 0 &&
-              term.sign < 0
-
-                ? "−"
-
-                : "";
-
-
-            const isOne =
-
-              numerator === 1 &&
-              denominator === 1;
-
-
-            let coefficientHtml =
-              "";
-
-
-            if (
-              denominator !== 1
-            ) {
-
-              coefficientHtml = `
-
-                <span class="expression-input__inline-fraction">
-
-                  <span>
-                    ${numerator}
-                  </span>
-
-                  <span>
-                    ${denominator}
-                  </span>
-
-                </span>
-              `;
-
-            } else if (
-              !(
-                isOne &&
-                term.exponent > 0 &&
-                this.options.omitPolynomialCoefficientOne
-              )
-            ) {
-
-              coefficientHtml =
-                String(
-                  numerator
-                );
-            }
-
-
-            button.innerHTML =
-
-              signText +
-
-              coefficientHtml +
-
-              (
-                term.exponent === 0
-
-                  ? ""
-
-                  : this.options.polynomialVariable +
-                    (
-                      term.exponent === 1
-
-                        ? ""
-
-                        : `<sup>${term.exponent}</sup>`
-                    )
-              );
-          }
-
-
-          this.polynomialDisplay.appendChild(
-            button
-          );
-        }
-      );
-
-
-      this.renderPreview();
-    }
-
-
-    /*
-    ==================================================
-    Value
-    ==================================================
-    */
-
-    getNumberValue() {
-
-      const raw =
-        this.numberInput
-          .value
-          .trim();
-
-
-      const number =
-        Number(
-          raw
-        );
-
-
-      return {
-
-        mode:
-          "number",
-
-        valid:
-
-          raw !== "" &&
-          Number.isFinite(
-            number
-          ),
-
-        raw,
-
-        number:
-
-          raw === ""
-            ? null
-            : number
-      };
-    }
-
-
-    getExpressionValue() {
-
-      const valid =
-        !this.terms.some(
-          term =>
-            term.base ===
-            null
-        );
-
-
-      return {
-
-        mode:
-          "expression",
-
-        valid,
-
-        terms:
-          this.terms.map(
-            term => ({
-              ...term
-            })
-          ),
-
-        html:
-
-          valid
-
-            ? (this.options.allowOperatorSelect ? this.terms.map((t,i) => (i ? ` ${{"+":"＋","-":"－","×":"×"}[t.operator] || "×"} ` : "") + `${t.base}${t.exponent===1 && this.options.omitExponentOne ? "" : `<sup>${t.exponent}</sup>`}`).join("") : termsToHtml(
-
-                this.terms,
-                this.options.operator,
-                this.options.omitExponentOne
-              ))
-
-            : "",
-
-        plain:
-
-          valid
-
-            ? (this.options.allowOperatorSelect ? this.terms.map((t,i) => (i ? (t.operator || "×") : "") + `${t.base}^${t.exponent}`).join("") : termsToPlain(
-
-                this.terms,
-                this.options.operator
-              ))
-
-            : "",
-
-        number:
-
-          valid
-
-            ? evaluateTerms(
-                this.terms
-              )
-
-            : null
-      };
-    }
-
-
-    getPolynomialValue() {
-
-      const complete =
-        !this.polynomialTerms.some(
-          term =>
-            isCoefficientEmpty(
-              term.coefficient
-            )
-        );
-
-
-      if (
-        !complete
-      ) {
-
-        return {
-
-          mode:
-            "polynomial",
-
-          valid:
-            false,
-
-          terms:
-            this.clonePolynomialTerms(),
-
-          fractionTerms:
-            [],
-
-          normalizedTerms:
-            [],
-
-          html:
-            "",
-
-          plain:
-            ""
-        };
-      }
-
-
-      /*
-      ★ fractionTerms 用來判答案。
-      在這裡才 normalize，
-      但學生 UI 仍保留原始輸入。
-      */
-
-      const fractionTerms =
-        normalizePolynomialTermsAsFractions(
-          this.polynomialTerms
-        );
-
-
-      return {
-
-        mode:
-          "polynomial",
-
-        valid:
-          fractionTerms.length >
-          0,
-
-        terms:
-          this.clonePolynomialTerms(),
-
-        fractionTerms,
-
-        normalizedTerms:
-
-          fractionTerms.map(
-            term => ({
-
-              exponent:
-                term.exponent,
-
-              coefficient:
-                fractionToCompatibleCoefficient(
-                  term.coefficient
-                )
-            })
-          ),
-
-        html:
-          polynomialTermsToHtml(
-
-            fractionTerms,
-            this.options.polynomialVariable,
-
-            {
-              omitCoefficientOne:
-                this.options.omitPolynomialCoefficientOne
-            }
-          ),
-
-        plain:
-          polynomialTermsToPlain(
-
-            fractionTerms,
-            this.options.polynomialVariable
-          )
-      };
-    }
-
-
-    getValue() {
-
-      if (
-        this.mode ===
-        "number"
-      ) {
-
-        return this.getNumberValue();
-      }
-
-
-      if (
-        this.mode ===
-        "expression"
-      ) {
-
-        return this.getExpressionValue();
-      }
-
-
-      return this.getPolynomialValue();
-    }
-
-
-    clonePolynomialTerms() {
-
-      return this.polynomialTerms.map(
-        term => ({
-
-          sign:
-            term.sign,
-
-          exponent:
-            term.exponent,
-
-          coefficient:
-            cloneCoefficient(
-              term.coefficient
-            )
-        })
-      );
-    }
-
-
-    /*
-    ==================================================
-    ★ 最簡分數驗證
-    ==================================================
-    */
-
-    findUnsimplifiedFractions() {
-
-      const result =
-        [];
-
-
-      if (
-        !this.options
-          .allowFractionPolynomialCoefficient
-      ) {
-
-        return result;
-      }
-
-
-      this.polynomialTerms.forEach(
-        (
-          term,
-          index
-        ) => {
-
-          if (
-            isCoefficientEmpty(
-              term.coefficient
-            )
-          ) {
-
-            return;
-          }
-
-
-          const numerator =
-            Number(
-              term.coefficient.numerator
-            );
-
-
-          const denominator =
-            Number(
-              term.coefficient.denominator
-            );
-
-
-          if (
-            denominator === 0
-          ) {
-
-            result.push(
-              {
-
-                index,
-
-                type:
-                  "zero-denominator",
-
-                numerator,
-
-                denominator
-              }
-            );
-
-
-            return;
-          }
-
-
-          /*
-          分母 1 已經是整數。
-          */
-
-          if (
-            denominator === 1
-          ) {
-
-            return;
-          }
-
-
-          if (
-            !isSimplifiedFraction(
-              numerator,
-              denominator
-            )
-          ) {
-
-            result.push(
-              {
-
-                index,
-
-                type:
-                  "unsimplified",
-
-                numerator,
-
-                denominator
-              }
-            );
-
-
-            return;
-          }
-
-
-          /*
-          例如 6/3。
-          gcd=3，本來上面就會抓到。
-          */
-        }
-      );
-
-
-      return result;
-    }
-
-
-    validate() {
-
-      const value =
-        this.getValue();
-
-
-      if (
-        !value.valid
-      ) {
-
-        this.showMessage(
-
-          this.mode === "number"
-
-            ? "請輸入有效答案。"
-
-            : this.mode === "expression"
-
-              ? "請完成所有底數與指數。"
-
-              : "請完成多項式的每一項。"
-        );
-
-
-        return {
-
-          valid:
-            false,
-
-          reason:
-            "incomplete",
-
-          value
-        };
-      }
-
-
-      /*
-      ==================================================
-      ★ 最簡分數檢查
-      ==================================================
-      */
-
-      if (
-        this.mode ===
-          "polynomial" &&
-
-        this.options
-          .requireSimplifiedFraction
-      ) {
-
-        const problems =
-          this.findUnsimplifiedFractions();
-
-
-        const zeroDenominator =
-          problems.find(
-            problem =>
-              problem.type ===
-              "zero-denominator"
-          );
-
-
-        if (
-          zeroDenominator
-        ) {
-
-          const message =
-            "⚠️ 分母不能是 0，請修改後再提交。";
-
-
-          this.showMessage(
-            message
-          );
-
-
-          return {
-
-            valid:
-              false,
-
-            reason:
-              "zero-denominator",
-
-            message,
-
-            value
-          };
-        }
-
-
-        const unsimplified =
-          problems.filter(
-            problem =>
-              problem.type ===
-              "unsimplified"
-          );
-
-
-        if (
-          unsimplified.length
-        ) {
-
-          const fractions =
-            unsimplified
-
-              .map(
-                item =>
-                  `${item.numerator}/${item.denominator}`
-              )
-
-              .join(
-                "、"
-              );
-
-
-          const message =
-
-            `⚠️ ${fractions} 還不是最簡分數，請先約分後再提交。`;
-
-
-          this.showMessage(
-            message
-          );
-
-
-          return {
-
-            valid:
-              false,
-
-            reason:
-              "fraction-not-simplified",
-
-            message,
-
-            fractions:
-              unsimplified,
-
-            value
-          };
-        }
-      }
-
-
-      /*
-      降冪
-      */
-
-      if (
-        this.mode ===
-          "polynomial" &&
-
-        this.options
-          .requireDescendingPowers
-      ) {
-
-        for (
-          let i = 1;
-          i < value.terms.length;
-          i++
-        ) {
-
-          if (
-            Number(
-              value.terms[i].exponent
-            ) >=
-            Number(
-              value.terms[i - 1].exponent
-            )
-          ) {
-
-            const message =
-              "請依照次方由大到小排列答案。";
-
-
-            this.showMessage(
-              message
-            );
-
-
-            return {
-
-              valid:
-                false,
-
-              reason:
-                "wrong-order",
-
-              message,
-
-              value
+            this.input.value =
+              cleaned;
+
+            const caret =
+              this.input.value.length;
+
+            this.lastSelection = {
+              start: caret,
+              end: caret
             };
           }
+
+          this.updateEditorLayout();
+
+          this.update();
         }
-      }
+      );
+
+      this.input.addEventListener(
+        "input",
+        () => {
+          let value =
+            normalizeEditableSource(
+              this.input.value
+            );
+
+          /*
+          v1.3：
+          分子／分母框框只做「待輸入提示」。
+          一旦旁邊已經出現數字、x 或根號內容，
+          自動移除該 □。
+          */
+          value =
+            value
+              .replace(
+                /□(?=[0-9x√])/gi,
+                ""
+              )
+              .replace(
+                /(?<=[0-9x√])□/gi,
+                ""
+              );
+
+          if (this.input.value !== value) {
+            const start = this.input.selectionStart;
+            const end = this.input.selectionEnd;
+            this.input.value = value;
+            if (start != null && end != null) {
+              this.input.setSelectionRange(Math.min(start, value.length), Math.min(end, value.length));
+            }
+          }
+
+          rememberSelection();
+
+          this.updateEditorLayout();
+
+          this.update();
+        }
+      );
+
+      this.input.addEventListener(
+        "keydown",
+        () => {}
+      );
 
 
-      /*
-      重複次方
-      */
+      this.toolButtons.forEach(
+        button => {
+          button.addEventListener(
+            "pointerdown",
+            event => {
+              event.preventDefault();
+            }
+          );
+
+          button.addEventListener(
+            "click",
+            () => {
+              const tool =
+                button.dataset.tool;
+
+              if (
+                tool === "sqrt"
+              ) {
+
+                this.openRootEditor();
+
+              } else if (
+                tool === "fraction"
+              ) {
+                this.openFractionEditor();
+              } else if (
+                tool === "plusMinus"
+              ) {
+
+                if (
+                  this.fractionEditor &&
+                  !this.fractionEditor.hidden
+                ) {
+
+                  this.insertIntoFractionField(
+                    "±",
+                    0
+                  );
+
+                } else {
+
+                  this.insertText(
+                    "±",
+                    {
+                      selectPlaceholder:
+                        false
+                    }
+                  );
+                }
+
+              } else if (
+                tool === "power"
+              ) {
+
+                if (
+                  this.fractionEditor &&
+                  !this.fractionEditor.hidden
+                ) {
+
+                  this.openPowerEditor(
+                    this.activeFractionInput ||
+                    this.fractionNumerator
+                  );
+
+                } else {
+
+                  this.openPowerEditor();
+                }
+
+              } else if (
+                tool === "variable"
+              ) {
+
+                if (
+                  this.fractionEditor &&
+                  !this.fractionEditor.hidden
+                ) {
+
+                  this.insertIntoFractionField(
+                    this.options.variable,
+                    0
+                  );
+
+                } else {
+
+                  this.insertText(
+                    this.options.variable,
+                    {
+                      selectPlaceholder:
+                        false
+                    }
+                  );
+                }
+              }
+            }
+          );
+        }
+      );
+
+
+      this.mount
+        .querySelectorAll(
+          "[data-special-cancel]"
+        )
+        .forEach(
+          button => {
+            button.addEventListener(
+              "click",
+              () =>
+                this.closeSpecialEditors()
+            );
+          }
+        );
+
+      this.mount
+        .querySelector(
+          '[data-special-confirm="root"]'
+        )
+        ?.addEventListener(
+          "click",
+          () =>
+            this.confirmRootEditor()
+        );
+
+
+      this.mount
+        .querySelector(
+          '[data-special-confirm="fraction"]'
+        )
+        ?.addEventListener(
+          "click",
+          () =>
+            this.confirmFractionEditor()
+        );
+
+      this.mount
+        .querySelector(
+          '[data-special-confirm="power"]'
+        )
+        ?.addEventListener(
+          "click",
+          () =>
+            this.confirmPowerEditor()
+        );
+
+      [
+        this.fractionNumerator,
+        this.fractionDenominator
+      ]
+        .filter(Boolean)
+        .forEach(
+          input => {
+
+            input.addEventListener(
+              "focus",
+              () => {
+                this.activeFractionInput =
+                  input;
+              }
+            );
+
+            input.addEventListener(
+              "click",
+              () => {
+                this.activeFractionInput =
+                  input;
+              }
+            );
+          }
+        );
+
+
+      this.rootValueInput
+        ?.addEventListener(
+          "keydown",
+          event => {
+            if (
+              event.key === "Enter"
+            ) {
+              event.preventDefault();
+
+              this.confirmRootEditor();
+            }
+          }
+        );
+
+
+      this.fractionNumerator?.addEventListener("keydown",event=>{
+        if(event.key==="Enter"){
+          event.preventDefault();
+          this.confirmFractionEditor();
+        } else if(event.key==="ArrowDown"){
+          event.preventDefault();
+          this.fractionDenominator?.focus();
+        }
+      });
+      this.fractionDenominator?.addEventListener("keydown",event=>{
+        if(event.key==="Enter"||event.key==="ArrowUp"){
+          event.preventDefault();
+          this.fractionNumerator?.focus();
+        }
+      });
+
+      this.powerValueInput
+        ?.addEventListener(
+          "keydown",
+          event => {
+            if (
+              event.key === "Enter"
+            ) {
+              event.preventDefault();
+
+              this.confirmPowerEditor();
+            }
+          }
+        );
+    }
+
+    getSelection() {
+      let start =
+        this.input.selectionStart;
+
+      let end =
+        this.input.selectionEnd;
 
       if (
-        this.mode ===
-          "polynomial" &&
-
-        this.options
-          .disallowDuplicatePowers
+        start == null ||
+        end == null
       ) {
+        start =
+          this.lastSelection.start;
 
-        const powers =
-          value.terms.map(
-            term =>
-              Number(
-                term.exponent
-              )
-          );
-
-
-        if (
-          new Set(
-            powers
-          ).size !==
-          powers.length
-        ) {
-
-          const message =
-            "請先合併同類項，相同次方不可重複。";
-
-
-          this.showMessage(
-            message
-          );
-
-
-          return {
-
-            valid:
-              false,
-
-            reason:
-              "duplicate-power",
-
-            message,
-
-            value
-          };
-        }
+        end =
+          this.lastSelection.end;
       }
 
-
-      this.clearMessage();
-
-
       return {
+        start:
+          Math.max(
+            0,
+            Number(start) || 0
+          ),
 
-        valid:
-          true,
-
-        reason:
-          "ok",
-
-        value
+        end:
+          Math.max(
+            0,
+            Number(end) || 0
+          )
       };
     }
 
-
-    /*
-    ==================================================
-    Public helpers
-    ==================================================
-    */
-
-    setDisabled(
-      disabled
-    ) {
-
-      this.root
-        .querySelectorAll(
-          "button,input"
-        )
-        .forEach(
-          element => {
-
-            element.disabled =
-              Boolean(
-                disabled
-              );
-          }
-        );
-
-
-      this.root.classList.toggle(
-
-        "disabled",
-        Boolean(
-          disabled
-        )
-      );
-    }
-
-
-    focus() {
+    notifyValueChanged() {
 
       if (
-        this.mode ===
-        "number"
+        !this.input
       ) {
-
-        this.numberInput
-          ?.focus();
-
         return;
       }
-
-
-      if (
-        this.mode ===
-        "polynomial"
-      ) {
-
-        if (
-          this.options
-            .allowFractionPolynomialCoefficient
-        ) {
-
-          this.polynomialNumeratorInput
-            ?.focus();
-
-        } else {
-
-          this.polynomialCoefficientInput
-            ?.focus();
-        }
-      }
-    }
-
-
-    reset() {
-
-      this.numberInput.value =
-        "";
-
-
-      this.resetExpression();
-
-      this.resetPolynomial();
-
-
-      this.mode =
-        this.resolveInitialMode();
-
-
-      this.syncPanels();
-
-      this.clearMessage();
-
-      this.renderPreview();
-    }
-
-
-    showMessage(
-      message
-    ) {
-
-      if (
-        this.messageElement
-      ) {
-
-        this.messageElement.textContent =
-          String(
-            message || ""
-          );
-      }
-    }
-
-
-    clearMessage() {
-
-      if (
-        this.messageElement
-      ) {
-
-        this.messageElement.textContent =
-          "";
-      }
-    }
-
-
-    renderPreview() {
-
-      if (
-        !this.previewElement
-      ) {
-
-        return;
-      }
-
-
-      if (
-        this.mode ===
-        "number"
-      ) {
-
-        const value =
-          this.getNumberValue();
-
-
-        this.previewElement.innerHTML =
-
-          value.valid
-
-            ? `目前答案：<strong>${escapeHtml(value.raw)}</strong>`
-
-            : "目前尚未輸入答案。";
-
-
-        return;
-      }
-
-
-      if (
-        this.mode ===
-        "expression"
-      ) {
-
-        const value =
-          this.getExpressionValue();
-
-
-        this.previewElement.innerHTML =
-
-          value.valid
-
-            ? `目前答案：<strong>${value.html}</strong>`
-
-            : "目前尚未完成標準形式。";
-
-
-        return;
-      }
-
 
       /*
-      Polynomial preview
-      使用學生原始輸入顯示，
-      不偷偷約分。
+      先同步元件自己的解析／正式顯示，
+      再通知遊戲外部。
       */
+      this.updateEditorLayout();
+      this.update();
 
-      const complete =
-        !this.polynomialTerms.some(
-          term =>
-            isCoefficientEmpty(
-              term.coefficient
-            )
-        );
-
-
-      if (
-        !complete
-      ) {
-
-        this.previewElement.innerHTML =
-          "目前尚未完成多項式。";
-
-        return;
-      }
-
-
-      let html =
-        "";
-
-
-      this.polynomialTerms.forEach(
-        (
-          term,
-          index
-        ) => {
-
-          const numerator =
-            Number(
-              term.coefficient.numerator
-            );
-
-
-          const denominator =
-            Number(
-              term.coefficient.denominator
-            );
-
-
-          const negative =
-            term.sign <
-            0;
-
-
-          const sign =
-
-            index === 0
-
-              ? (
-                  negative
-                    ? "−"
-                    : ""
-                )
-
-              : (
-                  negative
-                    ? " − "
-                    : " ＋ "
-                );
-
-
-          let coefficientHtml =
-            "";
-
-
-          const isOne =
-
-            numerator === 1 &&
-            denominator === 1;
-
-
-          if (
-            denominator === 1
-          ) {
-
-            if (
-              !(
-                isOne &&
-                term.exponent > 0 &&
-                this.options
-                  .omitPolynomialCoefficientOne
-              )
-            ) {
-
-              coefficientHtml =
-                String(
-                  numerator
-                );
-            }
-
-          } else {
-
-            coefficientHtml = `
-
-              <span class="expression-input__inline-fraction">
-
-                <span>
-                  ${numerator}
-                </span>
-
-                <span>
-                  ${denominator}
-                </span>
-
-              </span>
-            `;
+      /*
+      原生事件：
+      相容既有遊戲的 input/change listener。
+      */
+      this.input.dispatchEvent(
+        new Event(
+          "input",
+          {
+            bubbles: true
           }
-
-
-          html +=
-
-            sign +
-
-            coefficientHtml +
-
-            (
-              term.exponent === 0
-
-                ? ""
-
-                : this.options.polynomialVariable +
-
-                  (
-                    term.exponent === 1
-
-                      ? ""
-
-                      : `<sup>${term.exponent}</sup>`
-                  )
-            );
-        }
+        )
       );
 
+      this.input.dispatchEvent(
+        new Event(
+          "change",
+          {
+            bubbles: true
+          }
+        )
+      );
 
-      this.previewElement.innerHTML =
-        `目前答案：<strong>${html}</strong>`;
-    }
-
-
-    emitChange() {
-
+      /*
+      共用元件正式 callback：
+      新版遊戲建議使用這個，
+      不再依賴瀏覽器是否對程式化輸入送事件。
+      */
       if (
         typeof this.options.onChange ===
         "function"
       ) {
 
+        let parsed =
+          null;
+
+        try {
+          parsed =
+            this.parse();
+        } catch (_) {}
+
         this.options.onChange(
+          {
+            raw:
+              this.input.value,
 
-          this.getValue(),
-          this
+            parsed,
+
+            instance:
+              this
+          }
         );
       }
     }
 
 
-    emitModeChange() {
-
-      if (
-        typeof this.options.onModeChange ===
-        "function"
-      ) {
-
-        this.options.onModeChange(
-
-          this.mode,
-          this
-        );
-      }
-    }
-  }
-
-
-  /*
-  ==================================================
-  FactorPairInput｜雙因式橫向線性輸入器
-  ==================================================
-
-  目的：
-  - 保留 ExpressionInput 原本的 polynomial 資料結構與驗證。
-  - 將兩個因式改成橫向、線性顯示。
-  - 兩個因式共用同一套工具列，避免畫面上下過長。
-  - 不影響舊遊戲；只有主動使用 FactorPairInput 的頁面才套用。
-  ==================================================
-  */
-
-  class FactorPairInput {
-
-    constructor(
+    insertText(
+      text,
       options = {}
     ) {
-
-      this.options = {
-
-        mountId:
-          "",
-
-        factorLabels:
-          [
-            "因式一",
-            "因式二"
-          ],
-
-        factorOptions:
-          {},
-
-        theme: {
-          primary:
-            "#00897b",
-          light:
-            "#e0f2f1",
-          border:
-            "#80cbc4"
-        },
-
-        onChange:
-          null,
-
-        ...options,
-
-        theme: {
-          primary:
-            "#00897b",
-          light:
-            "#e0f2f1",
-          border:
-            "#80cbc4",
-          ...(options.theme || {})
-        }
-      };
-
-
-      this.mount =
-        document.getElementById(
-          this.options.mountId
-        );
-
-
       if (
-        !this.mount
-      ) {
-
-        throw new Error(
-          `FactorPairInput 找不到掛載位置：${this.options.mountId}`
-        );
-      }
-
-
-      this.activeFactorIndex =
-        0;
-
-      this.inputs =
-        [];
-
-      this.disabled =
-        false;
-
-      this.isBuilding =
-        true;
-
-      this.render();
-
-      this.isBuilding =
-        false;
-
-      this.syncToolbar();
-
-      this.emitChange();
-    }
-
-
-    render() {
-
-      this.mount.innerHTML =
-        "";
-
-
-      this.root =
-        document.createElement(
-          "section"
-        );
-
-      this.root.className =
-        "factor-pair-input";
-
-      this.root.style.setProperty(
-        "--expression-primary",
-        this.options.theme.primary
-      );
-
-      this.root.style.setProperty(
-        "--expression-light",
-        this.options.theme.light
-      );
-
-      this.root.style.setProperty(
-        "--expression-border",
-        this.options.theme.border
-      );
-
-      this.mount.appendChild(
-        this.root
-      );
-
-
-      this.renderFactorRow();
-
-      this.renderSharedToolbar();
-    }
-
-
-    renderFactorRow() {
-
-      const row =
-        document.createElement(
-          "div"
-        );
-
-      row.className =
-        "factor-pair-input__factor-row";
-
-
-      /*
-      先把 row 掛到實際 DOM。
-
-      ExpressionInput 建構時會使用
-      document.getElementById(mountId)
-      尋找掛載節點；如果 childMount 還在
-      尚未插入文件的 detached row 裡，
-      就會找不到節點而中止初始化。
-      */
-      this.root.appendChild(
-        row
-      );
-
-
-      for (
-        let index = 0;
-        index < 2;
-        index++
-      ) {
-
-        if (
-          index === 1
-        ) {
-
-          const times =
-            document.createElement(
-              "span"
-            );
-
-          times.className =
-            "factor-pair-input__times";
-
-          times.textContent =
-            "×";
-
-          row.appendChild(
-            times
-          );
-        }
-
-
-        const shell =
-          document.createElement(
-            "div"
-          );
-
-        shell.className =
-          "factor-pair-input__factor";
-
-        shell.dataset.factorIndex =
-          String(index);
-
-
-        const label =
-          document.createElement(
-            "div"
-          );
-
-        label.className =
-          "factor-pair-input__factor-label";
-
-        label.textContent =
-          this.options.factorLabels?.[index] ||
-          `因式 ${index + 1}`;
-
-
-        const mathLine =
-          document.createElement(
-            "div"
-          );
-
-        mathLine.className =
-          "factor-pair-input__math-line";
-
-
-        const leftParen =
-          document.createElement(
-            "span"
-          );
-
-        leftParen.className =
-          "factor-pair-input__paren";
-
-        leftParen.textContent =
-          "(";
-
-
-        const childMount =
-          document.createElement(
-            "div"
-          );
-
-        childMount.className =
-          "factor-pair-input__child-mount";
-
-        childMount.id =
-          `${this.options.mountId}-factor-${index + 1}`;
-
-
-        const rightParen =
-          document.createElement(
-            "span"
-          );
-
-        rightParen.className =
-          "factor-pair-input__paren";
-
-        rightParen.textContent =
-          ")";
-
-
-        mathLine.append(
-          leftParen,
-          childMount,
-          rightParen
-        );
-
-        shell.append(
-          label,
-          mathLine
-        );
-
-        row.appendChild(
-          shell
-        );
-
-
-        shell.addEventListener(
-          "click",
-          () => {
-
-            this.setActiveFactor(
-              index
-            );
-
-            window.setTimeout(
-              () =>
-                this.syncToolbar(),
-              0
-            );
-          }
-        );
-
-
-        const childOptions = {
-
-          ...this.options.factorOptions,
-
-          mountId:
-            childMount.id,
-
-          allowNumber:
-            false,
-
-          allowExpression:
-            false,
-
-          allowPolynomial:
-            true,
-
-          defaultMode:
-            "polynomial",
-
-          compactPolynomialUI:
-            true,
-
-          theme:
-            this.options.theme,
-
-          onChange:
-            () => {
-
-              if (
-                !this.isBuilding
-              ) {
-
-                this.syncToolbar();
-
-                this.emitChange();
-              }
-            }
-        };
-
-
-        const input =
-          new ExpressionInput(
-            childOptions
-          );
-
-        this.inputs.push(
-          input
-        );
-      }
-
-
-      this.factorShells =
-        [
-          ...row.querySelectorAll(
-            ".factor-pair-input__factor"
-          )
-        ];
-
-      this.updateActiveFactorUI();
-    }
-
-
-    renderSharedToolbar() {
-
-      this.toolbar =
-        document.createElement(
-          "div"
-        );
-
-      this.toolbar.className =
-        "factor-pair-input__toolbar";
-
-
-      const top =
-        document.createElement(
-          "div"
-        );
-
-      top.className =
-        "factor-pair-input__toolbar-top";
-
-
-      const activeLabel =
-        document.createElement(
-          "div"
-        );
-
-      activeLabel.className =
-        "factor-pair-input__active-label";
-
-      this.activeLabel =
-        activeLabel;
-
-
-      const switcher =
-        document.createElement(
-          "div"
-        );
-
-      switcher.className =
-        "factor-pair-input__factor-switcher";
-
-
-      this.factorSwitchButtons =
-        [0, 1].map(
-          index => {
-
-            const button =
-              this.createToolbarButton(
-                index === 0
-                  ? "編輯因式一"
-                  : "編輯因式二",
-                () =>
-                  this.setActiveFactor(
-                    index
-                  ),
-                "factor-switch"
-              );
-
-            switcher.appendChild(
-              button
-            );
-
-            return button;
-          }
-        );
-
-
-      top.append(
-        activeLabel,
-        switcher
-      );
-
-      this.toolbar.appendChild(
-        top
-      );
-
-
-      const main =
-        document.createElement(
-          "div"
-        );
-
-      main.className =
-        "factor-pair-input__toolbar-main";
-
-
-      const signGroup =
-        this.createToolbarGroup(
-          "正負號"
-        );
-
-      signGroup.body.append(
-        this.createToolbarButton(
-          "＋",
-          () => {
-            this.activeInput()
-              ?.setPolynomialSign(1);
-            this.syncToolbar();
-          },
-          "sign"
-        ),
-        this.createToolbarButton(
-          "－",
-          () => {
-            this.activeInput()
-              ?.setPolynomialSign(-1);
-            this.syncToolbar();
-          },
-          "sign"
-        )
-      );
-
-      main.appendChild(
-        signGroup.group
-      );
-
-
-      const coefficientGroup =
-        this.createToolbarGroup(
-          "係數"
-        );
-
-      const fractionBox =
-        document.createElement(
-          "div"
-        );
-
-      fractionBox.className =
-        "factor-pair-input__fraction-editor";
-
-
-      this.numeratorInput =
-        document.createElement(
-          "input"
-        );
-
-      this.numeratorInput.type =
-        "text";
-
-      this.numeratorInput.inputMode =
-        "numeric";
-
-      this.numeratorInput.autocomplete =
-        "off";
-
-      this.numeratorInput.placeholder =
-        "係數";
-
-
-      const fractionLine =
-        document.createElement(
-          "span"
-        );
-
-      fractionLine.className =
-        "factor-pair-input__fraction-line";
-
-
-      this.denominatorInput =
-        document.createElement(
-          "input"
-        );
-
-      this.denominatorInput.type =
-        "text";
-
-      this.denominatorInput.inputMode =
-        "numeric";
-
-      this.denominatorInput.autocomplete =
-        "off";
-
-      this.denominatorInput.placeholder =
-        "分母";
-
-      this.denominatorInput.value =
-        "1";
-
-
-      const readCoefficient =
-        () => {
-
-          const input =
-            this.activeInput();
-
-          if (
-            !input
-          ) {
-            return;
-          }
-
-          if (
-            input.options.allowFractionPolynomialCoefficient
-          ) {
-
-            if (
-              input.polynomialNumeratorInput
-            ) {
-              input.polynomialNumeratorInput.value =
-                this.numeratorInput.value;
-            }
-
-            if (
-              input.polynomialDenominatorInput
-            ) {
-              input.polynomialDenominatorInput.value =
-                this.denominatorInput.value;
-            }
-
-            input.readPolynomialFractionRaw();
-
-          } else {
-
-            if (
-              input.polynomialCoefficientInput
-            ) {
-              input.polynomialCoefficientInput.value =
-                this.numeratorInput.value;
-            }
-
-            input.readPolynomialInteger();
-          }
-        };
-
-
-      this.numeratorInput.addEventListener(
-        "input",
-        readCoefficient
-      );
-
-      this.denominatorInput.addEventListener(
-        "input",
-        readCoefficient
-      );
-
-
-      fractionBox.append(
-        this.numeratorInput,
-        fractionLine,
-        this.denominatorInput
-      );
-
-      coefficientGroup.body.appendChild(
-        fractionBox
-      );
-
-
-      const quickNumbers =
-        document.createElement(
-          "div"
-        );
-
-      quickNumbers.className =
-        "factor-pair-input__quick-numbers";
-
-      for (
-        let value = 1;
-        value <= 9;
-        value++
-      ) {
-
-        quickNumbers.appendChild(
-          this.createToolbarButton(
-            String(value),
-            () => {
-
-              this.activeInput()
-                ?.setPolynomialCoefficient(
-                  value
-                );
-
-              this.syncToolbar();
-            },
-            "number"
-          )
-        );
-      }
-
-      coefficientGroup.body.appendChild(
-        quickNumbers
-      );
-
-      main.appendChild(
-        coefficientGroup.group
-      );
-
-
-      const exponentGroup =
-        this.createToolbarGroup(
-          "項次"
-        );
-
-      const exponentOptions =
-        this.options.factorOptions
-          .polynomialExponentOptions ||
-        [3, 2, 1, 0];
-
-      exponentOptions.forEach(
-        exponent => {
-
-          const variable =
-            this.options.factorOptions
-              .polynomialVariable ||
-            "x";
-
-          const label =
-            exponent === 0
-              ? "常數"
-              : exponent === 1
-                ? variable
-                : variable +
-                  toSuperscript(
-                    exponent
-                  );
-
-          exponentGroup.body.appendChild(
-            this.createToolbarButton(
-              label,
-              () => {
-                this.activeInput()
-                  ?.setPolynomialExponent(
-                    exponent
-                  );
-                this.syncToolbar();
-              },
-              "exponent"
-            )
-          );
-        }
-      );
-
-      main.appendChild(
-        exponentGroup.group
-      );
-
-
-      const actionGroup =
-        this.createToolbarGroup(
-          "編輯"
-        );
-
-      actionGroup.body.append(
-        this.createToolbarButton(
-          "＋ 新增一項",
-          () => {
-            this.activeInput()
-              ?.addPolynomialTerm();
-            this.syncToolbar();
-          },
-          "action"
-        ),
-        this.createToolbarButton(
-          "⌫ 刪除",
-          () => {
-            this.activeInput()
-              ?.deleteActivePolynomialTerm();
-            this.syncToolbar();
-          },
-          "action"
-        ),
-        this.createToolbarButton(
-          "清除",
-          () => {
-            this.activeInput()
-              ?.resetPolynomial();
-            this.syncToolbar();
-          },
-          "danger"
-        )
-      );
-
-      main.appendChild(
-        actionGroup.group
-      );
-
-
-      this.toolbar.appendChild(
-        main
-      );
-
-      this.root.appendChild(
-        this.toolbar
-      );
-    }
-
-
-    createToolbarGroup(
-      title
-    ) {
-
-      const group =
-        document.createElement(
-          "div"
-        );
-
-      group.className =
-        "factor-pair-input__tool-group";
-
-
-      const heading =
-        document.createElement(
-          "div"
-        );
-
-      heading.className =
-        "factor-pair-input__tool-title";
-
-      heading.textContent =
-        title;
-
-
-      const body =
-        document.createElement(
-          "div"
-        );
-
-      body.className =
-        "factor-pair-input__tool-body";
-
-      group.append(
-        heading,
-        body
-      );
-
-      return {
-        group,
-        body
-      };
-    }
-
-
-    createToolbarButton(
-      label,
-      callback,
-      extraClass = ""
-    ) {
-
-      const button =
-        document.createElement(
-          "button"
-        );
-
-      button.type =
-        "button";
-
-      button.className =
-        `factor-pair-input__tool-key ${extraClass}`.trim();
-
-      button.textContent =
-        label;
-
-      button.addEventListener(
-        "click",
-        callback
-      );
-
-      return button;
-    }
-
-
-    activeInput() {
-
-      return this.inputs[
-        this.activeFactorIndex
-      ] || null;
-    }
-
-
-    getInput(
-      index
-    ) {
-
-      return this.inputs[
-        Number(index)
-      ] || null;
-    }
-
-
-    setActiveFactor(
-      index
-    ) {
-
-      index =
-        Number(index);
-
-      if (
-        index !== 0 &&
-        index !== 1
+        this.disabled
       ) {
         return;
       }
 
-      this.activeFactorIndex =
-        index;
+      const {
+        start,
+        end
+      } =
+        this.getSelection();
 
-      this.updateActiveFactorUI();
+      const current =
+        this.input.value;
 
-      this.syncToolbar();
+      const next =
+        current.slice(
+          0,
+          start
+        ) +
+        text +
+        current.slice(
+          end
+        );
+
+      this.input.value =
+        next;
+
+      const caret =
+        start +
+        text.length;
+
+      this.input.focus();
+
+      this.input.setSelectionRange(
+        caret,
+        caret
+      );
+
+      this.lastSelection = {
+        start: caret,
+        end: caret
+      };
+
+      this.notifyValueChanged();
+    }
+
+    getInlineEditorAnchor(
+      targetInput = null
+    ) {
+
+      const input =
+        targetInput ||
+        this.input;
+
+      if (
+        !input ||
+        !this.shell
+      ) {
+        return {
+          left: 16,
+          top: 12
+        };
+      }
+
+      const style =
+        window.getComputedStyle(
+          input
+        );
+
+      const canvas =
+        document.createElement(
+          "canvas"
+        );
+
+      const context =
+        canvas.getContext(
+          "2d"
+        );
+
+      context.font =
+        `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+      const caret =
+        input.selectionStart ??
+        input.value.length;
+
+      const before =
+        String(
+          input.value ||
+          ""
+        )
+          .slice(
+            0,
+            caret
+          );
+
+      const measured =
+        context.measureText(
+          before
+        ).width;
+
+      const inputRect =
+        input.getBoundingClientRect();
+
+      const shellRect =
+        this.shell.getBoundingClientRect();
+
+      const paddingLeft =
+        parseFloat(
+          style.paddingLeft
+        ) ||
+        0;
+
+      let left =
+        (
+          inputRect.left -
+          shellRect.left
+        ) +
+        paddingLeft +
+        measured -
+        input.scrollLeft;
+
+      const maxLeft =
+        Math.max(
+          12,
+          this.shell.clientWidth -
+          190
+        );
+
+      left =
+        Math.max(
+          12,
+          Math.min(
+            left,
+            maxLeft
+          )
+        );
+
+      const top =
+        Math.max(
+          8,
+          (
+            inputRect.top -
+            shellRect.top
+          ) +
+          4
+        );
+
+      return {
+        left,
+        top
+      };
     }
 
 
-    updateActiveFactorUI() {
+    positionSpecialEditor(
+      editor,
+      targetInput = null
+    ) {
 
-      this.factorShells
-        ?.forEach(
-          (shell, index) => {
+      if (
+        !editor
+      ) {
+        return;
+      }
 
-            shell.classList.toggle(
-              "active",
-              index ===
-                this.activeFactorIndex
-            );
-          }
+      const {
+        left,
+        top
+      } =
+        this.getInlineEditorAnchor(
+          targetInput
         );
 
-      this.factorSwitchButtons
-        ?.forEach(
-          (button, index) => {
+      editor.style.left =
+        `${left}px`;
 
-            button.classList.toggle(
-              "active",
-              index ===
-                this.activeFactorIndex
-            );
-          }
+      editor.style.top =
+        `${top}px`;
+    }
+
+
+    openRootEditor() {
+
+      if (
+        this.disabled
+      ) {
+        return;
+      }
+
+      const fractionOpen =
+        this.fractionEditor &&
+        !this.fractionEditor.hidden;
+
+      const targetInput =
+        fractionOpen
+          ? (
+              this.activeFractionInput ||
+              this.fractionNumerator
+            )
+          : null;
+
+      this.rootTargetInput =
+        targetInput;
+
+      if (
+        targetInput
+      ) {
+
+        this.rootTargetSelection = {
+          start:
+            targetInput.selectionStart ??
+            targetInput.value.length,
+          end:
+            targetInput.selectionEnd ??
+            targetInput.value.length
+        };
+
+      } else {
+
+        this.lastSelection =
+          this.getSelection();
+      }
+
+      if (
+        !this.rootEditor
+      ) {
+        return;
+      }
+
+      this.rootValueInput.value =
+        "";
+
+      this.rootEditor.hidden =
+        false;
+
+      this.positionSpecialEditor(
+        this.rootEditor,
+        targetInput
+      );
+
+      this.shell
+        ?.classList
+        .add(
+          "mei-shell--special-open"
+        );
+
+      window.setTimeout(
+        () =>
+          this.rootValueInput
+            ?.focus(),
+        0
+      );
+    }
+
+
+    confirmRootEditor() {
+
+      const rootContent =
+        normalizeEditableSource(
+          this.rootValueInput
+            ?.value ||
+          ""
         );
 
       if (
-        this.activeLabel
+        !rootContent
+      ) {
+        return;
+      }
+
+      const insertion =
+        `√(${rootContent})`;
+
+      if (
+        this.rootTargetInput
       ) {
 
-        this.activeLabel.textContent =
-          `目前編輯：${
-            this.activeFactorIndex === 0
-              ? "因式一"
-              : "因式二"
-          }`;
+        const target =
+          this.rootTargetInput;
+
+        const selection =
+          this.rootTargetSelection || {
+            start:
+              target.selectionStart ??
+              target.value.length,
+            end:
+              target.selectionEnd ??
+              target.value.length
+          };
+
+        target.value =
+          target.value.slice(
+            0,
+            selection.start
+          ) +
+          insertion +
+          target.value.slice(
+            selection.end
+          );
+
+        const caret =
+          selection.start +
+          insertion.length;
+
+        target.focus();
+
+        target.setSelectionRange(
+          caret,
+          caret
+        );
+
+        this.activeFractionInput =
+          target;
+
+        this.rootEditor.hidden =
+          true;
+
+        this.rootTargetInput =
+          null;
+
+        this.rootTargetSelection =
+          null;
+
+        return;
       }
+
+      const {
+        start,
+        end
+      } =
+        this.lastSelection;
+
+      this.input.value =
+        this.input.value.slice(
+          0,
+          start
+        ) +
+        insertion +
+        this.input.value.slice(
+          end
+        );
+
+      const caret =
+        start +
+        insertion.length;
+
+      this.lastSelection = {
+        start: caret,
+        end: caret
+      };
+
+      this.rootEditor.hidden =
+        true;
+
+      this.input.focus();
+
+      this.input.setSelectionRange(
+        caret,
+        caret
+      );
+
+      this.notifyValueChanged();
     }
 
 
-    syncToolbar() {
+    insertIntoFractionField(
+      template,
+      placeholderOffset = 0
+    ) {
 
       const input =
-        this.activeInput();
+        this.activeFractionInput ||
+        this.fractionNumerator;
 
       if (
         !input
@@ -6035,162 +4211,1196 @@ validate() 會回傳提醒，
         return;
       }
 
-      const term =
-        input.polynomialTerms?.[
-          input.activePolynomialTermIndex
-        ];
+      const start =
+        input.selectionStart ??
+        input.value.length;
+
+      const end =
+        input.selectionEnd ??
+        start;
+
+      const current =
+        input.value;
+
+      const next =
+        current.slice(
+          0,
+          start
+        ) +
+        template +
+        current.slice(
+          end
+        );
+
+      input.value =
+        next;
+
+      const placeholderIndex =
+        next.indexOf(
+          PLACEHOLDER,
+          start
+        );
+
+      input.focus();
 
       if (
-        !term
+        placeholderIndex >=
+        0
+      ) {
+
+        input.setSelectionRange(
+          placeholderIndex,
+          placeholderIndex + 1
+        );
+
+      } else {
+
+        const caret =
+          start +
+          template.length +
+          placeholderOffset;
+
+        input.setSelectionRange(
+          caret,
+          caret
+        );
+      }
+
+      this.activeFractionInput =
+        input;
+    }
+
+
+    closeSpecialEditors() {
+
+      if (
+        this.rootEditor
+      ) {
+        this.rootEditor.hidden =
+          true;
+      }
+
+      if (
+        this.fractionEditor
+      ) {
+        this.fractionEditor.hidden =
+          true;
+      }
+
+      if (
+        this.powerEditor
+      ) {
+        this.powerEditor.hidden =
+          true;
+      }
+
+      this.shell
+        ?.classList
+        .remove(
+          "mei-shell--special-open"
+        );
+    
+
+      this.powerTargetInput =
+        null;
+
+      this.powerTargetSelection =
+        null;
+    }
+
+
+    openFractionEditor() {
+
+      if (
+        this.disabled
       ) {
         return;
       }
 
-      const coefficient =
-        term.coefficient || {};
+      this.lastSelection =
+        this.getSelection();
+
+      this.closeSpecialEditors();
 
       if (
-        this.numeratorInput
+        !this.fractionEditor
+      ) {
+        return;
+      }
+
+      const {
+        start,
+        end
+      } =
+        this.lastSelection;
+
+      const selected =
+        end > start
+          ? this.input.value.slice(
+              start,
+              end
+            )
+          : "";
+
+      this.fractionNumerator.value =
+        selected;
+
+      this.fractionDenominator.value =
+        "";
+
+      // 分數開啟時先輸入分母，再輸入分子。
+      this.activeFractionInput = this.fractionDenominator;
+
+      this.fractionEditor.hidden =
+        false;
+
+      this.positionSpecialEditor(
+        this.fractionEditor,
+        null
+      );
+
+      this.shell
+        ?.classList
+        .add(
+          "mei-shell--special-open"
+        );
+
+      window.setTimeout(
+        () => {
+          this.fractionDenominator?.focus();
+        },
+        0
+      );
+    }
+
+
+    confirmFractionEditor() {
+
+      const numerator =
+        normalizeEditableSource(
+          (
+            this.fractionNumerator
+              ?.value ||
+            ""
+          )
+            .replaceAll(
+              PLACEHOLDER,
+              ""
+            )
+        );
+
+      const denominator =
+        normalizeEditableSource(
+          (
+            this.fractionDenominator
+              ?.value ||
+            ""
+          )
+            .replaceAll(
+              PLACEHOLDER,
+              ""
+            )
+        );
+
+      if (
+        !numerator ||
+        !denominator
+      ) {
+        return;
+      }
+
+      const safeNumerator =
+        needsGrouping(
+          numerator
+        )
+          ? `(${numerator})`
+          : numerator;
+
+      const safeDenominator =
+        needsGrouping(
+          denominator
+        )
+          ? `(${denominator})`
+          : denominator;
+
+      const {
+        start,
+        end
+      } =
+        this.lastSelection;
+
+      const current =
+        this.input.value;
+
+      const insertion =
+        `${safeNumerator}/${safeDenominator}`;
+
+      this.input.value =
+        current.slice(
+          0,
+          start
+        ) +
+        insertion +
+        current.slice(
+          end
+        );
+
+      const caret =
+        start +
+        insertion.length;
+
+      this.lastSelection = {
+        start: caret,
+        end: caret
+      };
+
+      this.closeSpecialEditors();
+
+      this.input.focus();
+
+      this.input.setSelectionRange(
+        caret,
+        caret
+      );
+
+      this.updateEditorLayout();
+      this.notifyValueChanged();
+    }
+
+
+    openPowerEditor(
+      targetInput = null
+    ) {
+
+      if (
+        this.disabled
+      ) {
+        return;
+      }
+
+      /*
+      targetInput 有值：
+      代表目前正在分數編輯器中，
+      次方要套用在分子／分母。
+
+      targetInput 為 null：
+      代表次方作用在主答案框。
+      */
+
+      this.powerTargetInput =
+        targetInput || null;
+
+      if (
+        targetInput
       ) {
 
-        this.numeratorInput.value =
-          coefficient.rawNumerator ??
-          coefficient.numerator ??
+        this.powerTargetSelection = {
+          start:
+            targetInput.selectionStart ??
+            targetInput.value.length,
+
+          end:
+            targetInput.selectionEnd ??
+            (
+              targetInput.selectionStart ??
+              targetInput.value.length
+            )
+        };
+
+        /*
+        分數編輯器保持開啟，
+        只另外打開次方小格。
+        */
+        if (
+          this.powerEditor
+        ) {
+          this.powerEditor.hidden =
+            false;
+
+          this.positionSpecialEditor(
+            this.powerEditor,
+            targetInput
+          );
+        }
+
+        this.shell
+          ?.classList
+          .add(
+            "mei-shell--special-open"
+          );
+
+      } else {
+
+        this.lastSelection =
+          this.getSelection();
+
+        if (
+          this.powerEditor
+        ) {
+          this.powerEditor.hidden =
+            false;
+
+          this.positionSpecialEditor(
+            this.powerEditor,
+            null
+          );
+        }
+
+        this.shell
+          ?.classList
+          .add(
+            "mei-shell--special-open"
+          );
+      }
+
+      if (
+        this.powerValueInput
+      ) {
+        this.powerValueInput.value =
           "";
       }
 
-      if (
-        this.denominatorInput
-      ) {
-
-        this.denominatorInput.value =
-          coefficient.rawDenominator ??
-          coefficient.denominator ??
-          "1";
-
-        this.denominatorInput.disabled =
-          this.disabled ||
-          !input.options
-            .allowFractionPolynomialCoefficient;
-      }
-
-      this.updateActiveFactorUI();
-    }
-
-
-    setDisabled(
-      disabled
-    ) {
-
-      this.disabled =
-        Boolean(disabled);
-
-      this.inputs.forEach(
-        input =>
-          input.setDisabled(
-            this.disabled
-          )
-      );
-
-      this.toolbar
-        ?.querySelectorAll(
-          "button,input"
-        )
-        .forEach(
-          element => {
-            element.disabled =
-              this.disabled;
-          }
-        );
-
-      this.root.classList.toggle(
-        "disabled",
-        this.disabled
-      );
-    }
-
-
-    focus() {
-
-      this.setActiveFactor(0);
-
       window.setTimeout(
         () =>
-          this.numeratorInput
+          this.powerValueInput
             ?.focus(),
         0
       );
     }
 
 
-    emitChange() {
+    confirmPowerEditor() {
+
+      const raw =
+        String(
+          this.powerValueInput
+            ?.value ||
+          ""
+        )
+          .trim();
 
       if (
-        typeof this.options.onChange ===
-        "function"
+        !/^\d+$/.test(
+          raw
+        )
+      ) {
+        return;
+      }
+
+      const superscript =
+        toSuperscriptDigits(
+          raw
+        );
+
+      if (
+        !superscript
+      ) {
+        return;
+      }
+
+
+      /*
+      ==================================================
+      A. 次方作用在分數的分子／分母
+      ==================================================
+      */
+
+      if (
+        this.powerTargetInput
       ) {
 
-        this.options.onChange(
-          this,
-          this.inputs
+        const target =
+          this.powerTargetInput;
+
+        const selection =
+          this.powerTargetSelection || {
+            start:
+              target.selectionStart ??
+              target.value.length,
+            end:
+              target.selectionEnd ??
+              target.value.length
+          };
+
+        const start =
+          selection.start;
+
+        const end =
+          selection.end;
+
+        const current =
+          target.value;
+
+        let insertion =
+          superscript;
+
+        if (
+          end >
+          start
+        ) {
+
+          const selected =
+            current.slice(
+              start,
+              end
+            );
+
+          insertion =
+            `(${selected})${superscript}`;
+        }
+
+        target.value =
+          current.slice(
+            0,
+            start
+          ) +
+          insertion +
+          current.slice(
+            end
+          );
+
+        const caret =
+          start +
+          insertion.length;
+
+        target.focus();
+
+        target.setSelectionRange(
+          caret,
+          caret
         );
+
+        this.activeFractionInput =
+          target;
+
+        /*
+        只關閉次方小格，
+        保留分數編輯器繼續編輯。
+        */
+        if (
+          this.powerEditor
+        ) {
+          this.powerEditor.hidden =
+            true;
+        }
+
+        this.powerTargetInput =
+          null;
+
+        this.powerTargetSelection =
+          null;
+
+        return;
       }
+
+
+      /*
+      ==================================================
+      B. 次方作用在主答案框
+      ==================================================
+      */
+
+      const {
+        start,
+        end
+      } =
+        this.lastSelection;
+
+      const current =
+        this.input.value;
+
+      let insertion =
+        superscript;
+
+      if (
+        end >
+        start
+      ) {
+
+        const selected =
+          current.slice(
+            start,
+            end
+          );
+
+        insertion =
+          `(${selected})${superscript}`;
+      }
+
+      this.input.value =
+        current.slice(
+          0,
+          start
+        ) +
+        insertion +
+        current.slice(
+          end
+        );
+
+      const caret =
+        start +
+        insertion.length;
+
+      this.lastSelection = {
+        start:
+          caret,
+        end:
+          caret
+      };
+
+      if (
+        this.powerEditor
+      ) {
+        this.powerEditor.hidden =
+          true;
+      }
+
+      this.shell
+        ?.classList
+        .remove(
+          "mei-shell--special-open"
+        );
+
+      this.lastSelection = {
+        start:
+          caret,
+        end:
+          caret
+      };
+
+      /*
+      主動觸發 input event，
+      讓遊戲外部的「目前答案」立即讀到最新次方。
+      */
+      this.notifyValueChanged();
+
+      /*
+      再切換正式數學排版，
+      讓學生看到清楚的真正上標 <sup>。
+      */
+      this.shell
+        ?.classList
+        .remove(
+          "mei-shell--editing"
+        );
+
+      this.shell
+        ?.classList
+        .add(
+          "mei-shell--power-display"
+        );
+
+      this.input.blur();
+    }
+
+
+    insertTemplate(
+      template,
+      placeholderOffset
+    ) {
+      if (
+        this.disabled
+      ) {
+        return;
+      }
+
+      const {
+        start,
+        end
+      } =
+        this.getSelection();
+
+      const current =
+        this.input.value;
+
+      let insertion =
+        template;
+
+      if (
+        end >
+        start
+      ) {
+        const selected =
+          current.slice(
+            start,
+            end
+          );
+
+        insertion =
+          template.replace(
+            PLACEHOLDER,
+            selected
+          );
+      }
+
+      const next =
+        current.slice(
+          0,
+          start
+        ) +
+        insertion +
+        current.slice(
+          end
+        );
+
+      this.input.value =
+        next;
+
+      const placeholderIndex =
+        next.indexOf(
+          PLACEHOLDER,
+          start
+        );
+
+      this.input.focus();
+
+      if (
+        placeholderIndex >= 0
+      ) {
+        this.input.setSelectionRange(
+          placeholderIndex,
+          placeholderIndex + 1
+        );
+
+        this.lastSelection = {
+          start:
+            placeholderIndex,
+          end:
+            placeholderIndex + 1
+        };
+      } else {
+        const caret =
+          start +
+          insertion.length;
+
+        this.input.setSelectionRange(
+          caret,
+          caret
+        );
+
+        this.lastSelection = {
+          start: caret,
+          end: caret
+        };
+      }
+
+      this.notifyValueChanged();
+    }
+
+    moveToFractionDenominator() {
+      return false;
+    }
+
+
+    parse() {
+      const raw =
+        normalizeSource(
+          this.input?.value ||
+          ""
+        );
+
+      if (!raw) {
+        return {
+          valid: false,
+          empty: true,
+          message:
+            "目前尚未完成答案。"
+        };
+      }
+
+      let ast;
+
+      try {
+        ast =
+          new Parser(
+            raw,
+            this.options.variable
+          )
+            .parse();
+      } catch (error) {
+        return {
+          valid: false,
+          message:
+            error.message ||
+            "答案格式尚未完成。"
+        };
+      }
+
+      const display =
+        renderAst(ast);
+
+      if (
+        containsPlaceholder(
+          ast
+        )
+      ) {
+        return {
+          valid: false,
+          incomplete: true,
+          ast,
+          display,
+          message:
+            "答案尚未輸入完整。"
+        };
+      }
+
+      return {
+        valid: true,
+        ast,
+        display,
+        raw
+      };
+    }
+
+    validate() {
+      const parsed =
+        this.parse();
+
+      if (
+        !parsed.valid
+      ) {
+        return parsed;
+      }
+
+      const issues =
+        [];
+
+      collectSimplificationIssues(
+        parsed.ast,
+        this.options,
+        issues
+      );
+
+      if (
+        issues.length
+      ) {
+        return {
+          valid: false,
+          ast:
+            parsed.ast,
+          display:
+            parsed.display,
+          message:
+            `⚠️ ${issues[0]}`
+        };
+      }
+
+      if (
+        this.options.validationMode !==
+          "polynomial" &&
+        containsPlusMinus(
+          parsed.ast
+        )
+      ) {
+
+        try {
+
+          const expandedAsts =
+            expandPlusMinusAst(
+              parsed.ast
+            );
+
+          const branches =
+            expandedAsts.map(
+              branchAst => {
+
+                const linear =
+                  linearize(
+                    branchAst
+                  );
+
+                const terms =
+                  linearToTerms(
+                    linear
+                  );
+
+                return {
+                  ast:
+                    branchAst,
+                  display:
+                    renderAst(
+                      branchAst
+                    ),
+                  terms,
+                  value: {
+                    terms,
+                    display:
+                      renderAst(
+                        branchAst
+                      )
+                  }
+                };
+              }
+            );
+
+
+          return {
+            valid: true,
+            ast:
+              parsed.ast,
+            raw:
+              parsed.raw,
+            display:
+              parsed.display,
+            plusMinus:
+              true,
+            branches,
+            values:
+              branches
+                .map(
+                  branch =>
+                    branch.value
+                )
+          };
+
+        } catch (
+          error
+        ) {
+
+          return {
+            valid: false,
+            ast:
+              parsed.ast,
+            display:
+              parsed.display,
+            message:
+              error.message ||
+              "正負號答案目前無法判定。"
+          };
+        }
+      }
+
+
+      if (
+        this.options.validationMode ===
+        "polynomial"
+      ) {
+
+        try {
+
+          const polynomial =
+            polynomialize(
+              parsed.ast
+            );
+
+          const polynomialTerms =
+            polynomialMapToTerms(
+              polynomial
+            );
+
+          return {
+            valid: true,
+            ast:
+              parsed.ast,
+            raw:
+              parsed.raw,
+            display:
+              parsed.display,
+            polynomialTerms,
+            terms:
+              polynomialTerms,
+            factorized:
+              isFactorizedAst(
+                parsed.ast
+              ),
+            value: {
+              polynomialTerms,
+              terms:
+                polynomialTerms,
+              factorized:
+                isFactorizedAst(
+                  parsed.ast
+                ),
+              display:
+                parsed.display
+            }
+          };
+
+        } catch (
+          error
+        ) {
+
+          return {
+            valid: false,
+            ast:
+              parsed.ast,
+            display:
+              parsed.display,
+            message:
+              error.message ||
+              "目前無法判定這個多項式答案。"
+          };
+        }
+      }
+
+
+      let linear;
+
+      try {
+        linear =
+          linearize(
+            parsed.ast
+          );
+      } catch (error) {
+        return {
+          valid: false,
+          ast:
+            parsed.ast,
+          display:
+            parsed.display,
+          message:
+            error.message ||
+            "目前無法判定這個答案。"
+        };
+      }
+
+      const terms =
+        linearToTerms(
+          linear
+        );
+
+      return {
+        valid: true,
+        ast:
+          parsed.ast,
+        raw:
+          parsed.raw,
+        display:
+          parsed.display,
+        terms,
+        value: {
+          terms,
+          display:
+            parsed.display
+        }
+      };
+    }
+
+    updateEditorLayout() {
+      if (
+        !this.shell ||
+        !this.input
+      ) {
+        return;
+      }
+
+      const hasFraction =
+        this.input.value
+          .includes("/");
+
+      this.shell
+        .classList
+        .toggle(
+          "mei-shell--has-fraction",
+          hasFraction
+        );
+    }
+
+    update() {
+      const parsed =
+        this.parse();
+
+      const raw =
+        this.input.value;
+
+      if (!raw) {
+        this.display.classList.add(
+          "mei-rich-display--placeholder"
+        );
+
+        this.display.textContent =
+          this.options.placeholder;
+
+        this.preview.className =
+          "mei-preview mei-preview--empty";
+
+        this.preview.textContent =
+          "系統判斷：目前尚未完成答案。";
+
+        return;
+      }
+
+      this.display.classList.remove(
+        "mei-rich-display--placeholder"
+      );
+
+      if (
+        parsed.display
+      ) {
+        this.display.innerHTML =
+          parsed.display;
+
+        window.RadicalDisplay
+          ?.mount(
+            this.display
+          );
+      } else {
+        this.display.textContent =
+          raw;
+      }
+
+      const validation =
+        this.validate();
+
+      if (
+        validation.valid
+      ) {
+        this.preview.className =
+          "mei-preview mei-preview--valid";
+
+        this.preview.innerHTML =
+          `
+            系統判斷目前填入的答案：
+            <span class="mei-preview-value">
+              ${validation.display}
+            </span>
+          `;
+
+        window.RadicalDisplay
+          ?.mount(
+            this.preview
+          );
+
+        return;
+      }
+
+      this.preview.className =
+        "mei-preview mei-preview--incomplete";
+
+      this.preview.innerHTML =
+        parsed.display
+          ? `
+              目前答案：
+              <span class="mei-preview-value">
+                ${parsed.display}
+              </span>
+              <span class="mei-preview-message">
+                ${escapeHTML(validation.message || parsed.message || "")}
+              </span>
+            `
+          : escapeHTML(
+              validation.message ||
+              parsed.message ||
+              "答案尚未完成。"
+            );
+
+      window.RadicalDisplay
+        ?.mount(
+          this.preview
+        );
+    }
+
+    focus() {
+      this.input
+        ?.focus();
+    }
+
+    reset() {
+      if (!this.input) {
+        return;
+      }
+
+      this.input.value = "";
+      this.lastSelection = {
+        start: 0,
+        end: 0
+      };
+
+      this.updateEditorLayout();
+
+      this.update();
+    }
+
+    setDisabled(disabled) {
+      this.disabled =
+        Boolean(disabled);
+
+      if (this.input) {
+        this.input.disabled =
+          this.disabled;
+      }
+
+      this.toolButtons
+        ?.forEach(
+          button => {
+            button.disabled =
+              this.disabled;
+          }
+        );
+
+      this.shell
+        ?.classList
+        .toggle(
+          "mei-shell--disabled",
+          this.disabled
+        );
+    }
+
+    getRawValue() {
+      return (
+        this.input?.value ||
+        ""
+      );
+    }
+
+    setRawValue(value) {
+      if (!this.input) {
+        return;
+      }
+
+      this.input.value =
+        normalizeSource(
+          value
+        );
+
+      const caret =
+        this.input.value.length;
+
+      this.input.setSelectionRange(
+        caret,
+        caret
+      );
+
+      this.lastSelection = {
+        start: caret,
+        end: caret
+      };
+
+      this.updateEditorLayout();
+
+      this.update();
+    }
+
+    destroy() {
+      if (this.mount) {
+        this.mount.innerHTML = "";
+      }
+
+      this.shell = null;
+      this.input = null;
+      this.display = null;
+      this.preview = null;
+      this.toolButtons = [];
     }
   }
 
+  window.MathExpressionInput =
+    MathExpressionInput;
 
-  /*
-  ==================================================
-  對外
-  ==================================================
-  */
-
-  window.ExpressionInput =
-    ExpressionInput;
-
-  window.FactorPairInput =
-    FactorPairInput;
-
-
-  window.ExpressionInputUtils = {
-
-    gcd,
-
-    isSimplifiedFraction,
-
-    normalizeFraction,
-
-    addFractions,
-
-    subtractFractions,
-
-    multiplyFractions,
-
-    divideFractions,
-
-    multiplyFraction,
-
-    coefficientToFraction,
-
-    normalizePolynomialTerms,
-
-    normalizePolynomialTermsAsFractions,
-
-    polynomialTermsToHtml,
-
-    polynomialTermsToPlain,
-
-    arePolynomialsEqual,
-
-    toSuperscript,
-
-    termsToHtml,
-
-    termsToPlain,
-
-    evaluateTerms,
-
-    mergeTermsByBase
+  window.MathExpressionInputUtils = {
+    Fraction,
+    Parser,
+    normalizeSource,
+    renderAst,
+    linearize,
+    linearToTerms,
+    largestSquareFactor,
+    simplifySquareRoot,
+    cleanupEditableFractionText,
+    polynomialize,
+    polynomialMapToTerms,
+    isFactorizedAst,
+    containsPlusMinus,
+    expandPlusMinusAst
   };
-
 })();
