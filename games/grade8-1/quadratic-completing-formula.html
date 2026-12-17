@@ -1,16 +1,30 @@
 <!DOCTYPE html>
-
 <html lang="zh-TW">
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>4-2 配方法與公式解大挑戰｜生活有解．心中有數</title>
-<!-- 瀏覽器分頁圖示：一元二次方程式 x² -->
-<link href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%231565C0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'39'%20text-anchor%3D'middle'%20font-family%3D'Arial%2Csans-serif'%20font-size%3D'17'%20font-weight%3D'700'%20fill%3D'white'%3E4-2%3C%2Ftext%3E%3C%2Fsvg%3E" rel="icon" type="image/svg+xml"/>
-<link href="../../../../css/scratchpad.css" rel="stylesheet"/>
-<link href="../../../../css/radical-display.css?v=1" rel="stylesheet"/>
-<link href="../../../../css/math-expression-input.css?v=8" rel="stylesheet"/>
-<style>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>4-2 配方法與公式解大挑戰｜生活有解．心中有數</title>
+
+  <!-- 瀏覽器分頁圖示：一元二次方程式 x² -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%231565C0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'39'%20text-anchor%3D'middle'%20font-family%3D'Arial%2Csans-serif'%20font-size%3D'17'%20font-weight%3D'700'%20fill%3D'white'%3E4-2%3C%2Ftext%3E%3C%2Fsvg%3E">
+
+  <link
+    rel="stylesheet"
+    href="../../css/scratchpad.css"
+  >
+
+  <link rel="stylesheet" href="../../css/radical-display.css?v=1">
+
+  <link rel="stylesheet" href="../../css/math-expression-input.css?v=8">
+
+  <style>
 
     * {
       box-sizing: border-box;
@@ -2386,14 +2400,18 @@
     }
 
   </style>
-<style>
+
+
+
+  <style>
     .choice-grid{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;overflow-x:auto!important;max-width:100%!important;padding:4px 2px 8px!important;scrollbar-width:thin}
     .choice-button{flex:0 0 auto!important;min-width:170px!important;white-space:normal!important}
     .question-content{align-items:stretch!important}
     .question-content>.math,.question-content>.formula-box{align-self:center}
     .keep-unit{display:inline-block;white-space:nowrap}
   </style>
-<style>
+
+  <style>
     /*
     ==================================================
     學期返回鍵｜只顯示於模式選擇頁
@@ -2672,286 +2690,499 @@
     }
 
   </style>
-<link href="../../../../css/question-layout.css?v=1" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="../../css/question-layout.css?v=1">
 </head>
+
 <body>
+
 <div class="page-shell">
-<div id="commonHeaderMount"></div>
-<main class="game-card">
-<div class="game-card-return-row" id="semester-return-row">
-<button class="semester-return-button" id="semester-return-button" type="button">
+
+  <div id="commonHeaderMount"></div>
+
+  <main class="game-card">
+
+    <div id="semester-return-row" class="game-card-return-row">
+      <button
+        id="semester-return-button"
+        class="semester-return-button"
+        type="button"
+      >
         ↩️ 重返八年級上學期
       </button>
-</div>
-<header class="game-header">
-<h1 class="game-title">
+    </div>
+
+
+
+    <header class="game-header">
+
+      <h1 class="game-title">
         🧮 配方法與公式解大挑戰
       </h1>
-<p class="game-subtitle">依照課本、習作與附錄重新整理：平方根解法、配成完全平方式、配方法、公式解，以及判別式與根的情形。</p>
-<div class="concept-strip">
-<span class="concept-chip">√ 平方根解法</span>
-<span class="concept-chip">🧩 配方法</span>
-<span class="concept-chip">🧮 公式解</span>
-<span class="concept-chip">🔎 判別式</span>
-<span class="concept-chip">➕ 和的平方</span>
-<span class="concept-chip">➖ 差的平方</span>
-<span class="concept-chip">🔥 精熟題</span>
-</div>
-</header>
-<!--
+
+      <p class="game-subtitle">依照課本、習作與附錄重新整理：平方根解法、配成完全平方式、配方法、公式解，以及判別式與根的情形。</p>
+
+      <div class="concept-strip">
+        <span class="concept-chip">√ 平方根解法</span>
+        <span class="concept-chip">🧩 配方法</span>
+        <span class="concept-chip">🧮 公式解</span>
+        <span class="concept-chip">🔎 判別式</span>
+        <span class="concept-chip">➕ 和的平方</span>
+        <span class="concept-chip">➖ 差的平方</span>
+        <span class="concept-chip">🔥 精熟題</span>
+      </div>
+
+    </header>
+
+    <!--
     ==================================================
     模式首頁
     ==================================================
     -->
-<section class="screen" id="start-screen">
-<div class="mode-grid">
-<button class="mode-card" data-mode="squareRoot" type="button">
-<span class="mode-tag">
+
+    <section
+      id="start-screen"
+      class="screen"
+    >
+
+
+      
+
+
+
+      <div class="mode-grid">
+        <button
+          class="mode-card"
+          data-mode="squareRoot"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式1｜10 題
           </span>
-<h2>
+
+          <h2>
             √ 平方根解法
           </h2>
-<p>
+
+          <p>
             從 x²＝a 與 (x＋b)²＝c 出發，開平方時同時處理正、負兩個可能。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             根號顯示沿用完整 MathML，答案可輸入根式與分數。
           </div>
-</button>
-<button class="mode-card" data-mode="completeSquareForm" type="button">
-<span class="mode-tag">
+
+        </button>
+
+        <button
+          class="mode-card"
+          data-mode="completeSquareForm"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式2｜10 題
           </span>
-<h2>
+
+          <h2>
             🧩 配成完全平方式
           </h2>
-<p>
+
+          <p>
             把 x²±mx 補上 (m/2)²，熟練和的平方與差的平方。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             包含整數與分數型一次項係數的觀念。
           </div>
-</button>
-<button class="mode-card" data-mode="completeSquareSolve" type="button">
-<span class="mode-tag">
+
+        </button>
+
+        <button
+          class="mode-card"
+          data-mode="completeSquareSolve"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式3｜10 題
           </span>
-<h2>
+
+          <h2>
             📐 配方法解方程式
           </h2>
-<p>
+
+          <p>
             先移常數項，再將等號兩邊同加一次項係數一半的平方，完成求根。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             包含二次項係數為 1 與不為 1 的題型。
           </div>
-</button>
-<button class="mode-card" data-mode="formulaSolve" type="button">
-<span class="mode-tag">
+
+        </button>
+
+        <button
+          class="mode-card"
+          data-mode="formulaSolve"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式4｜10 題
           </span>
-<h2>
+
+          <h2>
             🧮 一元二次方程式公式解
           </h2>
-<p>
+
+          <p>
             先整理標準式、辨認 a、b、c，再代入公式完整求根。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             係數為負數時也會明確保留括號與符號。
           </div>
-</button>
-<button class="mode-card" data-mode="discriminant" type="button">
-<span class="mode-tag">
+
+        </button>
+
+        <button
+          class="mode-card"
+          data-mode="discriminant"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式5｜10 題
           </span>
-<h2>
+
+          <h2>
             🔎 判別式與根的情形
           </h2>
-<p>
+
+          <p>
             計算 b²－4ac，判斷相異兩根、重根或無實數解。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             包含參數與根的情形判讀方向。
           </div>
-</button>
-<button class="mode-card" data-mode="comprehensive" type="button">
-<span class="mode-tag">
+
+        </button>
+
+        <button
+          class="mode-card"
+          data-mode="comprehensive"
+          type="button"
+        >
+
+          <span class="mode-tag">
             模式6｜10 題
           </span>
-<h2>
+
+          <h2>
             🏆 4-2 綜合挑戰
           </h2>
-<p>
+
+          <p>
             平方根、配方法、公式解與判別式混合，不先提示該使用哪一種方法。
           </p>
-<div class="mode-example">
+
+          <div class="mode-example">
             詳解會指出本題的核心方法與常見錯誤。
           </div>
-</button>
-</div>
-</section>
-<!--
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!--
     ==================================================
     Quiz
     ==================================================
     -->
-<section class="screen hidden" id="quiz-screen">
-<div class="quiz-topbar">
-<div class="quiz-context">
-<div class="status-box">
+
+    <section
+      id="quiz-screen"
+      class="screen hidden"
+    >
+
+      
+      <div class="quiz-topbar">
+
+        <div class="quiz-context">
+          <div class="status-box">
             模式
-            <span class="status-value" id="mode-name">—</span>
-</div>
-<div class="status-box">
+            <span id="mode-name" class="status-value">—</span>
+          </div>
+          <div class="status-box">
             進度
-            <span class="status-value" id="question-number">1 / 10</span>
-</div>
-</div>
-<div class="quiz-stats">
-<div class="status-box">
+            <span id="question-number" class="status-value">1 / 10</span>
+          </div>
+        </div>
+
+        <div class="quiz-stats">
+          <div class="status-box">
             答對
-            <span class="status-value" id="correct-count">0</span>
-</div>
-<div class="status-box">
+            <span id="correct-count" class="status-value">0</span>
+          </div>
+          <div class="status-box">
             最高連擊
-            <span class="status-value" id="combo-count">0</span>
-</div>
-<div class="status-box timer-box">
+            <span id="combo-count" class="status-value">0</span>
+          </div>
+          <div class="status-box timer-box">
             ⏱️ 測驗時間
-            <span class="status-value" id="timer-display">00:00</span>
-</div>
-</div>
-<div class="quiz-actions">
-<button class="game-button restart" id="restart-button" type="button">
+            <span id="timer-display" class="status-value">00:00</span>
+          </div>
+        </div>
+
+        <div class="quiz-actions">
+          <button id="restart-button" class="game-button restart" type="button">
             🔄 重新測驗
           </button>
-<button class="game-button secondary" id="mode-button" type="button">
+          <button id="mode-button" class="game-button secondary" type="button">
             重選模式
           </button>
+        </div>
+
+      </div>
+
+      <div class="progress-shell">
+
+        <div
+          id="progress-bar"
+          class="progress-bar"
+        ></div>
+
+      </div>
+
+      <div class="question-card">
+
+        <div
+          id="question-label"
+          class="question-label"
+        ></div>
+
+        <div
+          id="question-content"
+          class="question-content"
+        ></div>
+
+      
+        <div class="scratchpad-row">
+          <div id="scratchpad-mobile-button"></div>
+        </div>
 </div>
-</div>
-<div class="progress-shell">
-<div class="progress-bar" id="progress-bar"></div>
-</div>
-<div class="question-card">
-<div class="question-label" id="question-label"></div>
-<div class="question-content" id="question-content"></div>
-<div class="scratchpad-row">
-<div id="scratchpad-mobile-button"></div>
-</div>
-</div>
-<div class="answer-panel" id="answer-panel"></div>
-<div class="answer-submit-row">
-<button class="game-button" id="submit-button" type="button">
+<div
+        id="answer-panel"
+        class="answer-panel"
+      ></div>
+
+      
+      <div class="answer-submit-row">
+        <button id="submit-button" class="game-button" type="button">
           提交答案（Enter）
         </button>
-<button class="game-button hidden" id="next-button" type="button">
+        <button id="next-button" class="game-button hidden" type="button">
           下一題（Enter）
         </button>
-</div>
-<div class="feedback" id="feedback"></div>
-<div class="explanation hidden" id="explanation"></div>
-</section>
-<!--
+      </div>
+
+      <div
+        id="feedback"
+        class="feedback"
+      ></div>
+
+      <div
+        id="explanation"
+        class="explanation hidden"
+      ></div>
+
+    </section>
+
+    <!--
     ==================================================
     Result
     ==================================================
     -->
-<section class="screen hidden result-panel" id="result-screen">
-<h2>
+
+    <section
+      id="result-screen"
+      class="screen hidden result-panel"
+    >
+
+      <h2>
         🎉 挑戰完成
       </h2>
-<div class="result-score" id="final-score">
+
+      <div
+        id="final-score"
+        class="result-score"
+      >
         0 分
       </div>
-<div class="result-stars" id="final-stars">
+
+      <div
+        id="final-stars"
+        class="result-stars"
+      >
         ★★★☆☆
       </div>
-<p id="final-comment"></p>
-<div class="result-grid">
-<div class="result-stat">
+
+      <p id="final-comment"></p>
+
+      <div class="result-grid">
+
+        <div class="result-stat">
 
           答對
-          <br/>
-<span id="final-correct">
+          <br>
+
+          <span id="final-correct">
             0
           </span>
 
           題
 
         </div>
-<div class="result-stat">
+
+        <div class="result-stat">
 
           答錯
-          <br/>
-<span id="final-wrong">
+          <br>
+
+          <span id="final-wrong">
             0
           </span>
 
           題
 
         </div>
-<div class="result-stat">
+
+        <div class="result-stat">
 
           最高連擊
-          <br/>
-<span id="final-combo">
+          <br>
+
+          <span id="final-combo">
             0
           </span>
-</div>
-<div class="result-stat">
+
+        </div>
+
+        <div class="result-stat">
 
           測驗時間
-          <br/>
-<span id="final-time">
+          <br>
+
+          <span id="final-time">
             00:00
           </span>
-</div>
-</div>
-<div class="save-status" id="save-status"></div>
-<div class="button-row">
-<button class="game-button restart" id="again-button" type="button">
+
+        </div>
+
+      </div>
+
+      <div
+        id="save-status"
+        class="save-status"
+      ></div>
+
+      <div class="button-row">
+
+        <button
+          id="again-button"
+          class="game-button restart"
+          type="button"
+        >
           🔄 重新測驗
         </button>
-<button class="game-button orange" id="review-button" type="button">
+
+        <button
+          id="review-button"
+          class="game-button orange"
+          type="button"
+        >
           錯題回顧
         </button>
-<button class="game-button secondary" id="result-mode-button" type="button">
+
+        <button
+          id="result-mode-button"
+          class="game-button secondary"
+          type="button"
+        >
           選擇模式
         </button>
-</div>
-</section>
-<!--
+
+      </div>
+
+    </section>
+
+    <!--
     ==================================================
     Review
     ==================================================
     -->
-<section class="screen hidden" id="review-screen">
-<h2>
+
+    <section
+      id="review-screen"
+      class="screen hidden"
+    >
+
+      <h2>
         📝 錯題回顧
       </h2>
-<div class="review-list" id="review-list"></div>
-<div class="button-row">
-<button class="game-button restart" id="review-again-button" type="button">
+
+      <div
+        id="review-list"
+        class="review-list"
+      ></div>
+
+      <div class="button-row">
+
+        <button
+          id="review-again-button"
+          class="game-button restart"
+          type="button"
+        >
           🔄 重新測驗
         </button>
-<button class="game-button secondary" id="review-result-button" type="button">
+
+        <button
+          id="review-result-button"
+          class="game-button secondary"
+          type="button"
+        >
           回到測驗結果
         </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
 </div>
-</section>
-</main>
-</div>
-<script src="../../../../js/common-header.js"></script>
-<script src="../../../../js/scratchpad.js"></script>
-<script src="../../../../js/scratchpad-template.js"></script>
-<script src="../../../../js/sound-manager.js?v=1"></script>
-<script src="../../../../js/radical-display.js?v=1"></script>
-<script src="../../../../js/math-expression-input.js?v=8"></script>
-<script src="../../../../js/question-layout.js?v=1"></script>
-<script>window.MathGameSound={playCorrect(){},playWrong(){},playClick(){}};window.GameSound=window.MathGameSound;window.confirm=()=>false;</script><script>
-const saveGameScore=()=>{};
+
+<script src="../../js/common-header.js"></script>
+<script src="../../js/scratchpad.js"></script>
+<script src="../../js/scratchpad-template.js"></script>
+<script src="../../js/sound-manager.js?v=1"></script>
+
+<script src="../../js/radical-display.js?v=1"></script>
+
+<script src="../../js/math-expression-input.js?v=8"></script>
+
+<script src="../../js/question-layout.js?v=1"></script>
+
+<script type="module">
+
+import {
+  saveGameScore
+} from "../../js/scores.js?v=9";
 
 
 "use strict";
@@ -13589,19 +13820,8 @@ showOnly(
   "start-screen"
 );
 
-
-/* Competition-only export, injected in an isolated COPY. The original games/ file is untouched. */
-window.__TUG_SOURCE__ = {
- generate(chosen) {
-   if(typeof mode!=='undefined')mode=chosen;
-   if(typeof modeId!=='undefined')modeId=chosen;
-   if(typeof selectedMode!=='undefined')selectedMode=chosen;
-   if(typeof createQuestions==='function')return createQuestions(chosen);
-   if(typeof makeQuestions==='function')return makeQuestions(chosen);
-   if(typeof buildQuestions==='function')return buildQuestions(chosen);
-   throw Error('原始出題函式尚未能獨立使用');
- }
-};
 </script>
+
 </body>
+
 </html>
