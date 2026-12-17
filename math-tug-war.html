@@ -398,6 +398,14 @@ html,body{max-width:100%;overflow-x:hidden;}
 .scratch-launch{display:flex!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:nowrap!important;min-height:0!important;gap:0!important;padding:2px 0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .scratch-launch-note{display:none!important}
 .open-paper{min-height:34px!important;padding:6px 12px!important}
+/* V4.0 dual-touch: prevent gestures only within team controls, not setup or navigation. */
+.arena .side,.arena .side button,.tug-local-paper,.tug-paper-canvas{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.team-paper-overlay.tug-local-paper{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden!important;}
+.team-paper-overlay.tug-local-paper.is-open{display:flex!important;flex-direction:column;}
+.tug-paper-tools{height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:3px 5px;background:#ffefca;border-bottom:1px solid #e8d6b0;overflow-x:auto;}
+.tug-paper-tools button{flex:0 0 auto;min-width:24px;height:32px;padding:1px 4px;font-size:17px;border:1px solid #d4c5a5;border-radius:7px;background:#fff;color:#26344b;}
+.tug-paper-tools button.active{background:#dcecff;outline:2px solid #6499d1;outline-offset:-2px;}.tug-paper-tools button:disabled{opacity:.38;}
+.tug-paper-canvas{display:block;width:100%;flex:1 1 0;min-height:0;min-width:0;background-image:linear-gradient(rgba(100,116,139,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.075) 1px,transparent 1px);background-size:24px 24px;cursor:crosshair;}
 </style>
 </head>
 <body><div class="app">
@@ -506,6 +514,29 @@ const $=id=>document.getElementById(id);
 const settings={duration:180,steps:5,cooldown:3};
 const state={running:false,paused:false,ended:false,remain:180,pull:0,blue:{score:0,index:0,answer:'',question:null,lockedUntil:0,timer:null,pool:[]},red:{score:0,index:0,answer:'',question:null,lockedUntil:0,timer:null,pool:[]}};
 const sides=['blue','red'];let interval=null;
+// V4.0: each touch/pen pointer activates its own button, including non-primary contacts.
+function bindTeamTap(button, action){
+ let lastTouch=-Infinity;
+ const held=new Set();
+ button.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+  if(button.disabled)return;
+  e.preventDefault();held.add(e.pointerId);lastTouch=performance.now();
+  try{button.setPointerCapture(e.pointerId);}catch(_){}
+ });
+ button.addEventListener('pointerup',e=>{
+  if(!held.delete(e.pointerId))return;
+  e.preventDefault();lastTouch=performance.now();
+  const r=button.getBoundingClientRect();
+  if(!button.disabled&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)action();
+ });
+ for(const name of ['pointercancel','lostpointercapture'])button.addEventListener(name,e=>held.delete(e.pointerId));
+ button.addEventListener('click',e=>{
+  if(e.pointerType==='touch'||e.pointerType==='pen'||(e.detail!==0&&performance.now()-lastTouch<800)){e.preventDefault();return;}
+  if(!button.disabled)action();
+ });
+}
+
 // 題庫轉接中心：僅此處登錄的遊戲會顯示在選單。
 // 後續新增遊戲時，在新的 .js 模組中呼叫 window.TugWar.register(adapter)。
 const adapters = new Map();
@@ -607,7 +638,7 @@ function nextQuestion(side){const s=state[side];s.question=s.pool[s.index%s.pool
 if(s.question.questionHTML){const stem=document.createElement('div');stem.className='question-stem';stem.innerHTML=s.question.questionHTML;qbox.appendChild(stem);}else{qbox.textContent=s.question.question;}
 if(s.question.inputType==='choice'){
  const choices=document.createElement('div');choices.className='tug-options';
- for(const option of s.question.options){const btn=document.createElement('button');btn.type='button';btn.className='tug-option';btn.innerHTML='<strong>'+option.label+'．</strong> '+(option.html||option.text);btn.addEventListener('click',()=>{if(!state.running||state.paused||state.ended||Date.now()<s.lockedUntil)return;s.answer=option.label;renderSide(side);});choices.appendChild(btn);}
+ for(const option of s.question.options){const btn=document.createElement('button');btn.type='button';btn.className='tug-option';btn.innerHTML='<strong>'+option.label+'．</strong> '+(option.html||option.text);bindTeamTap(btn,()=>{if(!state.running||state.paused||state.ended||Date.now()<s.lockedUntil)return;s.answer=option.label;renderSide(side);});choices.appendChild(btn);}
  qbox.appendChild(choices);
 }qbox.classList.toggle('has-fraction',!!qbox.querySelector('.math-frac'));$(side+'Count').textContent=`第 ${s.index} 題`;$(side+'Status').textContent='';$(side+'Status').className='status';renderSide(side);closePaper(side);clearPaper(side);}
 function renderSide(side){const s=state[side];$(side+'Score').textContent=s.score;$(side+'Answer').textContent=(s.question?.inputType==='choice'?'選項：':'x = ')+(s.answer||'？');
@@ -619,7 +650,7 @@ async function begin(){clearInterval(interval);activeAdapter=adapters.get($('gam
  if(activeAdapter.prepare){$('catalogHint').textContent='正在準備原始題庫，請稍候…';await activeAdapter.prepare(activeMode);}
  createPools();for(const side of sides){let s=state[side];s.score=0;s.index=0;s.lockedUntil=0;clearTimeout(s.timer);hideFeedback(side);nextQuestion(side);$(side+'Status').className='status';}renderTime();drawRope();$('pauseBtn').textContent='暫停';$('modal').classList.add('hidden');interval=setInterval(tick,1000);}
 function tick(){if(!state.running||state.paused||state.ended)return;state.remain=Math.max(0,state.remain-1);renderTime();if(state.remain===0)finish();}
-function finish(){if(state.ended)return;state.running=false;state.ended=true;clearInterval(interval);sides.forEach(renderSide);let who=state.pull>0?'藍隊獲勝！':state.pull<0?'紅隊獲勝！':'平手！';$('modalTitle').textContent='競賽結束｜'+who;$('modalDesc').textContent=`藍隊答對 ${state.blue.score} 題，紅隊答對 ${state.red.score} 題；最終拔河位移 ${Math.abs(state.pull)} 格。`;$('settings').classList.add('hidden');$('modalButton').textContent='重新比賽';$('modal').classList.remove('hidden');}
+function finish(){if(state.ended)return;sides.forEach(side=>papers[side]?.finish());state.running=false;state.ended=true;clearInterval(interval);sides.forEach(renderSide);let who=state.pull>0?'藍隊獲勝！':state.pull<0?'紅隊獲勝！':'平手！';$('modalTitle').textContent='競賽結束｜'+who;$('modalDesc').textContent=`藍隊答對 ${state.blue.score} 題，紅隊答對 ${state.red.score} 題；最終拔河位移 ${Math.abs(state.pull)} 格。`;$('settings').classList.add('hidden');$('modalButton').textContent='重新比賽';$('modal').classList.remove('hidden');}
 function type(side,key){const s=state[side];if(!state.running||state.paused||state.ended||Date.now()<s.lockedUntil)return;if(key==='⌫')s.answer=s.answer.slice(0,-1);else if(key==='清除')s.answer='';else if(s.answer.length<20)s.answer+=key;renderSide(side);}
 
 const feedbackTimers={blue:null,red:null};
@@ -665,85 +696,68 @@ function submit(side){
  }
 }
 
-for(const side of sides){const pad=$(side+'Pad');for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','清除','0','.','送出']){const b=document.createElement('button');b.textContent=key;b.type='button';b.addEventListener('click',()=>key==='送出'?submit(side):type(side,key));pad.appendChild(b);}$(side+'Submit').addEventListener('click',()=>submit(side));}
-$('pauseBtn').addEventListener('click',()=>{if(!state.running||state.ended)return;state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'繼續':'暫停';sides.forEach(renderSide);});
-$('resetBtn').addEventListener('click',()=>{state.running=false;state.paused=false;clearInterval(interval);$('settings').classList.remove('hidden');$('modalTitle').textContent='競賽設定';$('modalDesc').textContent='按下開始即可進行雙人觸控競賽。';$('modalButton').textContent='開始競賽';$('modal').classList.remove('hidden');sides.forEach(side=>{hideFeedback(side);renderSide(side);});});
+for(const side of sides){const pad=$(side+'Pad');for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','清除','0','.','送出']){const b=document.createElement('button');b.textContent=key;b.type='button';bindTeamTap(b,()=>key==='送出'?submit(side):type(side,key));pad.appendChild(b);}bindTeamTap($(side+'Submit'),()=>submit(side));}
+$('pauseBtn').addEventListener('click',()=>{if(!state.running||state.ended)return;state.paused=!state.paused;if(state.paused)sides.forEach(side=>papers[side]?.finish());$('pauseBtn').textContent=state.paused?'繼續':'暫停';sides.forEach(renderSide);});
+$('resetBtn').addEventListener('click',()=>{state.running=false;state.paused=false;clearInterval(interval);$('settings').classList.remove('hidden');$('modalTitle').textContent='競賽設定';$('modalDesc').textContent='按下開始即可進行雙人觸控競賽。';$('modalButton').textContent='開始競賽';$('modal').classList.remove('hidden');sides.forEach(side=>{closePaper(side);clearPaper(side);hideFeedback(side);renderSide(side);});});
 $('modalButton').addEventListener('click',async()=>{if($('settings').classList.contains('hidden'))$('settings').classList.remove('hidden');try{await begin();}catch(error){console.error('產題失敗',error);state.running=false;clearInterval(interval);$('settings').classList.remove('hidden');$('catalogHint').textContent='❌ 無法開始競賽：'+(error?.message||String(error));$('catalogHint').style.color='#b91c1c';$('catalogHint').style.background='#fff1f2';$('modal').classList.remove('hidden');}});
-// V3.5：透明共用計算紙嵌入各隊 paperzone；題目保持可見，書寫區擴充至答案列與數字鍵盤。
-const paperFrames = {};
-function paperFrame(side) {
-  if (paperFrames[side]) return paperFrames[side];
-  const host = $(side+'PaperSurface');
-  const wrap = document.createElement('div');
-  wrap.className = 'team-paper-overlay';
-  wrap.dataset.side = side;
-  wrap.hidden = true;
-  wrap.setAttribute('aria-label', (side==='blue'?'藍隊':'紅隊')+'計算紙');
-  const frame = document.createElement('iframe');
-  frame.className='team-paper-frame';
-  frame.title=(side==='blue'?'藍隊':'紅隊')+'計算紙';
-  frame.setAttribute('allowtransparency','true');
-  frame.src='./tug-war/scratchpad-player.html?team='+side+'&v=3.9';
-  wrap.appendChild(frame);
-  host.appendChild(wrap);
-  const record={wrap,frame,ready:false,pendingClear:false};
-  paperFrames[side]=record;
-  frame.addEventListener('load',()=>{
-    record.ready=true;
-    if(record.pendingClear){record.pendingClear=false;sendPaper(side,'reset');}
-    if(!wrap.hidden){ sendPaper(side,'open'); }
-  });
-  return record;
+// V4.0: two independent canvases in the same document; no iframe or focus switching.
+const papers={};
+function paperFrame(side){
+ if(papers[side])return papers[side];
+ const host=$(side+'PaperSurface'),wrap=document.createElement('div');
+ wrap.className='team-paper-overlay tug-local-paper';wrap.dataset.side=side;wrap.hidden=true;
+ wrap.setAttribute('aria-label',(side==='blue'?'藍隊':'紅隊')+'計算紙');
+ const toolbar=document.createElement('div');toolbar.className='tug-paper-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','計算紙工具列');
+ const canvas=document.createElement('canvas');canvas.className='tug-paper-canvas';canvas.setAttribute('aria-label','計算紙畫布');
+ wrap.append(toolbar,canvas);host.appendChild(wrap);
+ const ctx=canvas.getContext('2d');
+ const p={wrap,canvas,ctx,strokes:[],redo:[],active:null,color:'#111827',size:4,tool:'pen',w:1,h:1};papers[side]=p;
+ const controls=[];
+ function button(label,title,action,selected){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);
+  if(selected)controls.push([b,selected]);bindTeamTap(b,()=>{action();refresh();});toolbar.appendChild(b);return b;
+ }
+ function refresh(){for(const [b,test] of controls){const on=test();b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}undo.disabled=!p.strokes.length;redo.disabled=!p.redo.length;clear.disabled=!p.strokes.length;download.disabled=!p.strokes.length;}
+ function paint(stroke){
+  const pts=stroke.points;if(!pts.length)return;
+  ctx.globalCompositeOperation=stroke.tool==='eraser'?'destination-out':'source-over';
+  ctx.strokeStyle=ctx.fillStyle=stroke.color;ctx.lineWidth=stroke.tool==='eraser'?Math.max(16,stroke.size*4):stroke.size;ctx.lineCap=ctx.lineJoin='round';
+  const xy=q=>[q.x*p.w,q.y*p.h];
+  ctx.beginPath();const [x,y]=xy(pts[0]);ctx.arc(x,y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+  if(pts.length>1){ctx.beginPath();ctx.moveTo(x,y);for(let i=1;i<pts.length;i++){const [a,b]=xy(pts[i]);ctx.lineTo(a,b);}ctx.stroke();}
+  ctx.globalCompositeOperation='source-over';
+ }
+ function redraw(){ctx.clearRect(0,0,p.w,p.h);for(const stroke of p.strokes)paint(stroke);if(p.active)paint(p.active);}
+ function resize(){if(wrap.hidden)return;const r=canvas.getBoundingClientRect();if(r.width<1||r.height<1)return;const d=Math.min(window.devicePixelRatio||1,2);const w=Math.round(r.width*d),h=Math.round(r.height*d);p.w=r.width;p.h=r.height;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}ctx.setTransform(w/p.w,0,0,h/p.h,0,0);redraw();}
+ function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
+ function finish(e){if(!p.active||(e&&e.pointerId!==p.active.id))return;const stroke=p.active;p.active=null;p.strokes.push(stroke);p.redo=[];if(canvas.hasPointerCapture?.(stroke.id))try{canvas.releasePointerCapture(stroke.id);}catch(_){}redraw();refresh();}
+ canvas.addEventListener('pointerdown',e=>{
+  if(!state.running||state.paused||state.ended||p.active||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();p.active={id:e.pointerId,tool:p.tool,color:p.color,size:p.size,points:[point(e)]};try{canvas.setPointerCapture(e.pointerId);}catch(_){}paint(p.active);
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!p.active||p.active.id!==e.pointerId)return;e.preventDefault();const samples=e.getCoalescedEvents?.()||[];
+  const stroke=p.active;const prev=stroke.points[stroke.points.length-1];const next=(samples.length?samples:[e]).map(point);stroke.points.push(...next);paint({...stroke,points:[prev,...next]});
+ });
+ canvas.addEventListener('pointerup',e=>{if(p.active?.id===e.pointerId){p.active.points.push(point(e));finish(e);}});
+ for(const name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,finish);
+ canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ button('✏️','畫筆',()=>{p.tool='pen';},()=>p.tool==='pen');button('🧽','橡皮擦',()=>{p.tool='eraser';},()=>p.tool==='eraser');
+ for(const [color,name] of [['#111827','黑色'],['#2563eb','藍色'],['#dc2626','紅色'],['#16a34a','綠色']]){const b=button('●',name,()=>{p.color=color;p.tool='pen';},()=>p.color===color);b.style.color=color;}
+ for(const size of [2,4,8])button(size===2?'·':size===4?'•':'●','筆寬 '+size,()=>{p.size=size;},()=>p.size===size);
+ const undo=button('↶','復原',()=>{finish();if(p.strokes.length)p.redo.push(p.strokes.pop());redraw();});
+ const redo=button('↷','重做',()=>{finish();if(p.redo.length)p.strokes.push(p.redo.pop());redraw();});
+ const clear=button('🗑️','清除全部',()=>{finish();p.strokes=[];p.redo=[];redraw();});
+ const download=button('⬇️','下載計算紙',()=>{finish();const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.strokeStyle='#e5e7eb';const step=24*out.width/p.w;c.beginPath();for(let x=0;x<out.width;x+=step){c.moveTo(x,0);c.lineTo(x,out.height);}for(let y=0;y<out.height;y+=step){c.moveTo(0,y);c.lineTo(out.width,y);}c.stroke();c.drawImage(canvas,0,0);const a=document.createElement('a');a.download=side+'-計算紙.png';a.href=out.toDataURL('image/png');a.click();});
+ button('✕','關閉計算紙',()=>closePaper(side));
+ p.resize=resize;p.finish=finish;p.reset=()=>{finish();p.strokes=[];p.redo=[];p.tool='pen';redraw();refresh();};
+ if(window.ResizeObserver){p.observer=new ResizeObserver(resize);p.observer.observe(canvas);}else window.addEventListener('resize',resize);
+ refresh();return p;
 }
-function sendPaper(side,action){
-  const p=paperFrames[side];
-  if(!p||!p.frame.contentWindow)return;
-  p.frame.contentWindow.postMessage({tugPaperAction:action, questionHTML:action==='question'?$(side+'Question').innerHTML:undefined, questionType:action==='question'?$(side+'Question').className:undefined},location.origin);
-}
-function openPaper(side){
-  if(!state.running||state.paused||state.ended)return;
-  const p=paperFrame(side);
-  p.wrap.hidden=false;
-  $(side+'PaperSurface').classList.add('paper-open');
-  p.wrap.classList.add('is-open');
-  p.wrap.style.pointerEvents='auto';
-  if(p.ready){sendPaper(side,'open');}
-}
-function closePaper(side){
-  const p=paperFrames[side];
-  if(!p)return;
-  p.wrap.classList.remove('is-open');
-  p.wrap.hidden=true;
-  $(side+'PaperSurface').classList.remove('paper-open');
-  p.wrap.style.pointerEvents='none';
-  try{ if(p.frame.contentWindow) p.frame.contentWindow.blur(); }catch(error){}
-  try{ if(p.frame.contentDocument?.activeElement) p.frame.contentDocument.activeElement.blur(); }catch(error){}
-  sendPaper(side,'close');
-  const teamButton=$(side+'Submit');
-  if(teamButton&&typeof teamButton.focus==='function')teamButton.focus({preventScroll:true});
-}
-function clearPaper(side){
-  const p=paperFrames[side];
-  if(!p)return;
-  if(!p.ready){p.pendingClear=true;return;}
-  sendPaper(side,'reset');
-}
-for(const side of sides){
-  document.querySelector('[data-open-paper="'+side+'"]').addEventListener('click',()=>openPaper(side));
-}
-window.addEventListener('message',e=>{
-  if(e.origin!==location.origin)return;
-  for(const side of sides){
-    const p=paperFrames[side];
-    if(!p||p.frame.contentWindow!==e.source)continue;
-    if(e.data?.tugPaperAction==='close')closePaper(side);
-    if(e.data?.tugPaperAction==='ready'){
-      p.ready=true;
-      if(p.pendingClear){p.pendingClear=false;sendPaper(side,'reset');}
-      if(!p.wrap.hidden)sendPaper(side,'open');
-    }
-  }
-});
+function openPaper(side){if(!state.running||state.paused||state.ended)return;const p=paperFrame(side);p.wrap.hidden=false;$(side+'PaperSurface').classList.add('paper-open');p.wrap.classList.add('is-open');p.resize();}
+function closePaper(side){const p=papers[side];if(!p)return;p.finish();p.wrap.classList.remove('is-open');p.wrap.hidden=true;$(side+'PaperSurface').classList.remove('paper-open');}
+function clearPaper(side){papers[side]?.reset();}
+for(const side of sides)bindTeamTap(document.querySelector('[data-open-paper="'+side+'"]'),()=>openPaper(side));
 </script><script>
 // V2.9 七上 3-2 正式題庫：直接內嵌，避免 GitHub Pages 額外檔案載入失敗。
 try {
