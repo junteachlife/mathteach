@@ -10514,30 +10514,28 @@ ABC UI
 ==================================================
 */
 
+function normalizeABCInteger(raw) {
+  return String(raw ?? "").trim()
+    .replace(/[－−–—﹣‒]/g, "-")
+    .replace(/[＋﹢]/g, "+")
+    .replace(/[０-９]/g, ch => String(ch.charCodeAt(0) - 0xFF10));
+}
+
 function updateABCPreview(
   standard =
     false
 ) {
 
   const a =
-    $("abc-a")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-a")?.value);
 
 
   const b =
-    $("abc-b")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-b")?.value);
 
 
   const c =
-    $("abc-c")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-c")?.value);
 
 
   if (
@@ -10650,7 +10648,7 @@ function renderABCAnswer(
             id="abc-a"
             class="abc-input"
             type="text"
-            inputmode="numeric"
+            inputmode="text"
             autocomplete="off"
           >
 
@@ -10666,7 +10664,7 @@ function renderABCAnswer(
             id="abc-b"
             class="abc-input"
             type="text"
-            inputmode="numeric"
+            inputmode="text"
             autocomplete="off"
           >
 
@@ -10682,7 +10680,7 @@ function renderABCAnswer(
             id="abc-c"
             class="abc-input"
             type="text"
-            inputmode="numeric"
+            inputmode="text"
             autocomplete="off"
           >
 
@@ -10734,21 +10732,15 @@ function renderABCAnswer(
 
 
               const a =
-                $("abc-a")
-                  .value
-                  .trim();
+                normalizeABCInteger($("abc-a")?.value);
 
 
               const b =
-                $("abc-b")
-                  .value
-                  .trim();
+                normalizeABCInteger($("abc-b")?.value);
 
 
               const c =
-                $("abc-c")
-                  .value
-                  .trim();
+                normalizeABCInteger($("abc-c")?.value);
 
 
               $("answer-preview")
@@ -11288,24 +11280,15 @@ function readRootsAnswer(
 function readABCAnswer() {
 
   const aRaw =
-    $("abc-a")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-a")?.value);
 
 
   const bRaw =
-    $("abc-b")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-b")?.value);
 
 
   const cRaw =
-    $("abc-c")
-      ?.value
-      .trim() ??
-    "";
+    normalizeABCInteger($("abc-c")?.value);
 
 
   if (
