@@ -7,7 +7,6 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%2300838F'%2F%3E%3Ctext%20x%3D'32'%20y%3D'39'%20text-anchor%3D'middle'%20font-family%3D'Arial%2Csans-serif'%20font-size%3D'17'%20font-weight%3D'700'%20fill%3D'white'%3ECH5%3C%2Ftext%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="../../css/scratchpad.css">
 <style>
-
 *{box-sizing:border-box}
 :root{
   --primary:#00838F;
@@ -40,11 +39,12 @@ button{touch-action:manipulation}
 .page-shell{width:min(100%,1080px);margin:0 auto}
 #commonHeaderMount{margin-bottom:14px}
 .game-card{
+  position:relative;
   overflow:hidden;border:1px solid #d8dee8;border-top:8px solid var(--primary);
   border-radius:26px;background:#fff;box-shadow:0 18px 45px rgba(15,23,42,.12)
 }
 .game-header{
-  padding:27px 20px 20px;text-align:center;
+  padding:68px 20px 20px;text-align:center;
   background:linear-gradient(180deg,var(--primary-light),#fff)
 }
 .game-title{
@@ -92,8 +92,12 @@ button{touch-action:manipulation}
 .game-button.purple{background:var(--purple)}
 .game-button.restart{background:var(--green)}
 button:disabled{opacity:.48;cursor:not-allowed}
+
 .quiz-top{
-  display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start
+  display:grid;
+  grid-template-columns:minmax(200px,.8fr) minmax(340px,1.2fr) auto;
+  gap:12px;
+  align-items:center;
 }
 .mode-name{color:var(--primary-dark);font-size:20px;font-weight:900}
 .question-number{margin-top:4px;color:var(--muted);font-size:14px;font-weight:800}
@@ -111,56 +115,47 @@ button:disabled{opacity:.48;cursor:not-allowed}
   transition:width .2s ease
 }
 .question-card{
-  overflow:hidden;padding:22px 18px;border:2px solid var(--primary-border);
-  border-radius:20px;background:linear-gradient(180deg,var(--primary-light),#fff)
+  position:relative;
+  overflow:visible;
+  padding:22px 18px 78px;
+  border:2px solid var(--primary-border);
+  border-radius:20px;
+  background:linear-gradient(180deg,var(--primary-light),#fff)
 }
 .question-label{
   margin-bottom:10px;color:var(--primary-dark);font-size:14px;font-weight:900
 }
 .question-content{
-  min-height:92px;
+  min-height:76px;
   display:block;
   text-align:left;
   color:#0f172a;
-  font-size:clamp(20px,2.75vw,28px);
+  font-size:clamp(19px,2.5vw,25px);
   font-weight:900;
-  line-height:1.55;
+  line-height:1.6;
 }
-
-/*
-==================================================
-題目換行規則
-
-- 能一行顯示就維持一行。
-- 需要換行時，每一行都從同一個左邊界開始。
-- 不再用 inline-flex 拆成許多小區塊，避免跨行後置中。
-==================================================
-*/
 .question-flow{
   display:block;
   width:100%;
-  max-width:100%;
   margin:0;
   text-align:left;
 }
-
-.qline{
-  display:inline;
-  max-width:100%;
-  white-space:normal;
-  text-align:left;
-  overflow-wrap:normal;
-  word-break:normal;
+.question-note{
+  margin-top:10px;
+  line-height:1.65;
+  color:#0f172a;
+}
+.table-rule-hint{
+  margin:4px 0 8px;
+  font-size:13px;
+  font-weight:800;
+  color:#475569;
 }
 
+/* 數學標準符號樣式 */
 .math{
   font-family:"Cambria Math","Times New Roman","Microsoft JhengHei",sans-serif
 }
-
-/*
-線段符號：上方橫線。
-使用 border-top，避免不同瀏覽器的 overline 高度不一致。
-*/
 .seg{
   display:inline-block;
   position:relative;
@@ -171,16 +166,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
   text-decoration:none;
   vertical-align:baseline;
 }
-
-
-/*
-==================================================
-課本風格平行符號
-
-原本 Unicode「∥」在部分手機字型會太接近垂直線。
-改成兩條斜線「//」的視覺樣式，更接近課本常見寫法。
-==================================================
-*/
 .parallel-symbol{
   display:inline-block;
   margin:0 .12em;
@@ -194,13 +179,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
   vertical-align:.02em;
   white-space:nowrap;
 }
-
-
-/*
-==================================================
-圓弧符號
-==================================================
-*/
 .arc{
   display:inline-block;
   position:relative;
@@ -221,143 +199,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
   font-weight:900;
   line-height:1;
 }
-
-/*
-==================================================
-π 型答案
-==================================================
-*/
-.pi-answer-row{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-.pi-fixed{
-  font-family:"Cambria Math","Times New Roman",serif;
-  font-size:34px;
-  font-weight:900;
-  color:var(--primary-dark);
-  line-height:1;
-}
-
-/*
-==================================================
-圓形圖形題
-==================================================
-*/
-.geo-diagram .circle-shape{
-  fill:rgba(32,93,155,.045);
-  stroke:var(--primary-dark);
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .radius-line,
-.geo-diagram .chord-line{
-  fill:none;
-  stroke:var(--primary-dark);
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .tangent-line{
-  fill:none;
-  stroke:#c2410c;
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .distance-line{
-  fill:none;
-  stroke:var(--accent);
-  stroke-width:3;
-  stroke-dasharray:7 5;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .arc-line{
-  fill:none;
-  stroke:#e11d48;
-  stroke-width:5;
-  stroke-linecap:round;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .right-mark{
-  fill:none;
-  stroke:#dc2626;
-  stroke-width:2.8;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .center-dot,
-.geo-diagram .point-dot{
-  fill:#0f172a;
-}
-.geo-diagram .relation-label{
-  fill:#9a3412;
-  font-size:21px;
-  font-weight:900;
-  font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;
-  paint-order:stroke;
-  stroke:#ffffff;
-  stroke-width:5px;
-  stroke-linejoin:round;
-}
-
-
-/*
-==================================================
-3-2 三角形三心專用圖形
-==================================================
-*/
-.center-line{
-  fill:none;
-  stroke:#7c3aed;
-  stroke-width:3;
-  stroke-dasharray:7 5;
-  vector-effect:non-scaling-stroke;
-}
-.median-line{
-  fill:none;
-  stroke:#0f766e;
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.bisector-line{
-  fill:none;
-  stroke:#e11d48;
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.incircle{
-  fill:rgba(15,118,110,.05);
-  stroke:#0f766e;
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.circumcircle{
-  fill:none;
-  stroke:#2563eb;
-  stroke-width:2.5;
-  stroke-dasharray:8 5;
-  vector-effect:non-scaling-stroke;
-}
-.center-label{
-  fill:#be123c;
-  font-size:23px;
-  font-weight:900;
-  font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;
-  paint-order:stroke;
-  stroke:#fff;
-  stroke-width:5px;
-}
-.area-fill-a{fill:rgba(14,165,233,.12)}
-.area-fill-b{fill:rgba(16,185,129,.12)}
-.area-fill-c{fill:rgba(245,158,11,.12)}
-
-
-/*
-重要資訊保持在同一組：
-例如 BC線段＝5、∠A＝30°、AB：BC＝2：3、PQ∥BC。
-瀏覽器換行時只能整組移到下一行，不會把「BC」和「＝5」拆開。
-*/
 .keep-unit{
   display:inline-block;
   white-space:nowrap;
@@ -367,31 +208,89 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .nowrap{white-space:nowrap}
 .math-frac{
   display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;
-  min-width:1.45em;margin:0 .10em;vertical-align:middle;line-height:1.02
+  min-width:1.45em;margin:0 .14em;vertical-align:middle;line-height:1.06;font-size:.92em
 }
 .math-frac .top{
-  min-width:1.45em;padding:0 .15em .07em;border-bottom:2px solid currentColor;text-align:center
+  min-width:1.45em;padding:0 .2em .08em;border-bottom:2px solid currentColor;text-align:center
 }
-.math-frac .bottom{min-width:1.45em;padding:.07em .15em 0;text-align:center}
+.math-frac .bottom{min-width:1.45em;padding:.08em .2em 0;text-align:center}
 .math-sup{font-size:.68em;vertical-align:super;margin-left:.03em}
-.scratchpad-row{
-  display:flex;justify-content:center;align-items:center;margin:14px 0 10px
+
+/* 統計表格與 SVG 統計圖表 */
+.stat-table-wrap{width:100%;overflow-x:auto;margin:10px 0}
+.stat-table{width:100%;min-width:480px;border-collapse:collapse;font-size:16px;background:#fff}
+.stat-table th,.stat-table td{border:1px solid #94a3b8;padding:8px 10px;text-align:center;font-weight:800}
+.stat-table th{background:#ecfeff;color:#155e75;font-weight:900}
+.stat-chart{
+  width:100%;max-width:840px;margin:10px auto;padding:12px;
+  overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#fff
 }
-#scratchpad-mobile-button #scratchpadOpenButton,
-#scratchpad-mobile-button .scratchpad-open-button{
+.stat-chart svg{display:block;width:100%;min-width:620px;height:auto}
+.chart-grid{stroke:#e2e8f0;stroke-width:1.2}
+.chart-axis{stroke:#334155;stroke-width:2.2;fill:none}
+.chart-break{stroke:#334155;stroke-width:2.2;fill:none}
+.chart-bar{fill:rgba(14,165,233,.22);stroke:#0284c7;stroke-width:2}
+.chart-line{fill:none;stroke:var(--primary);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.chart-line-cap{fill:none;stroke:var(--primary);stroke-width:3;stroke-dasharray:7 5}
+.chart-line-b{fill:none;stroke:#d97706;stroke-width:4;stroke-dasharray:9 6;stroke-linejoin:round;stroke-linecap:round}
+.chart-dot{fill:var(--primary-dark)}
+.chart-dot-hollow{fill:#fff;stroke:var(--primary-dark);stroke-width:3}
+.chart-dot-b{fill:#b45309}
+.chart-title{font-size:21px;font-weight:900;fill:#0f172a}
+.chart-tick{font-size:16px;font-weight:800;fill:#0f172a;font-family:"Microsoft JhengHei",sans-serif}
+.chart-value{
+  font-size:17px;font-weight:900;fill:#073b51;
+  font-family:"Microsoft JhengHei",sans-serif;
+  paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round
+}
+.chart-value-b{
+  font-size:17px;font-weight:900;fill:#9a3412;
+  font-family:"Microsoft JhengHei",sans-serif;
+  paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round
+}
+.chart-axis-title{font-size:17px;font-weight:800;fill:#334155;font-family:"Microsoft JhengHei",sans-serif}
+.chart-legend-text{font-size:16px;font-weight:900;fill:#1e293b;font-family:"Microsoft JhengHei",sans-serif}
+
+/* 計算紙與作答區 */
+.question-card .scratchpad-row{
+  position:absolute;
+  right:16px;
+  bottom:14px;
+  width:auto;
+  min-height:44px;
+  margin:0;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  z-index:5;
+}
+.question-card #scratchpad-mobile-button{
+  width:auto;
+  display:flex;
+  justify-content:flex-end;
+}
+.question-card #scratchpad-mobile-button #scratchpadOpenButton,
+.question-card #scratchpad-mobile-button .scratchpad-open-button{
   position:static!important;inset:auto!important;transform:none!important;
   margin:0!important;z-index:auto!important
 }
+
 .answer-area{
-  margin-top:0;padding:18px;border:1px solid #dbe5ef;border-radius:18px;background:#f8fafc
+  margin-top:14px;padding:18px;border:1px solid #dbe5ef;border-radius:18px;background:#f8fafc
 }
 .answer-title{
   margin-bottom:12px;text-align:center;color:var(--primary-dark);font-weight:900
 }
+.number-input-wrap{
+  display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:nowrap
+}
 .number-answer{
-  display:block;width:min(100%,340px);margin:0 auto;padding:13px 15px;
+  display:block;width:min(100%,280px);padding:13px 15px;
   border:2px solid #94a3b8;border-radius:14px;background:#fff;
   color:#0f172a;text-align:center;font-size:24px;font-weight:900;outline:none
+}
+.answer-unit-badge{
+  font-size:21px;font-weight:900;color:var(--primary-dark);white-space:nowrap
 }
 .number-answer:focus,.ratio-input:focus,.fraction-whole:focus,
 .fraction-entry input:focus,.fraction-sign:focus{
@@ -436,10 +335,10 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .system-read strong{color:var(--primary-dark);font-size:18px}
 .choice-grid{
   display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;width:100%;
-  padding:2px 1px 5px;-webkit-overflow-scrolling:touch
+  padding:2px 1px 8px;-webkit-overflow-scrolling:touch
 }
 .choice-button{
-  flex:1 0 165px;min-height:62px;padding:11px 12px;overflow-x:auto;
+  flex:0 0 auto;min-width:170px;min-height:62px;padding:11px 14px;
   border:2px solid #cbd5e1;border-radius:14px;background:#fff;color:#1e293b;
   font-size:17px;font-weight:900;line-height:1.55;cursor:pointer;white-space:nowrap
 }
@@ -456,7 +355,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .feedback.warning{background:#fef3c7;color:#92400e}
 .explanation{
   margin-top:15px;padding:17px;border:2px solid var(--primary-border);
-  border-radius:18px;background:#f8fafc;line-height:1.75
+  border-radius:18px;background:#f8fafc;line-height:1.8
 }
 .explanation-title{
   margin-bottom:12px;color:var(--primary-dark);font-size:19px;font-weight:900
@@ -480,7 +379,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
   margin-top:10px;padding:10px 12px;border:1px solid #bbf7d0;
   border-radius:12px;background:#f0fdf4;color:#166534;font-weight:900
 }
-.button-row{
+.button-row,.answer-submit-row{
   display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:17px
 }
 .result-panel{text-align:center}
@@ -504,186 +403,22 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .review-title{margin-bottom:8px;font-size:17px;font-weight:900}
 .review-question{margin:8px 0 11px;color:#0f172a;font-size:17px;font-weight:800;line-height:1.65}
 .review-answer-line{margin:5px 0;color:#475569;line-height:1.65}
-@media(max-width:760px){
-  body{padding:8px}.screen{padding:14px}.game-header{padding:21px 12px 16px}
-  .mode-grid{grid-template-columns:1fr}.mode-card{min-height:0}
-  .quiz-top{grid-template-columns:1fr}
-  .quiz-stats{grid-template-columns:repeat(4,1fr)}
-  .stat-pill{min-width:0;padding:7px 4px}
-  .question-card{padding:16px 8px}
-  .question-content{font-size:20px}
-  .choice-button{flex-basis:150px;font-size:16px}
-  .result-grid{grid-template-columns:repeat(2,1fr)}
-  .game-button{flex:1 1 155px}
-  .ratio-input{flex-basis:82px;width:82px}
-}
-@media(max-width:460px){
-  .quiz-stats{grid-template-columns:repeat(2,1fr)}
-  .result-score{font-size:45px}
-  .ratio-input{flex-basis:72px;width:72px;font-size:19px}
-  .ratio-colon{font-size:22px}
-}
 
-
-/*
-==================================================
-幾何圖形題
-==================================================
-*/
-.geo-diagram{
-  width:min(100%,780px);
-  margin:10px auto 3px;
-  padding:10px 8px 7px;
-  border:1px solid var(--primary-border);
-  border-radius:16px;
-  background:linear-gradient(180deg,#fff,var(--primary-light));
-}
-.geo-diagram svg{
-  display:block;
-  width:100%;
-  height:auto;
-  max-height:310px;
-  margin:0 auto;
-}
-.geo-diagram .shape{
-  fill:rgba(15,118,110,.035);
-  stroke:var(--primary-dark);
-  stroke-width:3;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .helper{
-  fill:none;
-  stroke:var(--accent);
-  stroke-width:2.4;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .parallel{
-  fill:none;
-  stroke:#d97706;
-  stroke-width:3;
-  stroke-dasharray:7 5;
-  vector-effect:non-scaling-stroke;
-}
-.geo-diagram .point{
-  fill:#0f172a;
-  font-size:19px;
-  font-weight:900;
-  font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;
-  paint-order:stroke;
-  stroke:#ffffff;
-  stroke-width:4px;
-  stroke-linejoin:round;
-}
-.geo-diagram .side-label{
-  fill:#0f172a;
-  font-size:22px;
-  font-weight:900;
-  font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;
-  paint-order:stroke;
-  stroke:#ffffff;
-  stroke-width:5px;
-  stroke-linejoin:round;
-}
-.geo-diagram .angle-label{
-  fill:#be123c;
-  font-size:18px;
-  font-weight:900;
-  font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;
-  paint-order:stroke;
-  stroke:#ffffff;
-  stroke-width:4px;
-  stroke-linejoin:round;
-}
-.diagram-caption{
-  margin-top:3px;
-  color:#64748b;
-  text-align:center;
-  font-size:12px;
-  font-weight:700;
-}
-.mastery-badge{
-  display:inline-block;
-  margin-right:6px;
-  padding:2px 7px;
-  border-radius:999px;
-  background:#fff7ed;
-  color:#c2410c;
-  font-size:.72em;
-  font-weight:900;
-  vertical-align:middle;
-}
-</style>
-
-<style>
-.choice-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding-bottom:8px!important}.choice-button{flex:0 0 auto!important;min-width:170px!important}.question-content{text-align:left!important;align-items:stretch!important}.stat-table-wrap{width:100%;overflow-x:auto;margin:10px 0}.stat-table{width:100%;min-width:520px;border-collapse:collapse;font-size:16px;background:#fff}.stat-table th,.stat-table td{border:1px solid #94a3b8;padding:8px 10px;text-align:center}.stat-table th{background:#ecfeff;color:#155e75}.stat-chart{width:100%;max-width:820px;margin:10px auto;padding:12px;overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.stat-chart svg{display:block;width:100%;min-width:610px;height:auto}.chart-grid{stroke:#e2e8f0;stroke-width:1}.chart-axis{stroke:#334155;stroke-width:2}.chart-line{fill:none;stroke:var(--primary);stroke-width:4}.chart-dot{fill:var(--primary-dark)}.chart-label{font-size:16px;fill:#1e293b;font-family:"Microsoft JhengHei",sans-serif}.chart-title{font-size:22px;font-weight:900;fill:#0f172a}.chart-tick{font-size:18px;font-weight:800;fill:#0f172a;font-family:"Microsoft JhengHei",sans-serif}.chart-value{font-size:20px;font-weight:900;fill:#073b51;font-family:"Microsoft JhengHei",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}.chart-axis-title{font-size:18px;font-weight:800;fill:#334155;font-family:"Microsoft JhengHei",sans-serif}.keep-unit{display:inline-block;white-space:nowrap}
-</style>
-
-  <style>
-    /*
-    ==================================================
-    學期返回鍵｜只顯示於模式選擇頁
-    ==================================================
-    */
-    .semester-return-row{
-      display:flex;
-      justify-content:flex-end;
-      margin:-4px 0 14px;
-    }
-
-    .semester-return-button{
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:6px;
-      padding:10px 15px;
-      border:2px solid var(--primary-border);
-      border-radius:999px;
-      background:#fff;
-      color:var(--primary-dark);
-      font-size:14px;
-      font-weight:900;
-      cursor:pointer;
-      box-shadow:0 4px 0 rgba(15,23,42,.10);
-      transition:
-        transform .12s ease,
-        box-shadow .12s ease,
-        background .12s ease;
-    }
-
-    .semester-return-button:hover{
-      background:var(--primary-light);
-    }
-
-    .semester-return-button:active{
-      transform:translateY(2px);
-      box-shadow:0 2px 0 rgba(15,23,42,.10);
-    }
-
-    @media(max-width:760px){
-      .semester-return-row{
-        margin-top:-2px;
-      }
-
-      .semester-return-button{
-        padding:9px 13px;
-        font-size:13px;
-      }
-    }
-  
-
-/* ==================================================
-   最新統一遊戲控制位置
-   ================================================== */
-
-.mode-return-row{
+/* 返回八年級上學期按鈕與測驗控制列 */
+.game-card-return-row{
+  position:absolute;
+  top:12px;
+  right:14px;
+  z-index:30;
   display:flex;
   justify-content:flex-end;
   align-items:center;
-  width:100%;
-  margin:0 0 16px;
 }
-
 .semester-return-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   min-height:40px;
   padding:8px 14px;
   border:2px solid var(--primary-border);
@@ -694,47 +429,13 @@ button:disabled{opacity:.48;cursor:not-allowed}
   font-weight:900;
   cursor:pointer;
   box-shadow:0 4px 0 rgba(15,23,42,.10);
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
 }
-
+.semester-return-button:hover{background:var(--primary-light)}
 .semester-return-button:active{
   transform:translateY(2px);
   box-shadow:0 2px 0 rgba(15,23,42,.10);
 }
-
-.question-card{
-  position:relative;
-  padding-bottom:78px !important;
-  overflow:visible !important;
-}
-
-.question-card .scratchpad-row{
-  position:absolute !important;
-  right:16px !important;
-  bottom:14px !important;
-  width:auto !important;
-  min-height:44px !important;
-  margin:0 !important;
-  display:flex !important;
-  justify-content:flex-end !important;
-  align-items:center !important;
-  z-index:5;
-}
-
-.question-card #scratchpad-mobile-button{
-  width:auto !important;
-  display:flex !important;
-  justify-content:flex-end !important;
-}
-
-.question-card #scratchpad-mobile-button #scratchpadOpenButton,
-.question-card #scratchpad-mobile-button .scratchpad-open-button{
-  position:static !important;
-  inset:auto !important;
-  transform:none !important;
-  margin:0 !important;
-  z-index:auto !important;
-}
-
 .quiz-actions{
   display:flex;
   justify-content:flex-end;
@@ -742,106 +443,45 @@ button:disabled{opacity:.48;cursor:not-allowed}
   gap:8px;
   flex-wrap:wrap;
 }
-
 .quiz-actions .game-button{
   min-width:116px;
   min-height:46px;
   padding:10px 14px;
 }
 
-.answer-submit-row{
-  display:flex;
-  justify-content:center;
-  gap:10px;
-  margin-top:16px;
-  flex-wrap:wrap;
+@media(max-width:900px){
+  .quiz-top{grid-template-columns:1fr}
 }
-
+@media(max-width:760px){
+  body{padding:8px}.screen{padding:14px}
+  .game-header{padding:64px 12px 16px}
+  .mode-grid{grid-template-columns:1fr}.mode-card{min-height:0}
+  .quiz-stats{grid-template-columns:repeat(4,1fr)}
+  .stat-pill{min-width:0;padding:7px 4px}
+  .question-card{padding:16px 10px 76px}
+  .question-content{font-size:19px}
+  .choice-button{min-width:150px;font-size:16px}
+  .result-grid{grid-template-columns:repeat(2,1fr)}
+  .game-button{flex:1 1 155px}
+  .ratio-input{flex-basis:82px;width:82px}
+}
 @media(max-width:640px){
+  .game-card-return-row{top:10px;right:10px}
   .quiz-actions{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     width:100%;
   }
-
-  .quiz-actions .game-button{
-    width:100%;
-    min-width:0;
-  }
-
-  .semester-return-button{
-    font-size:13px;
-    padding:9px 12px;
-  }
+  .quiz-actions .game-button{width:100%;min-width:0}
+  .semester-return-button{font-size:13px;padding:9px 12px}
 }
-
-
-.quiz-top{
-  display:grid !important;
-  grid-template-columns:minmax(200px,.8fr) minmax(340px,1.2fr) auto !important;
-  gap:12px !important;
-  align-items:center !important;
+@media(max-width:460px){
+  .quiz-stats{grid-template-columns:repeat(2,1fr)}
+  .result-score{font-size:45px}
+  .ratio-input{flex-basis:72px;width:72px;font-size:19px}
+  .ratio-colon{font-size:22px}
 }
-
-@media(max-width:900px){
-  .quiz-top{
-    grid-template-columns:1fr !important;
-  }
-}
-
-
-
-
-
-/* ==================================================
-   返回八上｜統一放在整個遊戲內框最右上角
-   ================================================== */
-
-.game-card{
-  position:relative;
-}
-
-.game-card-return-row{
-  position:absolute !important;
-  top:12px !important;
-  right:14px !important;
-  z-index:30;
-
-  display:flex !important;
-  justify-content:flex-end !important;
-  align-items:center !important;
-
-  width:auto !important;
-  margin:0 !important;
-  padding:0 !important;
-
-  background:transparent !important;
-}
-
-.game-card-return-row .semester-return-button{
-  margin:0 !important;
-}
-
-/*
-保留標題區上方空間，避免按鈕壓到標題。
-*/
-.game-header{
-  padding-top:68px !important;
-}
-
-@media(max-width:640px){
-  .game-card-return-row{
-    top:10px !important;
-    right:10px !important;
-  }
-
-  .game-header{
-    padding-top:64px !important;
-  }
-}
-
 </style>
-
 </head>
 <body>
 <div class="page-shell">
@@ -849,119 +489,153 @@ button:disabled{opacity:.48;cursor:not-allowed}
 
 <main class="game-card">
 
-    <div class="game-card-return-row">
-      <button
-        id="semester-return-button"
-        class="semester-return-button"
-        type="button"
-        aria-label="重返八年級上學期"
-      >
-        ↩️ 重返八年級上學期
-      </button>
-    </div>
-
-<header class="game-header">
-  <h1 class="game-title">📊 5 統計資料處理大挑戰</h1>
-  <p class="game-subtitle">依照課本、習作與附錄重新整理：相對次數、組中點、累積次數、累積相對次數，以及折線圖判讀與比較。</p>
-  <div class="concept-strip">
-    <span class="concept-chip">📋 相對次數</span>
-    <span class="concept-chip">📈 相對次數折線圖</span>
-    <span class="concept-chip">➕ 累積次數</span>
-    <span class="concept-chip">📉 累積相對次數</span>
-    <span class="concept-chip">🔎 圖表判讀</span>
-    <span class="concept-chip">🔥 精熟題</span>
-  </div>
-</header>
-
-<section id="start-screen" class="screen">
-<h2>選擇挑戰模式</h2>
-  <div class="mode-grid">
-    <article class="mode-card"><div class="mode-icon">📋</div><div class="mode-title">相對次數分配表</div><div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">由次數與全體次數計算相對次數，並反推總人數或該組次數。</p><button class="mode-button" data-mode="relativeFrequency" type="button">開始挑戰</button></article>
-    <article class="mode-card"><div class="mode-icon">📈</div><div class="mode-title">相對次數折線圖</div><div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">練習組中點、折點坐標與相對次數折線圖的讀法。</p><button class="mode-button" data-mode="relativeGraph" type="button">開始挑戰</button></article>
-    <article class="mode-card"><div class="mode-icon">➕</div><div class="mode-title">累積次數分配</div><div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">依序累加各組次數，並從累積次數表或折線圖讀出「未滿／以上」人數。</p><button class="mode-button" data-mode="cumulativeFrequency" type="button">開始挑戰</button></article>
-    <article class="mode-card"><div class="mode-icon">📉</div><div class="mode-title">累積相對次數分配</div><div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">利用累積百分比求某範圍、某下限以上或某上限以下的比例與人數。</p><button class="mode-button" data-mode="cumulativeRelative" type="button">開始挑戰</button></article>
-    <article class="mode-card"><div class="mode-icon">🔎</div><div class="mode-title">統計圖表判讀與比較</div><div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">比較兩組資料、找出人數最多的組距、判讀最陡區段與生活情境。</p><button class="mode-button" data-mode="graphInterpretation" type="button">開始挑戰</button></article>
-    <article class="mode-card final"><div class="mode-icon">🏆</div><div class="mode-title">第 5 章綜合挑戰</div><div class="mode-meta"><span class="mode-tag">綜合模式</span><span class="mode-tag">10 題</span></div><p class="mode-description">表格與折線圖混合，加入教材精熟題的缺漏資料與條件推理。</p><button class="mode-button" data-mode="comprehensive" type="button">開始綜合挑戰</button></article>
-  </div>
-</section>
-
-<section id="quiz-screen" class="screen hidden">
-  
-  <div class="quiz-top">
-
-    <div>
-      <div id="mode-name" class="mode-name">—</div>
-      <div id="question-number" class="question-number">—</div>
-    </div>
-
-    <div class="quiz-stats">
-      <div class="stat-pill">分數<strong id="live-score">0</strong></div>
-      <div class="stat-pill">答對<strong id="correct-count">0</strong></div>
-      <div class="stat-pill">連擊<strong id="combo-count">0</strong></div>
-      <div class="stat-pill">時間<strong id="timer-display">00:00</strong></div>
-    </div>
-
-    <div class="quiz-actions">
-      <button id="restart-button" class="game-button restart" type="button">
-        🔄 重新測驗
-      </button>
-      <button id="quit-button" class="game-button secondary" type="button">
-        重選模式
-      </button>
-    </div>
-
+  <div class="game-card-return-row">
+    <button
+      id="semester-return-button"
+      class="semester-return-button"
+      type="button"
+      aria-label="重返八年級上學期"
+    >
+      ↩️ 重返八年級上學期
+    </button>
   </div>
 
-  <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
-
-  <div class="question-card">
-    <div id="question-label" class="question-label">題目</div>
-    <div id="question-content" class="question-content"></div>
-  
-    <div class="scratchpad-row">
-      <div id="scratchpad-mobile-button"></div>
+  <header class="game-header">
+    <h1 class="game-title">📊 5 統計資料處理大挑戰</h1>
+    <p class="game-subtitle">依照翰林版課本、習作與會考題型設計：相對次數、組中點、累積次數、累積相對次數，以及直方圖、雙折線圖判讀與比較。</p>
+    <div class="concept-strip">
+      <span class="concept-chip">📋 相對次數</span>
+      <span class="concept-chip">📈 相對次數折線圖</span>
+      <span class="concept-chip">➕ 累積次數</span>
+      <span class="concept-chip">📉 累積相對次數</span>
+      <span class="concept-chip">🔎 雙折線圖與比較</span>
+      <span class="concept-chip">🔥 精熟推理題</span>
     </div>
-</div>
-<div id="answer-area" class="answer-area"></div>
-  <div id="feedback" class="feedback"></div>
-  <div id="explanation" class="explanation hidden"></div>
+  </header>
 
-  <div class="answer-submit-row">
-    <button id="submit-button" class="game-button primary" type="button">送出答案（Enter）</button>
-    <button id="next-button" class="game-button purple hidden" type="button">下一題（Enter）</button>
-  </div>
-</section>
-
-<section id="result-screen" class="screen hidden">
-  <div class="result-panel">
-    <h2>🏅 本次挑戰結果</h2>
-    <div id="final-score" class="result-score">0 分</div>
-    <div id="final-stars" class="result-stars">★★☆☆☆</div>
-    <p id="final-comment"></p>
-    <div class="result-grid">
-      <div class="result-stat">答對<br><span id="final-correct">0</span> 題</div>
-      <div class="result-stat">答錯<br><span id="final-wrong">0</span> 題</div>
-      <div class="result-stat">最高連擊<br><span id="final-combo">0</span></div>
-      <div class="result-stat">作答時間<br><span id="final-time">00:00</span></div>
+  <section id="start-screen" class="screen">
+    <h2>選擇挑戰模式</h2>
+    <div class="mode-grid">
+      <article class="mode-card">
+        <div class="mode-icon">📋</div>
+        <div class="mode-title">相對次數分配表</div>
+        <div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">由次數與全體次數計算相對次數（％），並反推全體總數、缺漏組次數或兩組比例。</p>
+        <button class="mode-button" data-mode="relativeFrequency" type="button">開始挑戰</button>
+      </article>
+      <article class="mode-card">
+        <div class="mode-icon">📈</div>
+        <div class="mode-title">相對次數折線圖</div>
+        <div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">練習組中點、折點坐標、左右兩端 0% 接地虛點，以及直方圖與折線圖的判讀。</p>
+        <button class="mode-button" data-mode="relativeGraph" type="button">開始挑戰</button>
+      </article>
+      <article class="mode-card">
+        <div class="mode-icon">➕</div>
+        <div class="mode-title">累積次數分配</div>
+        <div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">依序累加各組次數，並從累積次數表或折線圖讀出「未滿／以上」與指定區間的筆數。</p>
+        <button class="mode-button" data-mode="cumulativeFrequency" type="button">開始挑戰</button>
+      </article>
+      <article class="mode-card">
+        <div class="mode-icon">📉</div>
+        <div class="mode-title">累積相對次數分配</div>
+        <div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">利用累積百分比求未滿上限、某下限以上或兩界之間的比例與實際人數。</p>
+        <button class="mode-button" data-mode="cumulativeRelative" type="button">開始挑戰</button>
+      </article>
+      <article class="mode-card">
+        <div class="mode-icon">🔎</div>
+        <div class="mode-title">統計圖表判讀與比較</div>
+        <div class="mode-meta"><span class="mode-tag">核心模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">透過雙折線比較圖、直方圖與表格比較不同母數的兩群資料，判讀最陡區段與分布特徵。</p>
+        <button class="mode-button" data-mode="graphInterpretation" type="button">開始挑戰</button>
+      </article>
+      <article class="mode-card final">
+        <div class="mode-icon">🏆</div>
+        <div class="mode-title">第 5 章綜合挑戰</div>
+        <div class="mode-meta"><span class="mode-tag">綜合模式</span><span class="mode-tag">10 題</span></div>
+        <p class="mode-description">整合全章表格、單／雙折線圖、直方圖與課本精熟缺漏推理題，每次挑戰動態出題不重複。</p>
+        <button class="mode-button" data-mode="comprehensive" type="button">開始綜合挑戰</button>
+      </article>
     </div>
-    <div id="save-status" class="save-status"></div>
+  </section>
+
+  <section id="quiz-screen" class="screen hidden">
+    <div class="quiz-top">
+      <div>
+        <div id="mode-name" class="mode-name">—</div>
+        <div id="question-number" class="question-number">—</div>
+      </div>
+
+      <div class="quiz-stats">
+        <div class="stat-pill">分數<strong id="live-score">0</strong></div>
+        <div class="stat-pill">答對<strong id="correct-count">0</strong></div>
+        <div class="stat-pill">連擊<strong id="combo-count">0</strong></div>
+        <div class="stat-pill">時間<strong id="timer-display">00:00</strong></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button id="restart-button" class="game-button restart" type="button">
+          🔄 重新測驗
+        </button>
+        <button id="quit-button" class="game-button secondary" type="button">
+          重選模式
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+
+    <div class="question-card">
+      <div id="question-label" class="question-label">題目</div>
+      <div id="question-content" class="question-content"></div>
+
+      <div class="scratchpad-row">
+        <div id="scratchpad-mobile-button"></div>
+      </div>
+    </div>
+
+    <div id="answer-area" class="answer-area"></div>
+    <div id="feedback" class="feedback"></div>
+    <div id="explanation" class="explanation hidden"></div>
+
+    <div class="answer-submit-row">
+      <button id="submit-button" class="game-button primary" type="button">送出答案（Enter）</button>
+      <button id="next-button" class="game-button purple hidden" type="button">下一題（Enter）</button>
+    </div>
+  </section>
+
+  <section id="result-screen" class="screen hidden">
+    <div class="result-panel">
+      <h2>🏅 本次挑戰結果</h2>
+      <div id="final-score" class="result-score">0 分</div>
+      <div id="final-stars" class="result-stars">★★☆☆☆</div>
+      <p id="final-comment"></p>
+      <div class="result-grid">
+        <div class="result-stat">答對<br><span id="final-correct">0</span> 題</div>
+        <div class="result-stat">答錯<br><span id="final-wrong">0</span> 題</div>
+        <div class="result-stat">最高連擊<br><span id="final-combo">0</span></div>
+        <div class="result-stat">作答時間<br><span id="final-time">00:00</span></div>
+      </div>
+      <div id="save-status" class="save-status"></div>
+      <div class="button-row">
+        <button id="again-button" class="game-button purple" type="button">🔄 再玩一次</button>
+        <button id="review-button" class="game-button orange" type="button">📖 查看本次詳解</button>
+        <button id="result-mode-button" class="game-button secondary" type="button">重選模式</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="review-screen" class="screen hidden">
+    <h2>📖 本次詳解</h2>
+    <p style="color:#64748b;font-weight:700;">答對、答錯都會保留解析；分數算式與統計圖表皆依課本規範呈現。</p>
+    <div id="review-list" class="review-list"></div>
     <div class="button-row">
-      <button id="again-button" class="game-button purple" type="button">🔄 再玩一次</button>
-      <button id="review-button" class="game-button orange" type="button">📖 查看本次詳解</button>
-      <button id="result-mode-button" class="game-button secondary" type="button">重選模式</button>
+      <button id="review-again-button" class="game-button purple" type="button">🔄 再玩一次</button>
+      <button id="review-result-button" class="game-button secondary" type="button">回到測驗結果</button>
     </div>
-  </div>
-</section>
-
-<section id="review-screen" class="screen hidden">
-  <h2>📖 本次詳解</h2>
-  <p style="color:#64748b;font-weight:700;">答對、答錯都會保留解析；步驟以國中生容易閱讀的方式呈現。</p>
-  <div id="review-list" class="review-list"></div>
-  <div class="button-row">
-    <button id="review-again-button" class="game-button purple" type="button">🔄 再玩一次</button>
-    <button id="review-result-button" class="game-button secondary" type="button">回到測驗結果</button>
-  </div>
-</section>
+  </section>
 </main>
 </div>
 
@@ -970,15 +644,13 @@ button:disabled{opacity:.48;cursor:not-allowed}
 <script src="../../js/scratchpad-template.js"></script>
 <script src="../../js/sound-manager.js?v=1"></script>
 <script type="module">
-
 "use strict";
 
 /*
 ==================================================
-Stable game identity + future RPG bridge
+Stable game identity + RPG bridge
 ==================================================
 */
-
 const GAME_ID = "statistics-data-processing";
 const CHAPTER = "5";
 const GAME_TITLE = "統計資料處理大挑戰";
@@ -1013,6 +685,11 @@ let scoreSaved = false;
 let rpgEmitted = false;
 let attemptId = "";
 
+/*
+==================================================
+通用亂數與數學符號排版工具（直式分數、線段上方橫槓）
+==================================================
+*/
 function rand(min,max){
   return Math.floor(Math.random()*(max-min+1))+min;
 }
@@ -1041,13 +718,8 @@ function gcd(a,b){
 function gcdAll(values){
   return values.reduce((g,v)=>gcd(g,v),0)||1;
 }
-function lcm(a,b){ return Math.abs(a*b)/gcd(a,b); }
-
 function seg(name){
   return `<span class="seg math">${escapeHTML(name)}</span>`;
-}
-function arc(name){
-  return `<span class="arc math">${escapeHTML(name)}</span>`;
 }
 function keep(content){
   return `<span class="keep-unit">${content}</span>`;
@@ -1055,9 +727,9 @@ function keep(content){
 function sup(v){
   return `<span class="math-sup">${escapeHTML(v)}</span>`;
 }
+// 直式分數：上為分子、下為分母（允許傳入含運算符號的算式字串，絕不使用斜線 /）
 function fracHTML(n,d){
-  if(Number(d)===1) return escapeHTML(n);
-  return `<span class="math-frac"><span class="top">${escapeHTML(n)}</span><span class="bottom">${escapeHTML(d)}</span></span>`;
+  return `<span class="math-frac"><span class="top">${n}</span><span class="bottom">${d}</span></span>`;
 }
 function ratioHTML(values){
   return `<span class="math nowrap">${values.join("：")}</span>`;
@@ -1068,8 +740,7 @@ function simplifyRatio(values){
   return nums.map(v=>v/g);
 }
 function R(n,d=1){
-  n=Number(n);
-  d=Number(d);
+  n=Number(n); d=Number(d);
   if(d===0) throw new Error("denominator 0");
   if(d<0){n=-n;d=-d}
   const g=gcd(n,d);
@@ -1082,35 +753,19 @@ function ratHTML(r){
   const a=R(r.n,r.d);
   if(a.d===1) return String(a.n).replace("-","−");
   const sign=a.n<0?"−":"";
-  return `${sign}${fracHTML(Math.abs(a.n),a.d)}`;
+  return `${sign}${fracHTML(escapeHTML(Math.abs(a.n)),escapeHTML(a.d))}`;
 }
 function rawFracHTML(n,d){
   if(d<0){n=-n;d=-d}
   if(d===1) return String(n).replace("-","−");
   const sign=n<0?"−":"";
-  return `${sign}${fracHTML(Math.abs(n),d)}`;
+  return `${sign}${fracHTML(escapeHTML(Math.abs(n)),escapeHTML(d))}`;
 }
 function mixedAnswerHTML(sign,whole,n,d){
   const prefix=Number(sign)<0?"−":"";
   const w=Math.max(0,Number(whole)||0);
-  if(w<=0) return `${prefix}${fracHTML(Math.abs(n),d)}`;
-  return `${prefix}${w}${fracHTML(Math.abs(n),d)}`;
-}
-function piHTML(r){
-  const a=R(r.n,r.d);
-  if(a.n===0) return "0";
-  const sign=a.n<0?"−":"";
-  const absN=Math.abs(a.n);
-  if(a.d===1){
-    if(absN===1) return `${sign}π`;
-    return `${sign}${absN}π`;
-  }
-  return `${sign}${fracHTML(absN,a.d)}π`;
-}
-function radicalHTML(coef,radicand){
-  const c=Number(coef);
-  const prefix=c===1?"":String(c);
-  return `<span class="math nowrap">${prefix}√${escapeHTML(radicand)}</span>`;
+  if(w<=0) return `${prefix}${fracHTML(escapeHTML(Math.abs(n)),escapeHTML(d))}`;
+  return `${prefix}${w}${fracHTML(escapeHTML(Math.abs(n)),escapeHTML(d))}`;
 }
 function formatTime(seconds){
   const m=Math.floor(seconds/60);
@@ -1118,7 +773,8 @@ function formatTime(seconds){
   return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
 function parseNumber(raw){
-  const s=String(raw).trim().replace(/，/g,"").replace(/－/g,"-");
+  // 容許學生順手輸入全形負號、千分位逗號或尾端百分比符號（%、％）
+  const s=String(raw).trim().replace(/，|,/g,"").replace(/－|−/g,"-").replace(/[%％]$/,"").trim();
   if(!/^[-+]?\d+(?:\.\d+)?$/.test(s)) return null;
   const v=Number(s);
   return Number.isFinite(v)?v:null;
@@ -1127,27 +783,11 @@ function sameNumber(a,b,tol=1e-9){
   return Math.abs(Number(a)-Number(b))<=tol;
 }
 
-function explanation(answer,think,steps,tip=""){
-  return {answer,think,steps,tip};
-}
-
-function numberQuestion({label,html,answer,explanation:exp,family,tolerance=1e-9}){
-  return {type:"number",label,html,answer:Number(answer),explanation:exp,family,tolerance};
+function numberQuestion({label,html,answer,unit="",explanation:exp,family,tolerance=1e-9}){
+  return {type:"number",label,html,answer:Number(answer),unit,explanation:exp,family,tolerance};
 }
 function rationalQuestion({label,html,answer,explanation:exp,family}){
   return {type:"rational",label,html,answer:R(answer.n,answer.d),explanation:exp,family};
-}
-function exactValueQuestion({label,html,answer,explanation:exp,family}){
-  const r=(answer && typeof answer==="object" && "n" in answer)
-    ? R(answer.n,answer.d)
-    : R(answer,1);
-
-  return r.d===1
-    ? numberQuestion({label,html,answer:r.n,explanation:exp,family})
-    : rationalQuestion({label,html,answer:r,explanation:exp,family});
-}
-function piQuestion({label,html,answer,explanation:exp,family}){
-  return {type:"pi",label,html,answer:R(answer.n,answer.d),explanation:exp,family};
 }
 function ratioQuestion({label,html,answer,explanation:exp,family}){
   return {type:"ratio",label,html,answer:simplifyRatio(answer),explanation:exp,family};
@@ -1155,1348 +795,1463 @@ function ratioQuestion({label,html,answer,explanation:exp,family}){
 function choiceQuestion({label,html,choices,answer,explanation:exp,family}){
   return {type:"choice",label,html,choices,answer:String(answer),explanation:exp,family};
 }
+function eStats(think,steps,tip,answer){
+  return {think,steps,tip,answer};
+}
 
 /*
 ==================================================
-Game-specific question generators
+生活情境池（呼應「生活有解．心中有數」，動態切換主題與組距）
 ==================================================
 */
-
-function diagramWrap(svg,caption="示意圖（不按比例）"){
-  return `<div class="geo-diagram">${svg}<div class="diagram-caption">${caption}</div></div>`;
-}
-
-function triangleBaseDiagram(){
-  return `
-    <polygon class="shape" points="310,45 100,300 520,300"></polygon>
-    <text class="point" x="300" y="34">A</text>
-    <text class="point" x="82" y="322">B</text>
-    <text class="point" x="525" y="322">C</text>
-  `;
-}
-
-function circumcenterDiagram({type="acute",radius=""}={}){
-  let ox=310, oy=195;
-  if(type==="right"){ox=310;oy=300}
-  if(type==="obtuse"){ox=310;oy=355}
-
-  return diagramWrap(`
-    <svg viewBox="0 0 620 390" role="img" aria-label="三角形外心示意圖">
-      ${triangleBaseDiagram()}
-      <circle class="circumcircle" cx="${ox}" cy="${oy}" r="${type==="right"?210:190}"></circle>
-      <circle class="point-dot" cx="${ox}" cy="${oy}" r="5"></circle>
-      <text class="center-label" x="${ox+10}" y="${oy-10}">O</text>
-      <line class="center-line" x1="${ox}" y1="${oy}" x2="310" y2="45"></line>
-      <line class="center-line" x1="${ox}" y1="${oy}" x2="100" y2="300"></line>
-      <line class="center-line" x1="${ox}" y1="${oy}" x2="520" y2="300"></line>
-      ${radius?`<text class="relation-label" x="${ox+20}" y="${oy+35}">R＝${radius}</text>`:""}
-    </svg>
-  `);
-}
-
-function rightCircumcenterDiagram({a="",b="",c="",r=""}={}){
-  return diagramWrap(`
-    <svg viewBox="0 0 620 350" role="img" aria-label="直角三角形外心圖">
-      <polygon class="shape" points="145,285 145,85 505,285"></polygon>
-      <path class="right-mark" d="M145 285 L145 264 L166 264"></path>
-      <circle class="point-dot" cx="325" cy="185" r="5"></circle>
-      <text class="point" x="129" y="310">A</text>
-      <text class="point" x="128" y="76">B</text>
-      <text class="point" x="512" y="310">C</text>
-      <text class="center-label" x="335" y="180">O</text>
-      ${a?`<text class="side-label" x="90" y="190">AB＝${a}</text>`:""}
-      ${b?`<text class="side-label" x="300" y="315">AC＝${b}</text>`:""}
-      ${c?`<text class="side-label" x="340" y="180">BC＝${c}</text>`:""}
-      ${r?`<text class="relation-label" x="345" y="213">R＝${r}</text>`:""}
-    </svg>
-  `);
-}
-
-function isoscelesCircumDiagram({side="",base="",height="",radius=""}={}){
-  return diagramWrap(`
-    <svg viewBox="0 0 620 370" role="img" aria-label="等腰三角形外心圖">
-      <polygon class="shape" points="310,40 105,310 515,310"></polygon>
-      <line class="center-line" x1="310" y1="40" x2="310" y2="310"></line>
-      <circle class="point-dot" cx="310" cy="175" r="5"></circle>
-      <text class="point" x="300" y="30">A</text>
-      <text class="point" x="86" y="332">B</text>
-      <text class="point" x="520" y="332">C</text>
-      <text class="point" x="300" y="333">D</text>
-      <text class="center-label" x="320" y="170">O</text>
-      ${side?`<text class="side-label" x="180" y="175">AB＝AC＝${side}</text>`:""}
-      ${base?`<text class="side-label" x="270" y="302">BC＝${base}</text>`:""}
-      ${height?`<text class="side-label" x="322" y="245">AD＝${height}</text>`:""}
-      ${radius?`<text class="relation-label" x="330" y="110">R＝${radius}</text>`:""}
-    </svg>
-  `);
-}
-
-function incenterDiagram({r="",angleA="",angleB="",angleC=""}={}){
-  return diagramWrap(`
-    <svg viewBox="0 0 620 370" role="img" aria-label="三角形內心與內切圓圖">
-      ${triangleBaseDiagram()}
-      <circle class="incircle" cx="310" cy="220" r="68"></circle>
-      <circle class="point-dot" cx="310" cy="220" r="5"></circle>
-      <line class="bisector-line" x1="310" y1="45" x2="310" y2="220"></line>
-      <line class="bisector-line" x1="100" y1="300" x2="310" y2="220"></line>
-      <line class="bisector-line" x1="520" y1="300" x2="310" y2="220"></line>
-      <line class="distance-line" x1="310" y1="220" x2="310" y2="300"></line>
-      <text class="center-label" x="322" y="216">I</text>
-      ${r?`<text class="relation-label" x="325" y="270">r＝${r}</text>`:""}
-      ${angleA?`<text class="angle-label" x="292" y="88">${angleA}°</text>`:""}
-      ${angleB?`<text class="angle-label" x="135" y="275">${angleB}°</text>`:""}
-      ${angleC?`<text class="angle-label" x="465" y="275">${angleC}°</text>`:""}
-    </svg>
-  `);
-}
-
-function centroidDiagram({median="",ag="",gd=""}={}){
-  return diagramWrap(`
-    <svg viewBox="0 0 620 370" role="img" aria-label="三角形重心圖">
-      ${triangleBaseDiagram()}
-      <line class="median-line" x1="310" y1="45" x2="310" y2="300"></line>
-      <line class="median-line" x1="100" y1="300" x2="415" y2="172"></line>
-      <line class="median-line" x1="520" y1="300" x2="205" y2="172"></line>
-      <circle class="point-dot" cx="310" cy="215" r="5"></circle>
-      <text class="point" x="300" y="325">D</text>
-      <text class="point" x="410" y="166">E</text>
-      <text class="point" x="190" y="166">F</text>
-      <text class="center-label" x="322" y="213">G</text>
-      ${median?`<text class="relation-label" x="326" y="125">AD＝${median}</text>`:""}
-      ${ag?`<text class="relation-label" x="326" y="150">AG＝${ag}</text>`:""}
-      ${gd?`<text class="relation-label" x="326" y="270">GD＝${gd}</text>`:""}
-    </svg>
-  `);
-}
-
-function centroidAreaDiagram(){
-  return diagramWrap(`
-    <svg viewBox="0 0 620 370" role="img" aria-label="重心分割三角形面積圖">
-      <polygon class="shape" points="310,45 100,300 520,300"></polygon>
-      <polygon class="area-fill-a" points="310,45 100,300 310,215"></polygon>
-      <polygon class="area-fill-b" points="100,300 520,300 310,215"></polygon>
-      <polygon class="area-fill-c" points="520,300 310,45 310,215"></polygon>
-      <line class="median-line" x1="310" y1="45" x2="310" y2="300"></line>
-      <line class="median-line" x1="100" y1="300" x2="415" y2="172"></line>
-      <line class="median-line" x1="520" y1="300" x2="205" y2="172"></line>
-      <circle class="point-dot" cx="310" cy="215" r="5"></circle>
-      <text class="point" x="300" y="34">A</text>
-      <text class="point" x="82" y="322">B</text>
-      <text class="point" x="525" y="322">C</text>
-      <text class="center-label" x="322" y="212">G</text>
-    </svg>
-  `);
-}
-
-const RIGHT_TRIPLES = [
-  [3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[9,12,15],[12,16,20]
+const STAT_THEMES = [
+  {topic:"數學測驗成績", axis:"成績（分）", unit:"分", peopleUnit:"人", groupName:"班級", pair:["甲班","乙班"], steps:[5,10], starts:{5:[45,50,55,60,65,70],10:[30,40,50]}, cap100:true},
+  {topic:"每日運動時間", axis:"時間（分鐘）", unit:"分鐘", peopleUnit:"人", groupName:"社團", pair:["籃球社","羽球社"], steps:[5,10,15], starts:{5:[15,20,25],10:[10,20,30],15:[15,30]}, cap100:false},
+  {topic:"每月課外閱讀時數", axis:"時數（小時）", unit:"小時", peopleUnit:"人", groupName:"年級", pair:["八年甲班","八年乙班"], steps:[2,4,5], starts:{2:[2,4,6],4:[4,8],5:[5,10]}, cap100:false},
+  {topic:"每週零用錢支出", axis:"金額（元）", unit:"元", peopleUnit:"人", groupName:"班級", pair:["甲班","乙班"], steps:[50,100], starts:{50:[100,150,200],100:[100,200,300]}, cap100:false},
+  {topic:"上學通勤時間", axis:"時間（分鐘）", unit:"分鐘", peopleUnit:"人", groupName:"校區", pair:["甲校","乙校"], steps:[5,10], starts:{5:[5,10,15],10:[10,20]}, cap100:false},
+  {topic:"家庭資源回收重量", axis:"重量（公斤）", unit:"公斤", peopleUnit:"戶", groupName:"社區", pair:["陽光社區","綠意社區"], steps:[2,5], starts:{2:[2,4,6],5:[5,10,15]}, cap100:false},
+  {topic:"罰球練習命中球數", axis:"命中數（球）", unit:"球", peopleUnit:"人", groupName:"隊伍", pair:["A 隊","B 隊"], steps:[4,5], starts:{4:[4,8,12],5:[5,10,15]}, cap100:false},
+  {topic:"青少年每日睡眠時數", axis:"時數（小時）", unit:"小時", peopleUnit:"人", groupName:"群組", pair:["平日組","假日組"], steps:[1,2], starts:{1:[5,6],2:[4,6]}, cap100:false}
 ];
 
-function pickRightTriple(){
-  return pick(RIGHT_TRIPLES);
-}
-
-/*
-==================================================
-模式一｜外心與外接圓
-==================================================
-*/
-
-function qCircumEquidistant(){
-  const r=rand(4,12);
-  return numberQuestion({
-    family:"circum-equal-distance",
-    label:"外心基本性質",
-    html:`<div class="question-flow"><span class="qline">O 點為 △ABC 的外心，若 ${keep(`${seg("OA")}＝${r}`)}，求 ${seg("OB")}＋${seg("OC")}。</span></div>${circumcenterDiagram({radius:String(r)})}`,
-    answer:2*r,
-    explanation:explanation(
-      String(2*r),
-      "三角形的外心到三個頂點距離相等。",
-      [
-        `${seg("OA")}＝${seg("OB")}＝${seg("OC")}＝${r}。`,
-        `${seg("OB")}＋${seg("OC")}＝${r}＋${r}＝${2*r}。`
-      ]
-    )
-  });
-}
-
-function qCircumLocation(){
-  const type=pick(["acute","right","obtuse"]);
-  const text={
-    acute:"三角形內部",
-    right:"斜邊中點",
-    obtuse:"三角形外部"
-  }[type];
-
-  return choiceQuestion({
-    family:"circum-location",
-    label:"🖼️ 外心位置",
-    html:`<div class="question-flow"><span class="qline">若 △ABC 為${type==="acute"?"銳角":type==="right"?"直角":"鈍角"}三角形，外心的位置在哪裡？</span></div>${circumcenterDiagram({type})}`,
-    choices:[
-      {value:"inside",text:"三角形內部"},
-      {value:"mid",text:"斜邊中點"},
-      {value:"outside",text:"三角形外部"},
-      {value:"vertex",text:"固定在某一頂點"}
-    ],
-    answer:type==="acute"?"inside":type==="right"?"mid":"outside",
-    explanation:explanation(
-      text,
-      type==="acute"
-        ?"銳角三角形的三邊中垂線交點落在三角形內部。"
-        :type==="right"
-          ?"直角三角形的外心在斜邊中點。"
-          :"鈍角三角形的外心落在三角形外部。",
-      []
-    )
-  });
-}
-
-function qRightCircumRadius(){
-  const [a,b,c]=pickRightTriple();
-  const ans=R(c,2);
-
-  return exactValueQuestion({
-    family:"circum-right-radius",
-    label:"直角三角形外接圓半徑",
-    html:`<div class="question-flow"><span class="qline">△ABC 為直角三角形，兩股長分別為 ${a}、${b}。求外接圓半徑。</span></div>${rightCircumcenterDiagram({a:String(a),b:String(b),c:String(c),r:"？"})}`,
-    answer:ans,
-    explanation:explanation(
-      ratHTML(ans),
-      "直角三角形的外心在斜邊中點，因此外接圓半徑是斜邊的一半。",
-      [
-        `斜邊＝√（${a}${sup(2)}＋${b}${sup(2)}）＝${c}。`,
-        `半徑＝${fracHTML(c,2)}＝${ratHTML(ans)}。`
-      ]
-    )
-  });
-}
-
-function qRightCircumArea(){
-  const a=12,b=16,c=20,r=10;
-  return piQuestion({
-    family:"circum-right-area",
-    label:"外接圓面積",
-    html:`<div class="question-flow"><span class="qline">在直角 △ABC 中，兩股長為 ${a}、${b}。求 △ABC 外接圓的面積。</span></div>${rightCircumcenterDiagram({a:String(a),b:String(b),c:String(c),r:String(r)})}`,
-    answer:R(r*r,1),
-    explanation:explanation(
-      `${r*r}π`,
-      "先用畢氏定理求斜邊，再取一半為外接圓半徑。",
-      [
-        `斜邊＝${c}，所以 R＝${c}÷2＝${r}。`,
-        `外接圓面積＝π×${r}${sup(2)}＝${r*r}π。`
-      ]
-    )
-  });
-}
-
-function qCircumTriangle817(){
-  return choiceQuestion({
-    family:"circum-location-817",
-    label:"附錄題型｜外心位置",
-    html:`<div class="question-flow"><span class="qline">一個三角形三邊長為 8、15、17。此三角形的外心位於哪裡？</span></div>`,
-    choices:[
-      {value:"inside",text:"三角形內部"},
-      {value:"long",text:"最長邊上"},
-      {value:"outside",text:"三角形外部"},
-      {value:"short",text:"最短邊上"}
-    ],
-    answer:"long",
-    explanation:explanation(
-      "最長邊上",
-      `8${sup(2)}＋15${sup(2)}＝17${sup(2)}，所以它是直角三角形。`,
-      ["直角三角形的外心在斜邊中點，也就是在最長邊 17 上。"]
-    )
-  });
-}
-
-function qCircumCentralAngle(){
-  const A=pick([46,50,60,67,70,80]);
-  const ans=2*A;
-  return numberQuestion({
-    family:"circum-central-angle",
-    label:"外心與圓心角",
-    html:`<div class="question-flow"><span class="qline">O 點為 △ABC 的外心，若 ${keep(`∠BAC＝${A}°`)}，求 ∠BOC 的度數。</span></div>`,
-    answer:ans,
-    explanation:explanation(
-      `${ans}°`,
-      "∠BAC 是外接圓上的圓周角，∠BOC 是對同一弧 BC 的圓心角。",
-      [`∠BOC＝2∠BAC＝2×${A}°＝${ans}°。`]
-    )
-  });
-}
-
-function qCircumAngleFromTwo(){
-  const A=46,B=79,C=55,ans=110;
-  return numberQuestion({
-    family:"circum-angle-two",
-    label:"兩步驟角度",
-    html:`<div class="question-flow"><span class="qline">O 點為銳角 △ABC 的外心，${keep("∠BAC＝46°")}、${keep("∠ABC＝79°")}。求 ∠AOB。</span></div>`,
-    answer:ans,
-    explanation:explanation(
-      `${ans}°`,
-      "先求 ∠ACB，再利用圓心角是同弧圓周角的 2 倍。",
-      [
-        `∠ACB＝180°－46°－79°＝${C}°。`,
-        `∠AOB＝2×${C}°＝${ans}°。`
-      ]
-    )
-  });
-}
-
-function qCircumIsoscelesRadius(){
-  return rationalQuestion({
-    family:"circum-isosceles-radius",
-    label:"🔥 精熟題｜等腰三角形外接圓",
-    html:`<div class="question-flow"><span class="qline">在 △ABC 中，${seg("AB")}＝${seg("AC")}＝10、${seg("BC")}＝12，AD 為 ${seg("BC")} 上的高，O 為外心。求外接圓半徑。</span></div>${isoscelesCircumDiagram({side:"10",base:"12",height:"8",radius:"？"})}`,
-    answer:R(25,4),
-    explanation:explanation(
-      fracHTML(25,4),
-      "等腰三角形的高通過外心。先求 AD＝8，再設 OA＝OB＝x。",
-      [
-        `${seg("BD")}＝6，${seg("AD")}＝√（10${sup(2)}－6${sup(2)}）＝8。`,
-        `設 ${seg("OA")}＝${seg("OB")}＝x，則 ${seg("OD")}＝8－x。`,
-        `x${sup(2)}＝（8－x）${sup(2)}＋6${sup(2)}。`,
-        `解得 x＝${fracHTML(25,4)}。`
-      ]
-    )
-  });
-}
-
-function qCircumAltitudeAdvanced(){
-  return rationalQuestion({
-    family:"circum-altitude-advanced",
-    label:"🔥 精熟題｜已知外接圓直徑",
-    html:`<div class="question-flow"><span class="qline">等腰 △ABC 中，${seg("AB")}＝${seg("AC")}＝10，外接圓直徑為 12，AD 為 ${seg("BC")} 上的高。求 ${seg("AD")}。</span></div>`,
-    answer:R(25,3),
-    explanation:explanation(
-      fracHTML(25,3),
-      "外接圓半徑為 6。令 AD＝x，外心 O 在 AD 上。",
-      [
-        `若 OA＝OB＝6，則 OD＝x－6。`,
-        `在 △OBD 中，BD${sup(2)}＝6${sup(2)}－（x－6）${sup(2)}。`,
-        `在 △ABD 中，BD${sup(2)}＝10${sup(2)}－x${sup(2)}。`,
-        `聯立得到 12x＝100，所以 x＝${fracHTML(25,3)}。`
-      ]
-    )
-  });
-}
-
-function qCircumDefinition(){
-  return choiceQuestion({
-    family:"circum-definition",
-    label:"外心定義",
-    html:`<div class="question-flow"><span class="qline">三角形的外心是下列哪三條線的交點？</span></div>`,
-    choices:[
-      {value:"a",text:"三邊的中垂線"},
-      {value:"b",text:"三個內角平分線"},
-      {value:"c",text:"三條中線"},
-      {value:"d",text:"三條任意高"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "三邊的中垂線",
-      "外心到三個頂點距離相等，正是利用中垂線性質。",
-      []
-    )
-  });
-}
-
-/*
-==================================================
-模式二｜內心與角度
-==================================================
-*/
-
-function qIncenterDefinition(){
-  return choiceQuestion({
-    family:"incenter-definition",
-    label:"內心定義",
-    html:`<div class="question-flow"><span class="qline">三角形的內心是下列哪三條線的交點？</span></div>${incenterDiagram()}`,
-    choices:[
-      {value:"a",text:"三個內角的角平分線"},
-      {value:"b",text:"三邊的中垂線"},
-      {value:"c",text:"三條中線"},
-      {value:"d",text:"三條邊本身"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "三個內角的角平分線",
-      "內心到三邊的距離相等，因此可以作為內切圓圓心。",
-      []
-    )
-  });
-}
-
-function qIncenterDistance(){
-  const r=rand(3,9);
-  return numberQuestion({
-    family:"incenter-distance",
-    label:"內心到三邊等距",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心，ID、IE、IF 分別垂直三邊。若 ${keep(`${seg("ID")}＝${r}`)}，求 ${seg("IE")}＋${seg("IF")}。</span></div>${incenterDiagram({r:String(r)})}`,
-    answer:2*r,
-    explanation:explanation(
-      String(2*r),
-      "內心到三邊的距離相等。",
-      [
-        `${seg("ID")}＝${seg("IE")}＝${seg("IF")}＝${r}。`,
-        `所以 ${seg("IE")}＋${seg("IF")}＝${2*r}。`
-      ]
-    )
-  });
-}
-
-function qIncenterLocation(){
-  return choiceQuestion({
-    family:"incenter-location",
-    label:"內心位置",
-    html:`<div class="question-flow"><span class="qline">對任意非退化三角形，下列哪一個敘述一定正確？</span></div>`,
-    choices:[
-      {value:"a",text:"內心一定在三角形內部"},
-      {value:"b",text:"內心可能在三角形外部"},
-      {value:"c",text:"內心一定在最長邊中點"},
-      {value:"d",text:"只有銳角三角形才有內心"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "內心一定在三角形內部",
-      "銳角、直角、鈍角三角形都有內切圓，內心都位於三角形內部。",
-      []
-    )
-  });
-}
-
-function qIncenterAngle(){
-  const B=70,C=40,A=70;
-  const ans=125;
-  return numberQuestion({
-    family:"incenter-angle",
-    label:"🖼️ 內心與角度",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心，${keep("∠ABC＝70°")}、${keep("∠ACB＝40°")}。求 ∠BIC。</span></div>${incenterDiagram({angleB:"70",angleC:"40"})}`,
-    answer:ans,
-    explanation:explanation(
-      `${ans}°`,
-      "BI、CI 分別平分 ∠B、∠C。",
-      [
-        `∠IBC＝35°，∠ICB＝20°。`,
-        `∠BIC＝180°－35°－20°＝125°。`
-      ]
-    )
-  });
-}
-
-function qIncenterReverseAngle(){
-  const bic=pick([120,125,130,135,140]);
-  const A=2*(bic-90);
-  return numberQuestion({
-    family:"incenter-reverse",
-    label:"由內心角反求頂角",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心，若 ${keep(`∠BIC＝${bic}°`)}，求 ∠A。</span></div>`,
-    answer:A,
-    explanation:explanation(
-      `${A}°`,
-      "內心角可寫成 ∠BIC＝90°＋1/2∠A。",
-      [
-        `${bic}＝90＋${fracHTML(1,2)}∠A。`,
-        `所以 ∠A＝${A}°。`
-      ]
-    )
-  });
-}
-
-function qIncenterAreaRatio(){
-  return ratioQuestion({
-    family:"incenter-area-ratio",
-    label:"內心分割面積比",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心，${seg("AB")}＝12、${seg("BC")}＝14、${seg("CA")}＝16。求 △AIB 面積：△BIC 面積：△CIA 面積。</span></div>`,
-    answer:[12,14,16],
-    explanation:explanation(
-      "6：7：8",
-      "三個小三角形對應三邊的高都等於內切圓半徑，因此面積比等於底邊比。",
-      ["面積比＝AB：BC：CA＝12：14：16＝6：7：8。"]
-    )
-  });
-}
-
-function qIncenterAreaToSides(){
-  return ratioQuestion({
-    family:"incenter-area-to-side",
-    label:"由面積比反推邊比",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心。若 △AIB 面積＝24、△AIC 面積＝15、△BIC 面積＝21，求 ${seg("AB")}：${seg("AC")}：${seg("BC")}。</span></div>`,
-    answer:[24,15,21],
-    explanation:explanation(
-      "8：5：7",
-      "內心到三邊距離相同，所以三個小三角形面積比等於對應底邊比。",
-      [`${seg("AB")}：${seg("AC")}：${seg("BC")}＝24：15：21＝8：5：7。`]
-    )
-  });
-}
-
-function qIncenterIsoscelesRight(){
-  return choiceQuestion({
-    family:"incenter-isosceles-right",
-    label:"等腰直角三角形",
-    html:`<div class="question-flow"><span class="qline">△ABC 為等腰直角三角形，∠C＝90°，I 為內心。求 △AIB 面積：△BIC 面積：△CIA 面積。</span></div>`,
-    choices:[
-      {value:"a",html:`√2：1：1`},
-      {value:"b",text:"1：1：1"},
-      {value:"c",text:"2：1：1"},
-      {value:"d",html:`1：√2：1`}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "√2：1：1",
-      "面積比＝AB：BC：CA。",
-      ["等腰直角三角形的斜邊：股：股＝√2：1：1。"]
-    )
-  });
-}
-
-function qIncenterADE(){
-  return rationalQuestion({
-    family:"incenter-ade",
-    label:"🔥 精熟題｜面積分割求內切圓半徑",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心，一直線過 I 並交 ${seg("AB")}、${seg("AC")} 於 D、E。若 ${seg("AD")}＝${seg("DE")}＝13、${seg("AE")}＝10，且 △ADE 面積為 60，求 △ABC 的內切圓半徑。</span></div>`,
-    answer:R(120,23),
-    explanation:explanation(
-      fracHTML(120,23),
-      "I 到 AB、AC 的距離都等於內切圓半徑 r。",
-      [
-        `△ADE 面積＝△ADI 面積＋△AEI 面積。`,
-        `60＝${fracHTML(1,2)}×13×r＋${fracHTML(1,2)}×10×r。`,
-        `60＝${fracHTML(23,2)}r，所以 r＝${fracHTML(120,23)}。`
-      ]
-    )
-  });
-}
-
-function qIncenterProperty(){
-  return choiceQuestion({
-    family:"incenter-property",
-    label:"內心性質判斷",
-    html:`<div class="question-flow"><span class="qline">I 為 △ABC 的內心。下列何者一定正確？</span></div>`,
-    choices:[
-      {value:"a",text:"I 到三邊的距離相等"},
-      {value:"b",text:"I 到三頂點距離相等"},
-      {value:"c",text:"I 一定在最長邊上"},
-      {value:"d",text:"I 一定是某邊中點"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "I 到三邊的距離相等",
-      "到三頂點距離相等的是外心；到三邊距離相等的是內心。",
-      []
-    )
-  });
-}
-
-/*
-==================================================
-模式三｜內切圓半徑與面積
-==================================================
-*/
-
-function qIncircleAreaFormula(){
-  const sides=[13,14,15];
-  const perimeter=42;
-  const r=4;
-  const area=84;
-  return numberQuestion({
-    family:"incircle-area-formula",
-    label:"內切圓半徑與三角形面積",
-    html:`<div class="question-flow"><span class="qline">△ABC 三邊長為 13、14、15，內切圓半徑為 4。求 △ABC 面積。</span></div>${incenterDiagram({r:"4"})}`,
-    answer:area,
-    explanation:explanation(
-      String(area),
-      "三角形面積＝1/2×內切圓半徑×周長。",
-      [
-        `周長＝13＋14＋15＝${perimeter}。`,
-        `面積＝${fracHTML(1,2)}×4×${perimeter}＝${area}。`
-      ]
-    )
-  });
-}
-
-function qIncircleRadiusFromArea(){
-  const sides=[25,29,36];
-  const perimeter=90;
-  const area=360;
-  const r=8;
-  return numberQuestion({
-    family:"incircle-radius-area",
-    label:"由面積求內切圓半徑",
-    html:`<div class="question-flow"><span class="qline">△ABC 面積為 ${area}，三邊長為 25、29、36。求內切圓半徑。</span></div>`,
-    answer:r,
-    explanation:explanation(
-      String(r),
-      "利用 K＝1/2 rS。",
-      [
-        `周長 S＝25＋29＋36＝${perimeter}。`,
-        `${area}＝${fracHTML(1,2)}×r×${perimeter}。`,
-        `解得 r＝${r}。`
-      ]
-    )
-  });
-}
-
-function qRightIncircle(){
-  const [a,b,c]=pickRightTriple();
-  const r=R(a+b-c,2);
-  return exactValueQuestion({
-    family:"incircle-right",
-    label:"直角三角形內切圓半徑",
-    html:`<div class="question-flow"><span class="qline">直角三角形兩股長為 ${a}、${b}，斜邊長為 ${c}。求內切圓半徑。</span></div>`,
-    answer:r,
-    explanation:explanation(
-      ratHTML(r),
-      "直角三角形內切圓半徑 r＝（兩股和－斜邊）÷2。",
-      [
-        `r＝${fracHTML(`${a}＋${b}－${c}`,2)}＝${ratHTML(r)}。`
-      ]
-    )
-  });
-}
-
-function qIncircleArea(){
-  const r=pick([2,3,4,5,6]);
-  return piQuestion({
-    family:"incircle-circle-area",
-    label:"內切圓面積",
-    html:`<div class="question-flow"><span class="qline">某三角形的內切圓半徑為 ${r}。求內切圓面積。</span></div>`,
-    answer:R(r*r,1),
-    explanation:explanation(
-      `${r*r}π`,
-      "圓面積＝πr²。",
-      [`π×${r}${sup(2)}＝${r*r}π。`]
-    )
-  });
-}
-
-function qIsoscelesIncircle(){
-  return numberQuestion({
-    family:"incircle-isosceles",
-    label:"🖼️ 等腰三角形內切圓",
-    html:`<div class="question-flow"><span class="qline">等腰 △ABC 中，${seg("AB")}＝${seg("AC")}＝10、${seg("BC")}＝12。求內切圓半徑。</span></div>${incenterDiagram()}`,
-    answer:3,
-    explanation:explanation(
-      "3",
-      "先求高，再求三角形面積與周長。",
-      [
-        `底邊一半為 6，高＝√（10${sup(2)}－6${sup(2)}）＝8。`,
-        `面積＝${fracHTML(1,2)}×12×8＝48。`,
-        `周長＝10＋10＋12＝32。`,
-        `48＝${fracHTML(1,2)}×r×32，解得 r＝3。`
-      ]
-    )
-  });
-}
-
-function qCoordinateIncenter(){
-  return rationalQuestion({
-    family:"incircle-coordinate",
-    label:"🔥 坐標平面內心",
-    html:`<div class="question-flow"><span class="qline">坐標平面上 A（0，12）、B（－5，0）、C（5，0）。D 為 △ABC 的內心。由對稱性可知 D 在 y 軸上，求 D 的 y 坐標。</span></div>`,
-    answer:R(10,3),
-    explanation:explanation(
-      fracHTML(10,3),
-      "D 的 y 坐標就是內切圓半徑。",
-      [
-        `${seg("AB")}＝${seg("AC")}＝13，${seg("BC")}＝10。`,
-        `△ABC 面積＝${fracHTML(1,2)}×10×12＝60。`,
-        `60＝${fracHTML(1,2)}×r×（13＋10＋13）＝18r。`,
-        `r＝${fracHTML(10,3)}。`
-      ]
-    )
-  });
-}
-
-function qIncirclePerimeter(){
-  const r=4,area=84;
-  const perimeter=42;
-  return numberQuestion({
-    family:"incircle-perimeter",
-    label:"由面積與半徑求周長",
-    html:`<div class="question-flow"><span class="qline">某三角形面積為 ${area}，內切圓半徑為 ${r}。求三角形周長。</span></div>`,
-    answer:perimeter,
-    explanation:explanation(
-      String(perimeter),
-      "K＝1/2 rS。",
-      [
-        `${area}＝${fracHTML(1,2)}×${r}×S。`,
-        `解得 S＝${perimeter}。`
-      ]
-    )
-  });
-}
-
-function qIncircleAreaGivenPerimeter(){
-  const r=3,S=32,area=48;
-  return numberQuestion({
-    family:"incircle-area-given-perimeter",
-    label:"由周長與半徑求面積",
-    html:`<div class="question-flow"><span class="qline">某三角形周長為 ${S}，內切圓半徑為 ${r}。求三角形面積。</span></div>`,
-    answer:area,
-    explanation:explanation(
-      String(area),
-      "直接代入 K＝1/2 rS。",
-      [`面積＝${fracHTML(1,2)}×${r}×${S}＝${area}。`]
-    )
-  });
-}
-
-function qRightIncircleRelation(){
-  return choiceQuestion({
-    family:"incircle-right-relation",
-    label:"直角三角形內切圓性質",
-    html:`<div class="question-flow"><span class="qline">直角三角形兩股長為 a、b，斜邊長為 c，內切圓半徑為 r。下列哪個關係正確？</span></div>`,
-    choices:[
-      {value:"a",text:"a＋b＝c＋2r"},
-      {value:"b",text:"a＋b＝c＋r"},
-      {value:"c",text:"a＋b＋c＝r"},
-      {value:"d",text:"a＋b＝2c＋r"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "a＋b＝c＋2r",
-      "直角頂點附近的兩段切線長都等於 r。",
-      ["整理可得 r＝（a＋b－c）÷2。"]
-    )
-  });
-}
-
-function qIncircleRightArea(){
-  return piQuestion({
-    family:"incircle-right-area",
-    label:"附錄題型｜直角三角形內切圓面積",
-    html:`<div class="question-flow"><span class="qline">直角三角形兩股長為 5、12。求內切圓面積。</span></div>`,
-    answer:R(4,1),
-    explanation:explanation(
-      "4π",
-      "斜邊為 13，內切圓半徑為（5＋12－13）÷2＝2。",
-      ["內切圓面積＝π×2²＝4π。"]
-    )
-  });
-}
-
-/*
-==================================================
-模式四｜重心比例
-==================================================
-*/
-
-function qCentroidDefinition(){
-  return choiceQuestion({
-    family:"centroid-definition",
-    label:"重心定義",
-    html:`<div class="question-flow"><span class="qline">三角形的重心是下列哪三條線的交點？</span></div>${centroidDiagram()}`,
-    choices:[
-      {value:"a",text:"三條中線"},
-      {value:"b",text:"三邊中垂線"},
-      {value:"c",text:"三內角平分線"},
-      {value:"d",text:"三條任意垂線"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "三條中線",
-      "中線是頂點連到對邊中點的線段，三條中線交於重心。",
-      []
-    )
-  });
-}
-
-function qCentroidRatio(){
-  return ratioQuestion({
-    family:"centroid-ratio",
-    label:"重心分中線比例",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心，AD 是中線。求 ${seg("AG")}：${seg("GD")}。</span></div>${centroidDiagram()}`,
-    answer:[2,1],
-    explanation:explanation(
-      "2：1",
-      "重心把每一條中線分成「頂點到重心：重心到中點＝2：1」。",
-      []
-    )
-  });
-}
-
-function qCentroidAD9(){
-  return numberQuestion({
-    family:"centroid-ad9",
-    label:"由中線求頂點到重心",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心，D 為 ${seg("BC")} 中點，若 ${keep(`${seg("AD")}＝9`)}，求 ${seg("AG")}。</span></div>${centroidDiagram({median:"9"})}`,
-    answer:6,
-    explanation:explanation(
-      "6",
-      `${seg("AG")}＝${fracHTML(2,3)}${seg("AD")}。`,
-      [`${seg("AG")}＝${fracHTML(2,3)}×9＝6。`]
-    )
-  });
-}
-
-function qCentroidSumMedians(){
-  return numberQuestion({
-    family:"centroid-sum-medians",
-    label:"附錄題型｜三條中線",
-    html:`<div class="question-flow"><span class="qline">△ABC 三條中線 AD、BE、CF 交於 G。若 ${seg("GD")}＋${seg("GE")}＋${seg("GF")}＝15，求 ${seg("AD")}＋${seg("BE")}＋${seg("CF")}。</span></div>`,
-    answer:45,
-    explanation:explanation(
-      "45",
-      "每條中線上，重心到中點是整條中線的 1/3。",
-      [
-        `${seg("AD")}＝3${seg("GD")}，${seg("BE")}＝3${seg("GE")}，${seg("CF")}＝3${seg("GF")}。`,
-        `三條中線和＝3×15＝45。`
-      ]
-    )
-  });
-}
-
-function qCentroidTwoMedians(){
-  return numberQuestion({
-    family:"centroid-two-medians",
-    label:"兩條中線的重心",
-    html:`<div class="question-flow"><span class="qline">在 △PQR 中，PN、RM 為中線並交於 G。若 ${seg("GM")}＋${seg("GN")}＝5，求 ${seg("PN")}＋${seg("RM")}。</span></div>`,
-    answer:15,
-    explanation:explanation(
-      "15",
-      "GM、GN 都是各自中線靠近中點的 1/3。",
-      [
-        `${seg("PN")}＝3${seg("GN")}，${seg("RM")}＝3${seg("GM")}。`,
-        `所以 ${seg("PN")}＋${seg("RM")}＝3（${seg("GN")}＋${seg("GM")}）＝15。`
-      ]
-    )
-  });
-}
-
-function qCentroidNested(){
-  return numberQuestion({
-    family:"centroid-nested",
-    label:"🔥 巢狀重心",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心，D 為 ${seg("BC")} 中點；J 又為 △GBC 的重心。若 ${keep(`${seg("AG")}＝24`)}，求 ${seg("GJ")}。</span></div>`,
-    answer:8,
-    explanation:explanation(
-      "8",
-      "先由 AG：GD＝2：1 求 GD，再對 △GBC 使用重心比例。",
-      [
-        `${seg("GD")}＝24÷2＝12。`,
-        `J 為 △GBC 重心，所以 ${seg("GJ")}＝${fracHTML(2,3)}${seg("GD")}＝8。`
-      ]
-    )
-  });
-}
-
-function qCentroidRightGO(){
-  return rationalQuestion({
-    family:"centroid-right-go",
-    label:"直角三角形重心",
-    html:`<div class="question-flow"><span class="qline">在直角 △ABC 中，兩股長為 6、8，O 為斜邊中點，兩條中線交於 G。求 ${seg("GO")}。</span></div>`,
-    answer:R(5,3),
-    explanation:explanation(
-      fracHTML(5,3),
-      "斜邊長為 10，所以中線 BO＝5；G 把中線 BO 分成 2：1。",
-      [
-        `${seg("GO")}＝${fracHTML(1,3)}${seg("BO")}＝${fracHTML(1,3)}×5＝${fracHTML(5,3)}。`
-      ]
-    )
-  });
-}
-
-function qCentroidEquilateral(){
-  return choiceQuestion({
-    family:"centroid-equilateral",
-    label:"附錄精熟｜正三角形重心",
-    html:`<div class="question-flow"><span class="qline">正三角形 ABC 的重心為 G，若 ${keep(`${seg("AG")}＝4`)}，求 △ABC 的周長。</span></div>`,
-    choices:[
-      {value:"a",html:`8√3`},
-      {value:"b",html:`9√3`},
-      {value:"c",html:`10√3`},
-      {value:"d",html:`12√3`}
-    ],
-    answer:"d",
-    explanation:explanation(
-      "12√3",
-      "重心把中線分成 2：1，所以整條高 AD＝6。",
-      [
-        `正三角形高＝${fracHTML("√3",2)}×邊長。`,
-        `6＝${fracHTML("√3",2)}s，所以 s＝4√3。`,
-        `周長＝12√3。`
-      ]
-    )
-  });
-}
-
-function qCentroidParallelHeight(){
-  return ratioQuestion({
-    family:"centroid-parallel-height",
-    label:"重心與平行高度",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心，D 為 ${seg("AC")} 中點。過 G、D 分別作 GG′、DD′ 垂直 ${seg("BC")}。求 ${seg("GG′")}：${seg("DD′")}。</span></div>`,
-    answer:[2,3],
-    explanation:explanation(
-      "2：3",
-      "G 在中線 BD 上，BG：BD＝2：3；又 GG′ // DD′。",
-      ["由相似三角形可得 GG′：DD′＝BG：BD＝2：3。"]
-    )
-  });
-}
-
-function qCentroidLocation(){
-  return choiceQuestion({
-    family:"centroid-location",
-    label:"重心位置與意義",
-    html:`<div class="question-flow"><span class="qline">對材質均勻的三角形薄板，下列哪個點是其平衡點，且一定在三角形內部？</span></div>`,
-    choices:[
-      {value:"g",text:"重心"},
-      {value:"o",text:"外心"},
-      {value:"i",text:"只可能是內心"},
-      {value:"v",text:"任一頂點"}
-    ],
-    answer:"g",
-    explanation:explanation(
-      "重心",
-      "重心是三條中線交點，也是均勻三角形薄板的平衡點。",
-      []
-    )
-  });
-}
-
-/*
-==================================================
-模式五｜重心與面積
-==================================================
-*/
-
-function qCentroidThirdArea(){
-  const total=pick([30,45,60,72,90]);
-  return numberQuestion({
-    family:"centroid-third-area",
-    label:"重心三等分面積",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心。若 △ABC 面積為 ${total}，求 △AGB 的面積。</span></div>${centroidAreaDiagram()}`,
-    answer:total/3,
-    explanation:explanation(
-      String(total/3),
-      "三條中線把三角形分成三個以 G 為頂點、以原三邊為底的大三角形，面積都為全體的 1/3。",
-      [`△AGB 面積＝${fracHTML(1,3)}×${total}＝${total/3}。`]
-    )
-  });
-}
-
-function qCentroidSixthArea(){
-  const total=pick([36,48,60,72,90]);
-  return numberQuestion({
-    family:"centroid-sixth-area",
-    label:"六個小三角形面積",
-    html:`<div class="question-flow"><span class="qline">△ABC 的三條中線交於 G，並形成 6 個小三角形。若 △ABC 面積為 ${total}，求其中任一個小三角形的面積。</span></div>${centroidAreaDiagram()}`,
-    answer:total/6,
-    explanation:explanation(
-      String(total/6),
-      "三條中線會把三角形分成 6 個等面積小三角形。",
-      [`每個小三角形面積＝${fracHTML(1,6)}×${total}＝${total/6}。`]
-    )
-  });
-}
-
-function qCentroidRightArea(){
-  return numberQuestion({
-    family:"centroid-right-area",
-    label:"直角三角形重心面積",
-    html:`<div class="question-flow"><span class="qline">直角 △ABC 的兩股長為 5、12，G 為重心。求 △GCA 的面積。</span></div>`,
-    answer:10,
-    explanation:explanation(
-      "10",
-      "△ABC 面積為 1/2×5×12＝30，重心連到三頂點後形成三個等面積三角形。",
-      [`△GCA 面積＝${fracHTML(1,3)}×30＝10。`]
-    )
-  });
-}
-
-function qCentroidQuadrilateral(){
-  return numberQuestion({
-    family:"centroid-quadrilateral",
-    label:"四邊形區域面積",
-    html:`<div class="question-flow"><span class="qline">在直角 △ABC 中，∠A＝90°，${seg("AB")}＝8、${seg("AC")}＝6。D、E 分別為 ${seg("BC")}、${seg("AC")} 中點，G 為重心。求教材圖形中的四邊形 CEGD 面積。</span></div>`,
-    answer:8,
-    explanation:explanation(
-      "8",
-      "△ABC 面積＝24；四邊形 CEGD 由兩個六等分小區域組成。",
-      [
-        `每個六等分區域＝${fracHTML(1,6)}×24＝4。`,
-        `四邊形 CEGD 面積＝2×4＝8。`
-      ]
-    )
-  });
-}
-
-function qCentroidIsoscelesArea(){
-  return numberQuestion({
-    family:"centroid-isosceles-area",
-    label:"🔥 等腰三角形重心面積",
-    html:`<div class="question-flow"><span class="qline">等腰 △ABC 中，${seg("AB")}＝${seg("AC")}＝20、${seg("BC")}＝32，G 為重心。求 △ACG 的面積。</span></div>`,
-    answer:64,
-    explanation:explanation(
-      "64",
-      "先求高，再求全三角形面積。",
-      [
-        `底邊一半為 16，高＝√（20${sup(2)}－16${sup(2)}）＝12。`,
-        `△ABC 面積＝${fracHTML(1,2)}×32×12＝192。`,
-        `△ACG 面積＝${fracHTML(1,3)}×192＝64。`
-      ]
-    )
-  });
-}
-
-function qCentroidCake(){
-  return choiceQuestion({
-    family:"centroid-cake",
-    label:"生活情境｜公平分蛋糕",
-    html:`<div class="question-flow"><span class="qline">要把一塊材質均勻的三角形蛋糕分成三塊等面積，哪一組線最適合作為分割依據？</span></div>`,
-    choices:[
-      {value:"a",text:"三條中線"},
-      {value:"b",text:"三邊中垂線"},
-      {value:"c",text:"三內角平分線"},
-      {value:"d",text:"任意三條線"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "三條中線",
-      "三條中線交於重心，連接重心與三頂點可把三角形分成三個等面積區域。",
-      []
-    )
-  });
-}
-
-function qCentroidAreaFromSmall(){
-  return numberQuestion({
-    family:"centroid-area-from-small",
-    label:"由小三角形反求總面積",
-    html:`<div class="question-flow"><span class="qline">△ABC 的三條中線交於 G，F 為 ${seg("AB")} 中點。若 △AFG 面積為 7，求 △ABC 面積。</span></div>`,
-    answer:42,
-    explanation:explanation(
-      "42",
-      "△AFG 是六個等面積小三角形之一。",
-      [`△ABC 面積＝6×7＝42。`]
-    )
-  });
-}
-
-function qCentroidAreaThree(){
-  return ratioQuestion({
-    family:"centroid-area-ratio",
-    label:"三個大三角形面積比",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心。求 △AGB 面積：△BGC 面積：△CGA 面積。</span></div>`,
-    answer:[1,1,1],
-    explanation:explanation(
-      "1：1：1",
-      "三條中線交於重心時，三個以 G 為共同頂點、原三邊為底的三角形面積相等。",
-      []
-    )
-  });
-}
-
-function qCentroidRegion20(){
-  return numberQuestion({
-    family:"centroid-region20",
-    label:"教材題型｜兩個六分之一區域",
-    html:`<div class="question-flow"><span class="qline">在直角 △ABC 中，${seg("AB")}＝8、${seg("AC")}＝15，兩條中線交於 G。某四邊形由兩個「全三角形的六分之一」區域組成，求此四邊形面積。</span></div>`,
-    answer:20,
-    explanation:explanation(
-      "20",
-      [
-        `△ABC 面積＝${fracHTML(1,2)}×8×15＝60。`,
-        `兩個六分之一區域合計＝${fracHTML(2,6)}×60＝20。`
-      ].join(" "),
-      []
-    )
-  });
-}
-
-function qCentroidAreaConcept(){
-  return choiceQuestion({
-    family:"centroid-area-concept",
-    label:"重心面積觀念",
-    html:`<div class="question-flow"><span class="qline">G 為 △ABC 的重心。下列何者一定正確？</span></div>`,
-    choices:[
-      {value:"a",text:"△AGB、△BGC、△CGA 面積相等"},
-      {value:"b",text:"△AGB、△BGC、△CGA 三邊長都相等"},
-      {value:"c",text:"G 到三邊距離都相等"},
-      {value:"d",text:"G 到三頂點距離都相等"}
-    ],
-    answer:"a",
-    explanation:explanation(
-      "三個面積相等",
-      "重心的面積性質是三個大三角形各占原三角形的 1/3。",
-      []
-    )
-  });
-}
-
-function qCentroidFromCEF(){
-  return numberQuestion({
-    family:"centroid-from-cef",
-    label:"🔥 由重心小區域反推",
-    html:`<div class="question-flow"><span class="qline">在教材綜合題型中，F 為某三角形的重心關係點，且 △CEF 面積為 8；由圖中等面積關係可知 △ABC 面積為 △CEF 的 3 倍。求 △ABC 面積。</span></div>`,
-    answer:24,
-    explanation:explanation(
-      "24",
-      "使用題圖建立的重心面積比例。",
-      [`△ABC 面積＝3×8＝24。`]
-    )
-  });
-}
-
-
-/* ==================================================
-第 5 章統計題型產生器｜新版動態資料與圖表標示
-================================================== */
-function statTable(headers,rows){
-  return `<div class="stat-table-wrap"><table class="stat-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-}
-
-// 第五章專用：圖表、動態資料與近期題目防重複（2026-12-06）
-function statChart(points,{xMin=40,xMax=100,yMax=100,xStep=10,yStep=20,xLabel="成績（分）",yLabel="％",title="折線圖"}={}){
-  const W=760,H=408,L=92,R=76,T=74,B=82;
-  const xmax=Math.max(xMax,xMin+1), ymax=Math.max(1,yMax);
-  const sx=x=>L+(x-xMin)/(xmax-xMin)*(W-L-R);
-  const sy=y=>H-B-y/ymax*(H-T-B);
-  let grid='',ticks='';
-  const yticks=new Set([0,ymax]);
-  for(let y=yStep;y<ymax;y+=yStep)yticks.add(y);
-  for(const y of [...yticks].sort((a,b)=>a-b)){
-    const py=sy(y);
-    grid+=`<line class="chart-grid" x1="${L}" y1="${py}" x2="${W-R}" y2="${py}"></line>`;
-    ticks+=`<text class="chart-tick" x="${L-17}" y="${py+6}" text-anchor="end">${y}</text>`;
+function pickScenario(groupCount=5){
+  const theme = pick(STAT_THEMES);
+  const step = pick(theme.steps);
+  let first = pick(theme.starts[step]);
+  // 若為成績且超過 100 分，自動往下平移到最高不超過 100 分
+  if(theme.cap100 && first + groupCount * step > 100){
+    first = Math.max(step, 100 - groupCount * step);
   }
-  for(let x=xMin;x<=xmax;x+=xStep){
-    const px=sx(x);
-    grid+=`<line class="chart-grid" x1="${px}" y1="${T}" x2="${px}" y2="${H-B}"></line>`;
-    ticks+=`<text class="chart-tick" x="${px}" y="${H-B+33}" text-anchor="middle">${x}</text>`;
-  }
-  const poly=points.map(([x,y])=>`${sx(x)},${sy(y)}`).join(' ');
-  const dots=points.map(([x,y],i)=>{
-    const px=sx(x),py=sy(y);
-    const atLeft=px<L+28,atRight=px>W-R-28;
-    const atTop=py<T+30,atBottom=py>H-B-27;
-    // 橫向左右端點的標籤固定往圖內移動；靠近頂部的往下放
-    const dx=atRight?-13:atLeft?13:(i%2===0?0:12);
-    const dy=atTop?30:atBottom?-19:(i%2===0?-18:28);
-    const anchor=atRight?'end':atLeft?'start':i%2===0?'middle':'start';
-    return `<circle class="chart-dot" cx="${px}" cy="${py}" r="6"></circle><text class="chart-value" x="${px+dx}" y="${py+dy}" text-anchor="${anchor}">${y}</text>`;
-  }).join('');
-  return `<div class="stat-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}。橫軸${xLabel}，縱軸${yLabel}"><text class="chart-title" x="${W/2}" y="34" text-anchor="middle">${title}</text>${grid}<line class="chart-axis" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"></line><line class="chart-axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line><polyline class="chart-line" points="${poly}"></polyline>${dots}${ticks}<text class="chart-axis-title" x="${W/2}" y="${H-14}" text-anchor="middle">${xLabel}</text><text class="chart-axis-title" x="27" y="${H/2}" transform="rotate(-90 27 ${H/2})" text-anchor="middle">${yLabel}</text></svg></div>`;
+  const bs = Array.from({length:groupCount+1}, (_,i) => first + i*step);
+  const lastIncludesUpper = theme.cap100 && bs[bs.length-1] === 100;
+  const ruleText = lastIncludesUpper
+    ? `（各組含下限、不含上限；最後一組 ${bs[bs.length-2]}～100 分含 100 分）`
+    : `（各組皆含下限、不含上限，例如 ${bs[0]}～${bs[1]} 表示 ${bs[0]} ${theme.unit}以上、未滿 ${bs[1]} ${theme.unit}）`;
+  return {...theme, step, bs, groupCount, lastIncludesUpper, ruleText};
 }
-function eStats(think,steps,tip,answer){return {think,steps,tip,answer};}
-function percent(v,total){return v/total*100;}
-function cumulativeArray(counts){let s=0;return counts.map(x=>s+=x);}
-// 任意組數、最小次數與總人數，確保數值合理且沒有負數/小數人數
-function statCounts(total,n=5,min=2){
+
+function statCounts(total, n=5, min=2){
   const a=Array(n).fill(min);
-  for(let i=n*min;i<total;i++)a[rand(0,n-1)]++;
+  for(let i=n*min;i<total;i++) a[rand(0,n-1)]++;
   return shuffle(a);
 }
-function statBoundaries(n=5){
-  const step=pick([5,10]);
-  const first=pick(step===5?[40,45,50,55,60]:[30,40,50]);
-  return Array.from({length:n+1},(_,i)=>first+i*step);
+function cumulativeArray(counts){
+  let s=0;
+  return counts.map(x=>(s+=x));
 }
-function statYRange(max){return max<=25?Math.ceil(max/5)*5:Math.ceil(max/10)*10;}
-function statStep(max){return max<=25?5:10;}
-function statChoice(label,html,texts,correctIndex,family,explanation){
-  const items=shuffle(texts.map((text,i)=>({text,original:i})));
-  return choiceQuestion({label,html,choices:items.map((o,i)=>({value:String(i),text:o.text})),answer:String(items.findIndex(o=>o.original===correctIndex)),family,explanation});
+function percent(v,total){
+  return Math.round((v/total)*10000)/100;
 }
-function qRelativePercent(){
-  const total=pick([20,25,30,40,50,60,80,100]);
-  const counts=statCounts(total,4,2),idx=rand(0,3),p=percent(counts[idx],total);
-  // 題目允許小數相對次數，但統一使答案最多一位小數
-  if(Math.round(p*10)!==p*10)return qRelativePercent();
-  const labels=['甲組','乙組','丙組','丁組'];
-  return numberQuestion({label:'計算相對次數（％）',html:`某班整理了 ${total} 筆資料。${statTable(['組別','次數（人）'],[...labels.map((x,i)=>[x,counts[i]]),['合計',total]])}<div class="question-note">${labels[idx]}的相對次數是多少％？</div>`,answer:p,family:'relative',explanation:eStats('相對次數＝該組次數÷總次數。',[`${counts[idx]}÷${total}×100%＝${p}%`],'所有組別的相對次數相加應為 100%。',`${p}%`)});
+function statYRange(max){
+  if(max<=20) return Math.ceil(max/5)*5;
+  if(max<=50) return Math.ceil(max/10)*10;
+  return Math.ceil(max/20)*20;
 }
-function qTotalFromRelative(){
-  const total=pick([20,25,30,40,50,60,80,100,120]),div=pick([2,4,5,10]);
-  if(total%div)return qTotalFromRelative();
-  const count=rand(1,div-1)*(total/div),p=percent(count,total);
-  return numberQuestion({label:'由相對次數反推總人數',html:`<div class="question-note">某社團的其中一組有 ${count} 人，這一組占全體的 ${p}%。請問社團總共有多少人？</div>`,answer:total,family:'relative',explanation:eStats('相對次數＝該組人數÷總人數。',[`設總人數為 N，則 ${count}÷N＝${p}%。`,`N＝${count}÷${p/100}＝${total}。`],'求總人數要用已知人數除以所占比例。',`${total} 人`)});
-}
-function qMidpoint(){
-  const step=pick([5,10,20]),low=rand(4,12)*5,high=low+step,mid=(low+high)/2;
-  return numberQuestion({label:'找出組中點',html:`<div class="question-note">製作相對次數分配折線圖時，${low}～${high} 這一組的組中點是多少？</div>`,answer:mid,family:'relativeGraph',explanation:eStats('折點橫坐標使用組中點。',[`(${low}＋${high})÷2＝${mid}`],'組中點是上下限的平均數。',String(mid))});
-}
-function qRelativeCoordinate(){
-  const step=pick([5,10]),low=rand(6,12)*5,high=low+step,mid=(low+high)/2,p=rand(2,12)*5;
-  const vals=[`(${mid}，${p})`,`(${low}，${p})`,`(${high}，${p})`,`(${mid}，${100-p})`];
-  return statChoice('判讀相對次數折線圖折點',`<div class="question-note">${low}～${high} 分這組的相對次數為 ${p}%。製作相對次數分配折線圖時，折點坐標應為何？</div>`,vals,0,'relativeGraph',eStats('橫坐標用組中點，縱坐標用相對次數。',[`組中點＝(${low}＋${high})÷2＝${mid}。`,`折點是 (${mid}，${p})。`],'不能把組下限當作組中點。',vals[0]));
-}
-function qRelativeGraphRead(){
-  const boundaries=statBoundaries(),xs=boundaries.slice(0,5).map((x,i)=>(x+boundaries[i+1])/2);
-  const units=statCounts(20,5,1),ps=units.map(x=>x*5),idx=rand(0,4);
-  const ymax=statYRange(Math.max(...ps)+5);
-  return numberQuestion({label:'由折線圖讀相對次數',html:`${statChart(xs.map((x,i)=>[x,ps[i]]),{xMin:boundaries[0],xMax:boundaries[5],yMax:ymax,xStep:boundaries[1]-boundaries[0],yStep:statStep(ymax),yLabel:'相對次數（%）',title:'相對次數分配折線圖'})}<div class="question-note">組中點 ${xs[idx]} 對應這組的相對次數為多少％？</div>`,answer:ps[idx],family:'relativeGraph',explanation:eStats('找到橫坐標，再讀取對應折點的縱坐標。',[`組中點 ${xs[idx]} 對應 ${ps[idx]}%。`],'整張圖的各組相對次數合計為 100%。',`${ps[idx]}%`)});
-}
-function qCumulativeTable(){
-  const total=pick([25,30,35,40,45,50,60]),counts=statCounts(total),cum=cumulativeArray(counts),idx=rand(1,4),bs=statBoundaries();
-  const ranges=counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`);
-  return numberQuestion({label:'完成累積次數分配表',html:`${statTable(['成績（分）','次數（人）','累積次數（人）'],ranges.map((r,i)=>[r,counts[i],i===idx?'？':cum[i]]))}<div class="question-note">表中的「？」應填多少？</div>`,answer:cum[idx],family:'cum',explanation:eStats('累積次數是從第一組逐組相加。',[`前 ${idx+1} 組相加：${counts.slice(0,idx+1).join('＋')}＝${cum[idx]}。`],'最後一組的累積次數等於總人數。',`${cum[idx]} 人`)});
-}
-function qCumulativeBelow(){
-  const total=pick([25,30,35,40,45,50]),counts=statCounts(total),cum=cumulativeArray(counts),bs=statBoundaries(),idx=rand(0,4);
-  const pts=[[bs[0],0],...cum.map((v,i)=>[bs[i+1],v])],max=statYRange(total);
-  return numberQuestion({label:'由累積次數折線圖求未達人數',html:`${statChart(pts,{xMin:bs[0],xMax:bs[5],yMax:max,xStep:bs[1]-bs[0],yStep:statStep(max),yLabel:'累積次數（人）',title:'累積次數分配折線圖'})}<div class="question-note">成績未達 ${bs[idx+1]} 分的人數是多少？</div>`,answer:cum[idx],family:'cum',explanation:eStats('累積折線在組上限的縱坐標，表示未達該上限的人數。',[`在 ${bs[idx+1]} 分的折點讀得 ${cum[idx]} 人。`],'未達表示不包含上限。',`${cum[idx]} 人`)});
-}
-function qCumulativeAbove(){
-  const total=pick([25,30,35,40,50,60]),counts=statCounts(total),cum=cumulativeArray(counts),bs=statBoundaries(),idx=rand(1,4),lower=bs[idx];
-  return numberQuestion({label:'由累積次數求某分數以上人數',html:`${statTable(['成績',...counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`)],[['累積次數',...cum]])}<div class="question-note">成績 ${lower} 分以上（含）共有多少人？</div>`,answer:total-cum[idx-1],family:'cum',explanation:eStats('用總人數扣掉未達下限的人數。',[`總人數＝${total}。`,`未達 ${lower} 分有 ${cum[idx-1]} 人。`,`${total}－${cum[idx-1]}＝${total-cum[idx-1]}。`],'以上（含）＝全體－未達。',`${total-cum[idx-1]} 人`)});
-}
-function statCumRelative(){
-  const counts=statCounts(20,5,1).map(n=>n*5);
-  return [0,...cumulativeArray(counts)];
-}
-function qCumRelativeBelow(){
-  const vals=statCumRelative(),bs=statBoundaries(),idx=rand(1,4);
-  return numberQuestion({label:'由累積相對次數折線圖求百分比',html:`${statChart(bs.map((x,i)=>[x,vals[i]]),{xMin:bs[0],xMax:bs[5],yMax:100,xStep:bs[1]-bs[0],yStep:20,yLabel:'累積相對次數（%）',title:'累積相對次數分配折線圖'})}<div class="question-note">未達 ${bs[idx]} 分的資料占多少％？</div>`,answer:vals[idx],family:'cumRelative',explanation:eStats('累積相對次數折線的縱坐標，就是未達該組上限的比例。',[`x＝${bs[idx]} 的縱坐標是 ${vals[idx]}%。`],'最後一點應為 100%。',`${vals[idx]}%`)});
-}
-function qCumRelativeRange(){
-  const vals=statCumRelative(),bs=statBoundaries(),a=rand(0,3),b=rand(a+1,5),ans=vals[b]-vals[a];
-  return numberQuestion({label:'由累積相對次數求區間百分比',html:`${statChart(bs.map((x,i)=>[x,vals[i]]),{xMin:bs[0],xMax:bs[5],yMax:100,xStep:bs[1]-bs[0],yStep:20,yLabel:'累積相對次數（%）',title:'累積相對次數分配折線圖'})}<div class="question-note">${bs[a]} 分以上（含）、未達 ${bs[b]} 分的資料占全部多少％？</div>`,answer:ans,family:'cumRelative',explanation:eStats('區間的百分比＝終點累積百分比－起點累積百分比。',[`${vals[b]}%－${vals[a]}%＝${ans}%。`],'兩個累積值相減，得到中間區間。',`${ans}%`)});
-}
-function qCumRelativeCount(){
-  const total=pick([20,40,60,80,100,120]),p=rand(2,18)*5,ans=total*p/100,limit=pick([50,60,70,80]);
-  return numberQuestion({label:'把累積百分比換成人數',html:`<div class="question-note">某校共有 ${total} 人，累積相對次數資料顯示「未達 ${limit} 分」占 ${p}%。請問未達 ${limit} 分有多少人？</div>`,answer:ans,family:'cumRelative',explanation:eStats('人數＝總人數×累積相對次數。',[`${total}×${p}%＝${ans}（人）。`],'百分比要先換成小數再乘。',`${ans} 人`)});
-}
-function qSteepestInterval(){
-  const total=pick([25,30,35,40,45,50]),bs=statBoundaries();
-  let counts=statCounts(total);let max=Math.max(...counts);
-  for(let tries=0;tries<30&&counts.filter(x=>x===max).length>1;tries++){counts=statCounts(total);max=Math.max(...counts);}
-  if(counts.filter(x=>x===max).length>1){const i=counts.indexOf(max);for(let j=0;j<counts.length;j++){if(j!==i&&counts[j]===max&&counts[j]>2){counts[i]++;counts[j]--;}}max=Math.max(...counts);}
-  const idx=counts.indexOf(max),cum=cumulativeArray(counts),pts=[[bs[0],0],...cum.map((v,i)=>[bs[i+1],v])],ymax=statYRange(total);
-  const opts=counts.map((_,i)=>`${bs[i]}～${bs[i+1]}`);
-  return statChoice('判讀累積折線圖最陡區段',`${statChart(pts,{xMin:bs[0],xMax:bs[5],yMax:ymax,xStep:bs[1]-bs[0],yStep:statStep(ymax),yLabel:'累積次數（人）',title:'累積次數分配折線圖'})}<div class="question-note">哪一個組距的人數最多？</div>`,opts,idx,'interpret',eStats('相鄰兩折點的累積次數差，就是該組的人數。',[`各組次數為 ${counts.join('、')} 人。`,`最多是 ${max} 人，位於 ${opts[idx]}。`],'不是直接讀最高點，而是比較各段增加量。',opts[idx]));
-}
-function qCompareClasses(){
-  const aTotal=pick([20,25,30,35,40,45,50]),bTotal=pick([20,25,30,35,40,45,50]);
-  let aHigh=rand(Math.ceil(aTotal*.25),Math.floor(aTotal*.8));
-  let bHigh=rand(Math.ceil(bTotal*.25),Math.floor(bTotal*.8));
-  let pa=Math.round(aHigh/aTotal*1000)/10,pb=Math.round(bHigh/bTotal*1000)/10;
-  if(pa===pb)return qCompareClasses();
-  const threshold=pick([60,70,80]);
-  return statChoice('比較不同人數的兩組資料',`${statTable(['班級','全班人數',`${threshold} 分以上人數`],[['甲班',aTotal,aHigh],['乙班',bTotal,bHigh]])}<div class="question-note">比較兩班 ${threshold} 分以上的比例，哪一班較高？</div>`,['甲班','乙班','一樣高'],pa>pb?0:1,'interpret',eStats('不同班級人數應比較比例，不是只比較人數。',[`甲班：${aHigh}÷${aTotal}×100%≈${pa}%。`,`乙班：${bHigh}÷${bTotal}×100%≈${pb}%。`],'同時考慮分子與總人數。',pa>pb?'甲班':'乙班'));
-}
-function qGraphConcept(){
-  const items=[
-    ['相對次數分配折線圖的折點，橫坐標應取哪裡？',['組中點','組下限','組上限'],0,'相對次數折線圖以組中點作橫坐標。'],
-    ['累積次數分配折線圖的折點，橫坐標應取哪裡？',['組上限','組中點','任意位置'],0,'累積折線圖取組上限。'],
-    ['一份資料各組相對次數相加應為多少？',['100%','50%','組數'],0,'合計為 100%。'],
-    ['累積次數分配表最後一組的累積次數等於什麼？',['總次數','第一組次數','總次數的一半'],0,'最後一組的累積次數等於總次數。'],
-    ['哪一張圖適合讀取「未達某分數」的總人數？',['累積次數分配折線圖','圓形圖','相對次數分配折線圖'],0,'累積次數圖直接顯示未達上限的人數。'],
-    ['由累積相對次數折線圖計算兩上限間的資料比例，應如何處理？',['兩個累積百分比相減','兩個累積百分比相加','兩個百分比相乘'],0,'用終點減起點。'],
-    ['相對次數和次數的差異，下列何者正確？',['相對次數代表比例','相對次數一定是整數人數','次數合計一定是100'],0,'相對次數是比例，次數是筆數。'],
-    ['兩班人數不同時，要比較達標表現，應優先比較什麼？',['達標比例','達標人數','班級名稱'],0,'比較母數不同的群體應換算比例。'],
-    ['累積次數分配折線圖上升最陡的一段表示什麼？',['該組次數較多','該組分數最高','該組總人數最少'],0,'相鄰兩點差值即該組次數。'],
-    ['相對次數為 0.25，換成百分比是多少？',['25%','2.5%','250%'],0,'0.25×100%＝25%。'],
-    ['一組次數為 8，總次數為 40，該組相對次數是多少？',['20%','40%','8%'],0,'8÷40×100%＝20%。'],
-    ['某組累積相對次數為 75%，代表什麼？',['未達該組上限者占75%','該組單獨占75%','超過上限者占75%'],0,'累積百分比是從起點累加到該組上限。']
-  ];
-  const q=pick(items);
-  return statChoice('統計圖表核心概念',`<div class="question-note">${q[0]}</div>`,q[1],q[2],'interpret',eStats('先分辨一般次數、相對次數與累積次數。',[q[3]],'留意「累積」與「單組」的差異。',q[1][q[2]]));
-}
-function qAdvancedDamaged(){
-  const total=pick([20,30,40,50,60]),unit=total/10,chunk=rand(2,5),diff=rand(0,chunk)*2;
-  const midTotal=chunk*unit,delta=Math.min(diff,midTotal-2);
-  const lower=(midTotal-delta)/2,upper=(midTotal+delta)/2;
-  if(!Number.isInteger(lower)||lower<0||!Number.isInteger(upper))return qAdvancedDamaged();
-  const firstPct=rand(1,10-chunk)*10,secondPct=firstPct+chunk*10,base=pick([40,50,60]);
-  return numberQuestion({label:'🔥 精熟題｜缺漏資料推理',html:`<div class="question-note">某班有 ${total} 人。累積相對次數資料顯示：未達 ${base} 分占 ${firstPct}%，未達 ${base+20} 分占 ${secondPct}%。已知 ${base+10}～${base+20} 分的人數比 ${base}～${base+10} 分多 ${delta} 人，求 ${base+10}～${base+20} 分的人數。</div>`,answer:upper,family:'advanced',explanation:eStats('兩個累積百分比相減，再用兩組的人數差求解。',[`中間兩組共占 ${secondPct}－${firstPct}＝${chunk*10}%。`,`兩組共 ${total}×${chunk*10}%＝${midTotal} 人。`,`設較多人數為 x，則另一組為 x－${delta}。`,`x＋(x－${delta})＝${midTotal}，x＝${upper}。`],'累積資料相減才是區間資料。',`${upper} 人`)});
-}
-function qTableMissing(){
-  const total=pick([40,50,60,80,100]),percent1=pick([10,20,25,30]),percent2=percent1+pick([10,20,25]);
-  if(percent2>=100||total*percent1%100!==0||total*percent2%100!==0)return qTableMissing();
-  const first=total*percent1/100,b=total*percent2/100,a=b-first,low=pick([100,200,300,400]),step=pick([50,100]);
-  return numberQuestion({label:'🔥 精熟題｜表格缺漏',html:`${statTable(['金額','次數','累積次數','累積相對次數'],[[`${low}～${low+step}`,first,first,`${percent1}%`],[`${low+step}～${low+2*step}`,'a','b',`${percent2}%`]])}<div class="question-note">第一組 ${first} 人占全體 ${percent1}%，求表中的 b。</div>`,answer:b,family:'advanced',explanation:eStats('先算總人數，再乘累積相對次數。',[`總人數＝${first}÷${percent1}%＝${total}。`,`b＝${total}×${percent2}%＝${b}。`],'b 是前兩組累積次數，不是第二組單獨次數。',String(b))});
-}
-// 仍沿用既有六模式、10題分布，僅將題目改成「生成時才呼叫」以便去重
-function make5Relative(){return [qRelativePercent,qRelativePercent,qRelativePercent,qRelativePercent,qRelativePercent,qTotalFromRelative,qTotalFromRelative,qTotalFromRelative,qCompareClasses,qGraphConcept];}
-function make5RelativeGraph(){return [qMidpoint,qMidpoint,qMidpoint,qMidpoint,qRelativeCoordinate,qRelativeCoordinate,qRelativeCoordinate,qRelativeGraphRead,qRelativeGraphRead,qRelativeGraphRead];}
-function make5Cumulative(){return [qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeTable,qCumulativeBelow,qCumulativeBelow,qCumulativeAbove,qCumulativeAbove,qSteepestInterval];}
-function make5CumulativeRelative(){return [qCumRelativeBelow,qCumRelativeBelow,qCumRelativeBelow,qCumRelativeRange,qCumRelativeRange,qCumRelativeRange,qCumRelativeCount,qCumRelativeCount,qAdvancedDamaged,qTableMissing];}
-function make5Interpret(){return [qSteepestInterval,qSteepestInterval,qSteepestInterval,qCompareClasses,qCompareClasses,qCompareClasses,qGraphConcept,qGraphConcept,qAdvancedDamaged,qTableMissing];}
-function make5Comprehensive(){return [qRelativePercent,qTotalFromRelative,qMidpoint,qRelativeGraphRead,qCumulativeTable,qCumulativeAbove,qCumRelativeRange,qCumRelativeCount,qSteepestInterval,pick([qAdvancedDamaged,qTableMissing])];}
-// 使用實際題目文字與圖表數據當指紋，避免短時間重複相同題目。
-function statQuestionFingerprint(q){
-  const text=(q.html||'').replace(/\s+/g,' ').trim();
-  let h=2166136261;
-  for(let i=0;i<text.length;i++){h=Math.imul(h^text.charCodeAt(i),16777619);}
-  return (h>>>0).toString(36);
-}
-function createQuestions(selected){
-  const map={relativeFrequency:make5Relative,relativeGraph:make5RelativeGraph,cumulativeFrequency:make5Cumulative,cumulativeRelative:make5CumulativeRelative,graphInterpretation:make5Interpret,comprehensive:make5Comprehensive};
-  const factories=shuffle((map[selected]||make5Relative)()),key=`mathteach-stats-recent-v2:${selected}`;
-  let recent=[];
-  try{recent=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(recent))recent=[];}catch(e){}
-  const seen=new Set(),old=new Set(recent),questions=[],newIds=[];
-  for(const build of factories){
-    let q=null,fp='',fallback=null;
-    for(let tries=0;tries<120;tries++){
-      const candidate=build(),sig=statQuestionFingerprint(candidate);
-      if(seen.has(sig))continue;
-      if(!old.has(sig)){q=candidate;fp=sig;break;}
-      if(!fallback)fallback={q:candidate,fp:sig};
-    }
-    if(!q&&fallback){q=fallback.q;fp=fallback.fp;}
-    if(!q){q=build();fp=statQuestionFingerprint(q);}
-    seen.add(fp);newIds.push(fp);questions.push(q);
-  }
-  try{localStorage.setItem(key,JSON.stringify([...recent,...newIds].slice(-300)));}catch(e){}
-  return questions;
+function statStep(max){
+  if(max<=25) return 5;
+  if(max<=60) return 10;
+  return 20;
 }
 
 /*
 ==================================================
-Sound
+翰林版課本風格表格與 SVG 統計圖表
+- 支援：橫軸非 0 起點鋸齒省略記號
+- 支援：相對次數折線圖左右兩端 0% 接地虛點（空心點＋虛線連回橫軸）
+- 支援：直方圖＋折線圖複合圖
+- 支援：甲、乙兩組雙折線比較圖（含圖例）
+==================================================
+*/
+function statTable(headers, rows, ruleHint=""){
+  const hintHTML = ruleHint ? `<div class="table-rule-hint">${escapeHTML(ruleHint)}</div>` : "";
+  return `<div class="stat-table-wrap">${hintHTML}<table class="stat-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function statChart(points, {
+  xMin=40, xMax=100, yMax=100, xStep=10, yStep=20,
+  xLabel="成績（分）", yLabel="相對次數（％）", title="統計折線圖",
+  groundZeroCaps=false, // 翰林版課本：相對次數／次數折線圖左右兩端多取一組中點接地 0
+  bars=null,            // 若傳入 [{x1,x2,y}] 則同時繪製直方圖長條
+  secondPoints=null,    // 若傳入第二組點則繪製雙折線比較圖
+  seriesNames=["甲班","乙班"],
+  showPointValues=true
+}={}){
+  // 若啟用左右接地 0 點，自動將橫軸顯示範圍往左右延伸半組或一組，確保 0 點完整落在圖內
+  let plotXMin = xMin;
+  let plotXMax = xMax;
+  let leftCap = null;
+  let rightCap = null;
+
+  if(groundZeroCaps && points.length >= 2){
+    const gap = points[1][0] - points[0][0];
+    const lx = points[0][0] - gap;
+    const rx = points[points.length-1][0] + gap;
+    if(lx >= 0){
+      leftCap = [lx, 0];
+      plotXMin = Math.min(plotXMin, lx - gap*0.5);
+    }
+    rightCap = [rx, 0];
+    plotXMax = Math.max(plotXMax, rx + gap*0.5);
+  }
+
+  const hasAxisBreak = plotXMin > 0;
+  const W = 780, H = secondPoints ? 436 : 412;
+  const L = 92, R_PAD = 64, T = secondPoints ? 88 : 70, B = 82;
+  const plotLeft = hasAxisBreak ? L + 26 : L; // 預留原點鋸齒省略線空間
+  const xmax = Math.max(plotXMax, plotXMin + 1);
+  const ymax = Math.max(1, yMax);
+
+  const sx = x => plotLeft + (x - plotXMin) / (xmax - plotXMin) * (W - plotLeft - R_PAD);
+  const sy = y => H - B - (y / ymax) * (H - T - B);
+  const y0 = sy(0);
+
+  let grid = "", ticks = "";
+  const yticks = new Set([0, ymax]);
+  for(let y = yStep; y < ymax; y += yStep) yticks.add(y);
+  for(const y of [...yticks].sort((a,b)=>a-b)){
+    const py = sy(y);
+    grid += `<line class="chart-grid" x1="${L}" y1="${py}" x2="${W-R_PAD}" y2="${py}"></line>`;
+    ticks += `<text class="chart-tick" x="${L-14}" y="${py+6}" text-anchor="end">${y}</text>`;
+  }
+
+  // 橫軸刻度（若左端有省略線，也在原點標示 0）
+  if(hasAxisBreak){
+    ticks += `<text class="chart-tick" x="${L}" y="${y0+32}" text-anchor="middle">0</text>`;
+  }
+  for(let x = xMin; x <= xMax + 1e-9; x += xStep){
+    const px = sx(x);
+    grid += `<line class="chart-grid" x1="${px}" y1="${T}" x2="${px}" y2="${y0}"></line>`;
+    ticks += `<text class="chart-tick" x="${px}" y="${y0+32}" text-anchor="middle">${Math.round(x*10)/10}</text>`;
+  }
+
+  // 橫軸軸線（含課本鋸齒省略記號）
+  let xAxisSVG = "";
+  if(hasAxisBreak){
+    const bx = L + 9;
+    xAxisSVG = `
+      <path class="chart-axis" d="M ${L} ${y0} L ${bx} ${y0}"></path>
+      <path class="chart-break" d="M ${bx} ${y0} L ${bx+4} ${y0-9} L ${bx+10} ${y0+9} L ${bx+14} ${y0}"></path>
+      <path class="chart-axis" d="M ${bx+14} ${y0} L ${W-R_PAD} ${y0}"></path>
+    `;
+  }else{
+    xAxisSVG = `<line class="chart-axis" x1="${L}" y1="${y0}" x2="${W-R_PAD}" y2="${y0}"></line>`;
+  }
+
+  // 直方圖長條（選配）
+  let barsSVG = "";
+  if(Array.isArray(bars)){
+    barsSVG = bars.map(b => {
+      const bx1 = sx(b.x1), bx2 = sx(b.x2), by = sy(b.y);
+      return `<rect class="chart-bar" x="${bx1}" y="${by}" width="${Math.max(1, bx2-bx1)}" height="${Math.max(0, y0-by)}"></rect>`;
+    }).join("");
+  }
+
+  // 左右兩端接地虛線與空心圓點（翰林版課本相對次數折線圖畫法）
+  let capsSVG = "";
+  if(leftCap){
+    capsSVG += `
+      <line class="chart-line-cap" x1="${sx(leftCap[0])}" y1="${sy(0)}" x2="${sx(points[0][0])}" y2="${sy(points[0][1])}"></line>
+      <circle class="chart-dot-hollow" cx="${sx(leftCap[0])}" cy="${sy(0)}" r="5.5"></circle>
+    `;
+  }
+  if(rightCap){
+    const lastPt = points[points.length-1];
+    capsSVG += `
+      <line class="chart-line-cap" x1="${sx(lastPt[0])}" y1="${sy(lastPt[1])}" x2="${sx(rightCap[0])}" y2="${sy(0)}"></line>
+      <circle class="chart-dot-hollow" cx="${sx(rightCap[0])}" cy="${sy(0)}" r="5.5"></circle>
+    `;
+  }
+
+  // 主折線與數值標籤
+  const polyA = points.map(([x,y])=>`${sx(x)},${sy(y)}`).join(" ");
+  const dotsA = points.map(([x,y],i)=>{
+    const px = sx(x), py = sy(y);
+    if(!showPointValues){
+      return `<circle class="chart-dot" cx="${px}" cy="${py}" r="6"></circle>`;
+    }
+    const secondY = secondPoints?.[i]?.[1];
+    const above = secondY !== undefined ? (y >= secondY) : (py >= T + 28);
+    const atLeft = px < plotLeft + 24, atRight = px > W - R_PAD - 24;
+    const dx = atRight ? -10 : atLeft ? 10 : 0;
+    const dy = (py < T + 26) ? 26 : (py > y0 - 24) ? -14 : (above ? -14 : 25);
+    const anchor = atRight ? "end" : atLeft ? "start" : "middle";
+    return `<circle class="chart-dot" cx="${px}" cy="${py}" r="6"></circle><text class="chart-value" x="${px+dx}" y="${py+dy}" text-anchor="${anchor}">${y}</text>`;
+  }).join("");
+
+  // 第二組折線（雙折線比較圖）
+  let lineBSVG = "", legendSVG = "";
+  if(Array.isArray(secondPoints)){
+    let capsB = "";
+    if(groundZeroCaps && secondPoints.length >= 2){
+      const gapB = secondPoints[1][0] - secondPoints[0][0];
+      const lxB = secondPoints[0][0] - gapB;
+      const rxB = secondPoints[secondPoints.length-1][0] + gapB;
+      if(lxB >= 0){
+        capsB += `<line class="chart-line-b" style="stroke-width:2.5;opacity:.75" x1="${sx(lxB)}" y1="${y0}" x2="${sx(secondPoints[0][0])}" y2="${sy(secondPoints[0][1])}"></line>`;
+      }
+      const lastB = secondPoints[secondPoints.length-1];
+      capsB += `<line class="chart-line-b" style="stroke-width:2.5;opacity:.75" x1="${sx(lastB[0])}" y1="${sy(lastB[1])}" x2="${sx(rxB)}" y2="${y0}"></line>`;
+    }
+    const polyB = secondPoints.map(([x,y])=>`${sx(x)},${sy(y)}`).join(" ");
+    const dotsB = secondPoints.map(([x,y],i)=>{
+      const px = sx(x), py = sy(y);
+      const firstY = points?.[i]?.[1];
+      const putBelow = firstY !== undefined && y < firstY;
+      const dy = (py > y0 - 24) ? -14 : (putBelow ? 25 : -14);
+      const label = showPointValues ? `<text class="chart-value-b" x="${px}" y="${py+dy}" text-anchor="middle">${y}</text>` : "";
+      return `<rect class="chart-dot-b" x="${px-5.5}" y="${py-5.5}" width="11" height="11" rx="2"></rect>${label}`;
+    }).join("");
+    lineBSVG = `${capsB}<polyline class="chart-line-b" points="${polyB}"></polyline>${dotsB}`;
+
+    legendSVG = `
+      <g transform="translate(${W/2 - 135}, 56)">
+        <line class="chart-line" x1="0" y1="0" x2="34" y2="0"></line>
+        <circle class="chart-dot" cx="17" cy="0" r="5"></circle>
+        <text class="chart-legend-text" x="42" y="6">${escapeHTML(seriesNames[0])}</text>
+        <line class="chart-line-b" x1="145" y1="0" x2="179" y2="0"></line>
+        <rect class="chart-dot-b" x="157" y="-5" width="10" height="10" rx="2"></rect>
+        <text class="chart-legend-text" x="187" y="6">${escapeHTML(seriesNames[1])}</text>
+      </g>
+    `;
+  }
+
+  return `<div class="stat-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHTML(title)}。橫軸${escapeHTML(xLabel)}，縱軸${escapeHTML(yLabel)}">
+    <text class="chart-title" x="${W/2}" y="32" text-anchor="middle">${escapeHTML(title)}</text>
+    ${legendSVG}
+    ${grid}
+    ${barsSVG}
+    <line class="chart-axis" x1="${L}" y1="${T}" x2="${L}" y2="${y0}"></line>
+    ${xAxisSVG}
+    ${capsSVG}
+    <polyline class="chart-line" points="${polyA}"></polyline>
+    ${lineBSVG}
+    ${dotsA}
+    ${ticks}
+    <text class="chart-axis-title" x="${(plotLeft+W-R_PAD)/2}" y="${H-14}" text-anchor="middle">${escapeHTML(xLabel)}</text>
+    <text class="chart-axis-title" x="26" y="${(T+y0)/2}" transform="rotate(-90 26 ${(T+y0)/2})" text-anchor="middle">${escapeHTML(yLabel)}</text>
+  </svg></div>`;
+}
+
+function statChoice(label, html, texts, correctIndex, family, explanation){
+  const items = shuffle(texts.map((text,i)=>({text,original:i})));
+  return choiceQuestion({
+    label,
+    html,
+    choices: items.map((o,i)=>({value:String(i), html:o.text})),
+    answer: String(items.findIndex(o=>o.original===correctIndex)),
+    family,
+    explanation
+  });
+}
+
+/*
+==================================================
+第 5 章題庫產生器（全面採用直式分數 fracHTML 與課本規範）
 ==================================================
 */
 
+// 1-1 計算單組相對次數（％）
+function qRelativePercent(){
+  const nGroups = pick([4,5]);
+  const sc = pickScenario(nGroups);
+  const total = pick([20,25,40,50,80,100,200]);
+  const counts = statCounts(total, nGroups, 2);
+  const idx = rand(0, nGroups-1);
+  const p = percent(counts[idx], total);
+  if(Math.round(p*10) !== p*10) return qRelativePercent();
+
+  const ranges = counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`);
+  return numberQuestion({
+    label:"計算相對次數（％）",
+    unit:"％",
+    html:`調查 ${total} ${sc.peopleUnit}的「${sc.topic}」結果如下表：${statTable([sc.axis,`次數（${sc.peopleUnit}）`],[...ranges.map((r,i)=>[r,counts[i]]),["合計",total]], sc.ruleText)}<div class="question-note">請問 <strong>${ranges[idx]} ${sc.unit}</strong> 這一組的相對次數是多少％？</div>`,
+    answer:p,
+    family:"relative",
+    explanation:eStats(
+      `相對次數 ＝ ${fracHTML("該組次數","全體總次數")} × 100%。`,
+      [
+        `由表中讀出 ${ranges[idx]} ${sc.unit}這一組有 ${counts[idx]} ${sc.peopleUnit}，全體共 ${total} ${sc.peopleUnit}。`,
+        `相對次數 ＝ ${fracHTML(counts[idx], total)} × 100% ＝ ${p}%。`
+      ],
+      "各組相對次數的總和必定為 100%。",
+      `${p}%`
+    )
+  });
+}
+
+// 1-2 由相對次數反推全體總數
+function qTotalFromRelative(){
+  const sc = pickScenario(4);
+  const total = pick([20,25,40,50,60,80,100,120,150,200]);
+  const div = pick([4,5,8,10,20]);
+  if((total % div) !== 0) return qTotalFromRelative();
+  const count = rand(1, Math.min(div-1, 7)) * (total / div);
+  const p = percent(count, total);
+  if(Math.round(p*10) !== p*10 || p >= 90) return qTotalFromRelative();
+  const rangeStr = `${sc.bs[1]}～${sc.bs[2]} ${sc.unit}`;
+
+  return numberQuestion({
+    label:"由相對次數反推總數",
+    unit:sc.peopleUnit,
+    html:`<div class="question-note">某次「${sc.topic}」統計中，落在 <strong>${rangeStr}</strong> 這一組共有 ${count} ${sc.peopleUnit}，恰好占全體的 ${p}%。請問這次受調查的全體共有多少${sc.peopleUnit}？</div>`,
+    answer:total,
+    family:"relative",
+    explanation:eStats(
+      `設全體共有 N ${sc.peopleUnit}，利用 ${fracHTML("該組次數","N")} ＝ 相對次數 列式。`,
+      [
+        `${fracHTML(count,"N")} ＝ ${fracHTML(p,100)}。`,
+        `N ＝ ${count} × ${fracHTML(100,p)} ＝ ${total}（${sc.peopleUnit}）。`
+      ],
+      "已知部分數量與所占百分比求全體時，全體數量會比該組數量更大。",
+      `${total} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 1-3 利用相對次數總和 100% 求缺漏組次數或百分比
+function qRelativeMissingRow(){
+  const sc = pickScenario(4);
+  const total = pick([40,50,60,80,100,120]);
+  const units = statCounts(20, 4, 2); // 每單位 5%
+  const pcts = units.map(u => u * 5);
+  const counts = pcts.map(p => total * p / 100);
+  const idx = rand(0, 3);
+  const askCount = Math.random() < 0.5;
+  const ranges = pcts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`);
+
+  const rows = ranges.map((r,i)=>[
+    r,
+    i===idx ? "a" : counts[i],
+    i===idx ? "b%" : `${pcts[i]}%`
+  ]);
+  rows.push(["合計", total, "100%"]);
+
+  if(!askCount){
+    return numberQuestion({
+      label:"相對次數總和性質",
+      unit:"％",
+      html:`下表為「${sc.topic}」相對次數分配表，其中有一組資料缺漏：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,"相對次數（％）"], rows, sc.ruleText)}<div class="question-note">請問表中的 <strong>b</strong> 是多少？</div>`,
+      answer:pcts[idx],
+      family:"relative",
+      explanation:eStats(
+        "所有組別的相對次數總和為 100%。",
+        [
+          `已知其餘三組相對次數和 ＝ ${pcts.filter((_,i)=>i!==idx).join("% ＋ ")}% ＝ ${100 - pcts[idx]}%。`,
+          `b ＝ 100 − ${100 - pcts[idx]} ＝ ${pcts[idx]}。`
+        ],
+        "題目已標示 b%，因此只需填入數值部分。",
+        `${pcts[idx]}`
+      )
+    });
+  }
+
+  return numberQuestion({
+    label:"由缺漏相對次數求該組次數",
+    unit:sc.peopleUnit,
+    html:`下表為「${sc.topic}」相對次數分配表：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,"相對次數（％）"], rows, sc.ruleText)}<div class="question-note">請問表中缺漏的次數 <strong>a</strong> 是多少${sc.peopleUnit}？</div>`,
+    answer:counts[idx],
+    family:"relative",
+    explanation:eStats(
+      "先由相對次數總和 100% 求出 b%，或由次數總和直接相減求 a。",
+      [
+        `方法一（由總次數扣減）：a ＝ ${total} −（${counts.filter((_,i)=>i!==idx).join(" ＋ ")}）＝ ${counts[idx]}。`,
+        `方法二（由相對次數）：b% ＝ 100% − ${100-pcts[idx]}% ＝ ${pcts[idx]}%，a ＝ ${total} × ${fracHTML(pcts[idx],100)} ＝ ${counts[idx]}。`
+      ],
+      "算完後可驗算各組次數相加是否等於合計欄。",
+      `${counts[idx]} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 1-4 由相對次數求兩組人數最簡整數比
+function qRelativeRatio(){
+  const sc = pickScenario(4);
+  const units = statCounts(20, 4, 2);
+  const pcts = units.map(u => u * 5);
+  let i1 = rand(0,2), i2 = rand(i1+1,3);
+  const ranges = pcts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`);
+  const simplified = simplifyRatio([pcts[i1], pcts[i2]]);
+
+  return ratioQuestion({
+    label:"相對次數與次數比",
+    html:`某份「${sc.topic}」統計的相對次數分配如下：${statTable([sc.axis,"相對次數（％）"], ranges.map((r,i)=>[r,`${pcts[i]}%`]), sc.ruleText)}<div class="question-note">請問「${ranges[i1]} ${sc.unit}」與「${ranges[i2]} ${sc.unit}」這兩組的次數最簡整數比為何？</div>`,
+    answer:simplified,
+    family:"relative",
+    explanation:eStats(
+      "同一份統計資料中，各組次數比等於各組的相對次數比。",
+      [
+        `兩組相對次數比 ＝ ${pcts[i1]}% ： ${pcts[i2]}% ＝ ${pcts[i1]} ： ${pcts[i2]}。`,
+        `同除以最大公因數 ${gcd(pcts[i1], pcts[i2])}，得最簡整數比 ${simplified.join("：")}。`
+      ],
+      "即使不知道全體總人數，只要在同一母體下，相對次數比就等於實際次數比。",
+      simplified.join("：")
+    )
+  });
+}
+
+// 2-1 計算組中點
+function qMidpoint(){
+  const sc = pickScenario(5);
+  const idx = rand(0, 4);
+  const low = sc.bs[idx], high = sc.bs[idx+1];
+  const mid = (low + high) / 2;
+  return numberQuestion({
+    label:"計算組中點",
+    unit:sc.unit,
+    html:`<div class="question-note">繪製「${sc.topic}」的相對次數分配折線圖時，<strong>${low}～${high} ${sc.unit}</strong> 這一組的<strong>組中點</strong>是多少？</div>`,
+    answer:mid,
+    family:"relativeGraph",
+    explanation:eStats(
+      `組中點 ＝ ${fracHTML("組下限 ＋ 組上限", 2)}。`,
+      [
+        `組中點 ＝ ${fracHTML(`${low} ＋ ${high}`, 2)} ＝ ${fracHTML(low+high, 2)} ＝ ${mid}。`
+      ],
+      "次數或相對次數分配折線圖，折點的橫坐標取各組的「組中點」。",
+      `${mid}`
+    )
+  });
+}
+
+// 2-2 判讀相對次數折線圖的折點坐標（含左右接地 0% 概念）
+function qRelativeCoordinate(){
+  const sc = pickScenario(4);
+  const idx = rand(0, 3);
+  const low = sc.bs[idx], high = sc.bs[idx+1];
+  const mid = (low + high) / 2;
+  const p = rand(3, 9) * 5;
+  const askCap = Math.random() < 0.32 && (sc.bs[0] - sc.step/2 > 0);
+
+  if(askCap){
+    const leftMid = sc.bs[0] - sc.step / 2;
+    const rightMid = sc.bs[4] + sc.step / 2;
+    const vals = [
+      `(${leftMid}，0) 與 (${rightMid}，0)`,
+      `(${sc.bs[0]}，0) 與 (${sc.bs[4]}，0)`,
+      `(0，0) 與 (100，0)`,
+      `(${leftMid}，100) 與 (${rightMid}，100)`
+    ];
+    return statChoice(
+      "課本規範｜折線圖左右兩端接地點",
+      `<div class="question-note">繪製分組為 ${sc.bs[0]}～${sc.bs[1]}、${sc.bs[1]}～${sc.bs[2]}、${sc.bs[2]}～${sc.bs[3]}、${sc.bs[3]}～${sc.bs[4]}（組距為 ${sc.step}）的相對次數分配折線圖時，依課本畫法會在左右兩端各多取一個組中點連回橫軸，這兩個端點坐標為何？</div>`,
+      vals,
+      0,
+      "relativeGraph",
+      eStats(
+        "左右兩端分別在第一組左邊一組與最後一組右邊一組的「虛擬組中點」標上次數 0。",
+        [
+          `第一組組中點為 ${fracHTML(`${sc.bs[0]} ＋ ${sc.bs[1]}`, 2)} ＝ ${sc.bs[0] + sc.step/2}，往左減一個組距 ${sc.step} 得 ${leftMid}，坐標為 (${leftMid}，0)。`,
+          `最後一組組中點為 ${sc.bs[3] + sc.step/2}，往右加一個組距 ${sc.step} 得 ${rightMid}，坐標為 (${rightMid}，0)。`
+        ],
+        "注意是連到左右虛擬組中點的 0，而不是直接連到組下限與組上限。",
+        vals[0]
+      )
+    );
+  }
+
+  const vals = [
+    `(${mid}，${p})`,
+    `(${low}，${p})`,
+    `(${high}，${p})`,
+    `(${mid}，${100-p})`
+  ];
+  return statChoice(
+    "判讀相對次數折線圖折點坐標",
+    `<div class="question-note">在「${sc.topic}」統計中，<strong>${low}～${high} ${sc.unit}</strong> 這一組的相對次數為 ${p}%。繪製相對次數分配折線圖時，代表這一組的折點坐標應為何？</div>`,
+    vals,
+    0,
+    "relativeGraph",
+    eStats(
+      "相對次數分配折線圖的折點為（組中點，相對次數）。",
+      [
+        `組中點 ＝ ${fracHTML(`${low} ＋ ${high}`, 2)} ＝ ${mid}。`,
+        `縱坐標為相對次數 ${p}，因此折點坐標為 (${mid}，${p})。`
+      ],
+      "取「組上限」當橫坐標的是累積折線圖，別把兩種圖搞混囉！",
+      vals[0]
+    )
+  );
+}
+
+// 2-3 由含接地虛點的相對次數折線圖讀取區間比例或人數
+function qRelativeGraphRead(){
+  const sc = pickScenario(5);
+  const xs = sc.bs.slice(0,5).map((x,i)=>(x+sc.bs[i+1])/2);
+  const units = statCounts(20, 5, 1);
+  const ps = units.map(u => u * 5);
+  const ymax = statYRange(Math.max(...ps) + 5);
+
+  const chartHTML = statChart(
+    xs.map((x,i)=>[x, ps[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: ymax,
+      xStep: sc.step,
+      yStep: statStep(ymax),
+      xLabel: sc.axis,
+      yLabel: "相對次數（％）",
+      title: `${sc.topic}相對次數分配折線圖`,
+      groundZeroCaps: true
+    }
+  );
+
+  // 隨機考「讀兩組百分比和」或「乘總人數換算實際人數」
+  if(Math.random() < 0.5){
+    const idx = rand(0, 3);
+    const sumPct = ps[idx] + ps[idx+1];
+    return numberQuestion({
+      label:"由相對次數折線圖求跨組百分比",
+      unit:"％",
+      html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問 <strong>${sc.bs[idx]} ${sc.unit}以上、未滿 ${sc.bs[idx+2]} ${sc.unit}</strong> 的資料共占全體的多少％？</div>`,
+      answer:sumPct,
+      family:"relativeGraph",
+      explanation:eStats(
+        `${sc.bs[idx]}～${sc.bs[idx+2]} 包含「${sc.bs[idx]}～${sc.bs[idx+1]}」與「${sc.bs[idx+1]}～${sc.bs[idx+2]}」連續兩組。`,
+        [
+          `${sc.bs[idx]}～${sc.bs[idx+1]}（組中點 ${xs[idx]}）的相對次數為 ${ps[idx]}%。`,
+          `${sc.bs[idx+1]}～${sc.bs[idx+2]}（組中點 ${xs[idx+1]}）的相對次數為 ${ps[idx+1]}%。`,
+          `合計 ＝ ${ps[idx]}% ＋ ${ps[idx+1]}% ＝ ${sumPct}%。`
+        ],
+        "在「非累積」的相對次數折線圖中，求跨組比例要把包含到的各組百分比「相加」。",
+        `${sumPct}%`
+      )
+    });
+  }
+
+  const total = pick([40,60,80,120,200]);
+  const idx = rand(0, 4);
+  const ans = total * ps[idx] / 100;
+  return numberQuestion({
+    label:"由相對次數折線圖換算人數",
+    unit:sc.peopleUnit,
+    html:`${chartHTML}<div class="question-note">已知受調查總數為 <strong>${total} ${sc.peopleUnit}</strong>，請問落在 <strong>${sc.bs[idx]}～${sc.bs[idx+1]} ${sc.unit}</strong> 這一組的有多少${sc.peopleUnit}？</div>`,
+    answer:ans,
+    family:"relativeGraph",
+    explanation:eStats(
+      `先算出 ${sc.bs[idx]}～${sc.bs[idx+1]} 的組中點，從圖上讀出相對次數後再乘以總數。`,
+      [
+        `組中點 ＝ ${fracHTML(`${sc.bs[idx]} ＋ ${sc.bs[idx+1]}`, 2)} ＝ ${xs[idx]}，對應縱坐標為 ${ps[idx]}%。`,
+        `該組數量 ＝ ${total} × ${fracHTML(ps[idx], 100)} ＝ ${ans}（${sc.peopleUnit}）。`
+      ],
+      "左右兩端連回橫軸 0% 的空心虛點是封閉圖形用的輔助端點，不代表實際有人在該組。",
+      `${ans} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 2-4 直方圖＋相對次數折線圖複合判讀
+function qHistogramPolygon(){
+  const sc = pickScenario(5);
+  const total = pick([20,40,50]);
+  const counts = statCounts(total, 5, 2);
+  const xs = sc.bs.slice(0,5).map((x,i)=>(x+sc.bs[i+1])/2);
+  const bars = counts.map((c,i)=>({x1:sc.bs[i], x2:sc.bs[i+1], y:c}));
+  const ymax = statYRange(Math.max(...counts) + 3);
+  const idx = rand(1, 3);
+  const aboveCount = counts.slice(idx).reduce((a,b)=>a+b, 0);
+  const abovePct = percent(aboveCount, total);
+
+  const chartHTML = statChart(
+    xs.map((x,i)=>[x, counts[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: ymax,
+      xStep: sc.step,
+      yStep: statStep(ymax),
+      xLabel: sc.axis,
+      yLabel: `次數（${sc.peopleUnit}）`,
+      title: `${sc.topic}次數分配直方圖與折線圖`,
+      groundZeroCaps: true,
+      bars
+    }
+  );
+
+  return numberQuestion({
+    label:"直方圖與折線圖複合判讀",
+    unit:"％",
+    html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問 <strong>${sc.bs[idx]} ${sc.unit}以上</strong> 的資料占全體的多少％？</div>`,
+    answer:abovePct,
+    family:"relativeGraph",
+    explanation:eStats(
+      "先將所有長條的次數相加得總數，再將符合條件組別的次數除以總數。",
+      [
+        `全體總數 ＝ ${counts.join(" ＋ ")} ＝ ${total}（${sc.peopleUnit}）。`,
+        `${sc.bs[idx]} ${sc.unit}以上包含後 ${5-idx} 組：${counts.slice(idx).join(" ＋ ")} ＝ ${aboveCount}（${sc.peopleUnit}）。`,
+        `所占百分比 ＝ ${fracHTML(aboveCount, total)} × 100% ＝ ${abovePct}%。`
+      ],
+      "直方圖每個長條頂端的中點連起來，並向左右兩端延伸到橫軸，就是次數分配折線圖。",
+      `${abovePct}%`
+    )
+  });
+}
+
+// 3-1 完成累積次數分配表（正向累加或反向扣減求單組次數）
+function qCumulativeTable(){
+  const sc = pickScenario(5);
+  const total = pick([25,30,35,40,45,50,60]);
+  const counts = statCounts(total, 5, 2);
+  const cum = cumulativeArray(counts);
+  const idx = rand(1, 4);
+  const askSingle = Math.random() < 0.45;
+  const ranges = counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`);
+
+  if(askSingle){
+    const rows = ranges.map((r,i)=>[
+      r,
+      i===idx ? "？" : (i===idx+1 ? "—" : counts[i]),
+      cum[i]
+    ]);
+    return numberQuestion({
+      label:"由累積次數反求單組次數",
+      unit:sc.peopleUnit,
+      html:`下表為「${sc.topic}」累積次數分配表：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,`累積次數（${sc.peopleUnit}）`], rows, sc.ruleText)}<div class="question-note">請問 <strong>${ranges[idx]} ${sc.unit}</strong> 這一組的次數「？」應填多少？</div>`,
+      answer:counts[idx],
+      family:"cum",
+      explanation:eStats(
+        "本組次數 ＝ 本組累積次數 − 前一組累積次數。",
+        [
+          `${ranges[idx]} 的累積次數為 ${cum[idx]}，前一組累積次數為 ${cum[idx-1]}。`,
+          `該組次數 ＝ ${cum[idx]} − ${cum[idx-1]} ＝ ${counts[idx]}（${sc.peopleUnit}）。`
+        ],
+        "累積次數是從第一組一路累加下來的結果，相鄰兩組累積次數相減即可還原單組次數。",
+        `${counts[idx]} ${sc.peopleUnit}`
+      )
+    });
+  }
+
+  return numberQuestion({
+    label:"完成累積次數分配表",
+    unit:sc.peopleUnit,
+    html:`下表為「${sc.topic}」累積次數分配表：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,`累積次數（${sc.peopleUnit}）`], ranges.map((r,i)=>[r, counts[i], i===idx ? "？" : cum[i]]), sc.ruleText)}<div class="question-note">請問表中的累積次數「？」應填多少？</div>`,
+    answer:cum[idx],
+    family:"cum",
+    explanation:eStats(
+      "累積次數 ＝ 前一組累積次數 ＋ 本組次數（或從第一組累加至本組）。",
+      [
+        `前 ${idx+1} 組次數相加：${counts.slice(0,idx+1).join(" ＋ ")} ＝ ${cum[idx]}（${sc.peopleUnit}）。`
+      ],
+      "最後一組的累積次數一定等於全體總數。",
+      `${cum[idx]} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 3-2 由累積次數折線圖求「未滿」或「兩界之間」人數
+function qCumulativeBelow(){
+  const sc = pickScenario(5);
+  const total = pick([25,30,35,40,45,50,60]);
+  const counts = statCounts(total, 5, 2);
+  const cum = cumulativeArray(counts);
+  const pts = [[sc.bs[0], 0], ...cum.map((v,i)=>[sc.bs[i+1], v])];
+  const max = statYRange(total);
+  const chartHTML = statChart(pts, {
+    xMin: sc.bs[0],
+    xMax: sc.bs[5],
+    yMax: max,
+    xStep: sc.step,
+    yStep: statStep(max),
+    xLabel: sc.axis,
+    yLabel: `累積次數（${sc.peopleUnit}）`,
+    title: `${sc.topic}累積次數分配折線圖`
+  });
+
+  if(Math.random() < 0.5){
+    const idx = rand(0, 3);
+    return numberQuestion({
+      label:"由累積次數折線圖求未滿筆數",
+      unit:sc.peopleUnit,
+      html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問<strong>未滿 ${sc.bs[idx+1]} ${sc.unit}</strong> 的共有多少${sc.peopleUnit}？</div>`,
+      answer:cum[idx],
+      family:"cum",
+      explanation:eStats(
+        "累積次數分配折線圖在橫坐標 k 的折點縱坐標，即代表「未滿 k」的累積筆數。",
+        [
+          `在橫軸找到 ${sc.bs[idx+1]}，對應折點的縱坐標為 ${cum[idx]}。`
+        ],
+        "累積折線圖的起點在第一組下限（累積次數為 0），其餘折點皆標在各組「組上限」。",
+        `${cum[idx]} ${sc.peopleUnit}`
+      )
+    });
+  }
+
+  const a = rand(1, 3), b = rand(a+1, 5);
+  const ans = cum[b-1] - cum[a-1];
+  return numberQuestion({
+    label:"由累積次數折線圖求區間筆數",
+    unit:sc.peopleUnit,
+    html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問 <strong>${sc.bs[a]} ${sc.unit}以上、未滿 ${sc.bs[b]} ${sc.unit}</strong> 的共有多少${sc.peopleUnit}？</div>`,
+    answer:ans,
+    family:"cum",
+    explanation:eStats(
+      `「${sc.bs[a]} 以上、未滿 ${sc.bs[b]}」的數量 ＝（未滿 ${sc.bs[b]} 的累積次數）−（未滿 ${sc.bs[a]} 的累積次數）。`,
+      [
+        `未滿 ${sc.bs[b]} ${sc.unit}有 ${cum[b-1]} ${sc.peopleUnit}；未滿 ${sc.bs[a]} ${sc.unit}有 ${cum[a-1]} ${sc.peopleUnit}。`,
+        `相減得 ${cum[b-1]} − ${cum[a-1]} ＝ ${ans}（${sc.peopleUnit}）。`
+      ],
+      "在累積折線圖中，求區間數量要用兩個端點的累積值「相減」，千萬不能相加！",
+      `${ans} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 3-3 由累積次數表求「某數以上」人數
+function qCumulativeAbove(){
+  const sc = pickScenario(5);
+  const total = pick([30,35,40,45,50,60]);
+  const counts = statCounts(total, 5, 2);
+  const cum = cumulativeArray(counts);
+  const idx = rand(1, 4);
+  const lower = sc.bs[idx];
+  const ans = total - cum[idx-1];
+
+  return numberQuestion({
+    label:"由累積次數求某數值以上筆數",
+    unit:sc.peopleUnit,
+    html:`下表為「${sc.topic}」累積次數分配表：${statTable([sc.axis, ...counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`)], [[`累積次數（${sc.peopleUnit}）`, ...cum]], sc.ruleText)}<div class="question-note">請問 <strong>${lower} ${sc.unit}以上</strong> 的共有多少${sc.peopleUnit}？</div>`,
+    answer:ans,
+    family:"cum",
+    explanation:eStats(
+      `「${lower} ${sc.unit}以上」＝ 全體總數 −「未滿 ${lower} ${sc.unit}」的累積次數。`,
+      [
+        `最後一組累積次數即全體總數 ＝ ${total} ${sc.peopleUnit}。`,
+        `未滿 ${lower} ${sc.unit}的累積次數為 ${cum[idx-1]} ${sc.peopleUnit}。`,
+        `${lower} ${sc.unit}以上共有 ${total} − ${cum[idx-1]} ＝ ${ans}（${sc.peopleUnit}）。`
+      ],
+      "全體可切分為「未滿 k」與「k 以上」兩個互斥部分，兩者相加必等於全體總數。",
+      `${ans} ${sc.peopleUnit}`
+    )
+  });
+}
+
+function statCumRelative(n=5){
+  const counts = statCounts(20, n, 1).map(u => u * 5);
+  return [0, ...cumulativeArray(counts)];
+}
+
+// 4-1 由累積相對次數折線圖求「未滿」或「以上」百分比
+function qCumRelativeBelow(){
+  const sc = pickScenario(5);
+  const vals = statCumRelative(5);
+  const idx = rand(1, 4);
+  const askAbove = Math.random() < 0.5;
+  const chartHTML = statChart(
+    sc.bs.map((x,i)=>[x, vals[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: 100,
+      xStep: sc.step,
+      yStep: 20,
+      xLabel: sc.axis,
+      yLabel: "累積相對次數（％）",
+      title: `${sc.topic}累積相對次數分配折線圖`
+    }
+  );
+
+  if(askAbove){
+    const ans = 100 - vals[idx];
+    return numberQuestion({
+      label:"由累積相對次數折線圖求某值以上百分比",
+      unit:"％",
+      html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問 <strong>${sc.bs[idx]} ${sc.unit}以上</strong> 的資料占全體的多少％？</div>`,
+      answer:ans,
+      family:"cumRelative",
+      explanation:eStats(
+        `「${sc.bs[idx]} 以上」的比例 ＝ 100% −「未滿 ${sc.bs[idx]}」的累積相對次數。`,
+        [
+          `由圖讀出橫坐標 ${sc.bs[idx]} 對應的累積相對次數（未滿 ${sc.bs[idx]}）為 ${vals[idx]}%。`,
+          `${sc.bs[idx]} ${sc.unit}以上占 100% − ${vals[idx]}% ＝ ${ans}%。`
+        ],
+        "看清楚題目問的是「未滿」還是「以上」，問「以上」要記得用 100% 去扣！",
+        `${ans}%`
+      )
+    });
+  }
+
+  return numberQuestion({
+    label:"由累積相對次數折線圖求未滿百分比",
+    unit:"％",
+    html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問<strong>未滿 ${sc.bs[idx]} ${sc.unit}</strong> 的資料占全體的多少％？</div>`,
+    answer:vals[idx],
+    family:"cumRelative",
+    explanation:eStats(
+      "累積相對次數折線圖在組上限的縱坐標，直接代表「未滿該上限」所占的百分比。",
+      [
+        `橫坐標 ${sc.bs[idx]} 對應的折點縱坐標為 ${vals[idx]}%。`
+      ],
+      "累積相對次數折線圖的最後一個折點縱坐標必為 100%。",
+      `${vals[idx]}%`
+    )
+  });
+}
+
+// 4-2 由累積相對次數折線圖求區間百分比
+function qCumRelativeRange(){
+  const sc = pickScenario(5);
+  const vals = statCumRelative(5);
+  const a = rand(1, 3), b = rand(a+1, 5);
+  const ans = vals[b] - vals[a];
+  const chartHTML = statChart(
+    sc.bs.map((x,i)=>[x, vals[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: 100,
+      xStep: sc.step,
+      yStep: 20,
+      xLabel: sc.axis,
+      yLabel: "累積相對次數（％）",
+      title: `${sc.topic}累積相對次數分配折線圖`
+    }
+  );
+
+  return numberQuestion({
+    label:"由累積相對次數求區間百分比",
+    unit:"％",
+    html:`${chartHTML}<div class="question-note">${escapeHTML(sc.ruleText)}<br>請問 <strong>${sc.bs[a]} ${sc.unit}以上、未滿 ${sc.bs[b]} ${sc.unit}</strong> 的資料占全體多少％？</div>`,
+    answer:ans,
+    family:"cumRelative",
+    explanation:eStats(
+      "區間所占百分比 ＝ 右端上限累積相對次數 − 左端下限累積相對次數。",
+      [
+        `未滿 ${sc.bs[b]} ${sc.unit}占 ${vals[b]}%；未滿 ${sc.bs[a]} ${sc.unit}占 ${vals[a]}%。`,
+        `相減得 ${vals[b]}% − ${vals[a]}% ＝ ${ans}%。`
+      ],
+      "兩個累積百分比相減，就能消掉左端以前的部分，留下中間區間的比例。",
+      `${ans}%`
+    )
+  });
+}
+
+// 4-3 累積相對次數與實際人數雙向換算
+function qCumRelativeCount(){
+  const sc = pickScenario(5);
+  const vals = statCumRelative(5);
+  const total = pick([40,60,80,100,120,160,200]);
+  const a = rand(1, 3), b = rand(a+1, 4);
+  const pct = vals[b] - vals[a];
+  const count = total * pct / 100;
+  if(!Number.isInteger(count)) return qCumRelativeCount();
+
+  const chartHTML = statChart(
+    sc.bs.map((x,i)=>[x, vals[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: 100,
+      xStep: sc.step,
+      yStep: 20,
+      xLabel: sc.axis,
+      yLabel: "累積相對次數（％）",
+      title: `${sc.topic}累積相對次數分配折線圖`
+    }
+  );
+
+  return numberQuestion({
+    label:"由累積相對次數折線圖求實際人數",
+    unit:sc.peopleUnit,
+    html:`${chartHTML}<div class="question-note">已知全體共有 <strong>${total} ${sc.peopleUnit}</strong>，請問落在 <strong>${sc.bs[a]} ${sc.unit}以上、未滿 ${sc.bs[b]} ${sc.unit}</strong> 的有多少${sc.peopleUnit}？</div>`,
+    answer:count,
+    family:"cumRelative",
+    explanation:eStats(
+      "先由兩個累積百分比相減求出區間所占百分比，再乘以全體總數。",
+      [
+        `區間百分比 ＝ ${vals[b]}% − ${vals[a]}% ＝ ${pct}%。`,
+        `實際數量 ＝ ${total} × ${fracHTML(pct, 100)} ＝ ${count}（${sc.peopleUnit}）。`
+      ],
+      "累積相對次數圖只顯示比例，必須搭配題目給的全體總數才能算出實際人數。",
+      `${count} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 5-1 判讀累積折線圖最陡／最平緩區段（次數最多／最少組別）
+function qSteepestInterval(){
+  const sc = pickScenario(5);
+  const total = pick([30,35,40,45,50]);
+  let counts = statCounts(total, 5, 2);
+  const askMax = Math.random() < 0.7;
+  let target = askMax ? Math.max(...counts) : Math.min(...counts);
+
+  for(let tries=0; tries<40 && counts.filter(x=>x===target).length>1; tries++){
+    counts = statCounts(total, 5, 2);
+    target = askMax ? Math.max(...counts) : Math.min(...counts);
+  }
+  if(counts.filter(x=>x===target).length > 1) return qSteepestInterval();
+
+  const idx = counts.indexOf(target);
+  const cum = cumulativeArray(counts);
+  const pts = [[sc.bs[0],0], ...cum.map((v,i)=>[sc.bs[i+1],v])];
+  const ymax = statYRange(total);
+  const opts = counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]} ${sc.unit}`);
+
+  return statChoice(
+    askMax ? "判讀累積折線圖最陡區段" : "判讀累積折線圖最平緩區段",
+    `${statChart(pts,{xMin:sc.bs[0],xMax:sc.bs[5],yMax:ymax,xStep:sc.step,yStep:statStep(ymax),xLabel:sc.axis,yLabel:`累積次數（${sc.peopleUnit}）`,title:`${sc.topic}累積次數分配折線圖`})}<div class="question-note">觀察上方累積次數分配折線圖，請問哪一個組別的<strong>${sc.peopleUnit}數最${askMax?"多":"少"}</strong>？</div>`,
+    opts,
+    idx,
+    "interpret",
+    eStats(
+      `在累積折線圖中，相鄰兩折點的縱坐標差就是該組次數；線段越${askMax?"陡峭":"平緩"}代表該組增加越${askMax?"多":"少"}。`,
+      [
+        `各組次數依序為：${counts.map((c,i)=>`${sc.bs[i]}～${sc.bs[i+1]} 有 ${c} ${sc.peopleUnit}`).join("；")}。`,
+        `其中最${askMax?"多":"少"}的是 ${target} ${sc.peopleUnit}，位於 ${opts[idx]}。`
+      ],
+      "千萬不能直接選折點位置最高（最後一組）或最低（第一組），要看每一段「上升的高度差」！",
+      opts[idx]
+    )
+  );
+}
+
+// 5-2 雙折線比較圖：同一張圖比較甲、乙兩群體（相對次數或累積相對次數）
+function qDualLineComparison(){
+  const sc = pickScenario(5);
+  const isCumulative = Math.random() < 0.55;
+
+  if(isCumulative){
+    const valsA = statCumRelative(5);
+    const valsB = statCumRelative(5);
+    const idx = rand(2, 4);
+    if(valsA[idx] === valsB[idx]) return qDualLineComparison();
+
+    const aboveA = 100 - valsA[idx];
+    const aboveB = 100 - valsB[idx];
+    const chartHTML = statChart(
+      sc.bs.map((x,i)=>[x, valsA[i]]),
+      {
+        xMin: sc.bs[0],
+        xMax: sc.bs[5],
+        yMax: 100,
+        xStep: sc.step,
+        yStep: 20,
+        xLabel: sc.axis,
+        yLabel: "累積相對次數（％）",
+        title: `${sc.pair[0]}與${sc.pair[1]}${sc.topic}累積相對次數折線圖`,
+        secondPoints: sc.bs.map((x,i)=>[x, valsB[i]]),
+        seriesNames: sc.pair
+      }
+    );
+
+    // 一半機率考數值差，一半機率考哪一組比例較高（含母數不同陷阱）
+    if(Math.random() < 0.5){
+      const diff = Math.abs(aboveA - aboveB);
+      return numberQuestion({
+        label:"雙折線圖｜兩群體達標百分比差",
+        unit:"％",
+        html:`${chartHTML}<div class="question-note">比較「<strong>${sc.bs[idx]} ${sc.unit}以上</strong>」所占的百分比，${sc.pair[0]}與${sc.pair[1]}相差多少％？（請填正數）</div>`,
+        answer:diff,
+        family:"interpret",
+        explanation:eStats(
+          `先分別用 100% 扣掉兩組在 ${sc.bs[idx]} 的累積相對次數，再求兩者差值。`,
+          [
+            `${sc.pair[0]}在 ${sc.bs[idx]} ${sc.unit}以上的比例 ＝ 100% − ${valsA[idx]}% ＝ ${aboveA}%。`,
+            `${sc.pair[1]}在 ${sc.bs[idx]} ${sc.unit}以上的比例 ＝ 100% − ${valsB[idx]}% ＝ ${aboveB}%。`,
+            `兩者相差 ｜${aboveA}% − ${aboveB}%｜ ＝ ${diff}%。`
+          ],
+          "累積相對次數折線越靠右下方，代表低分區累積較慢、高數值區的比例反而較高！",
+          `${diff}%`
+        )
+      });
+    }
+
+    const higherIdx = aboveA > aboveB ? 0 : 1;
+    const opts = [
+      `${sc.pair[0]}的比例較高`,
+      `${sc.pair[1]}的比例較高`,
+      `兩組比例一樣高`,
+      `不知道兩組總${sc.peopleUnit}數，無法比較比例`
+    ];
+    return statChoice(
+      "雙折線圖｜比較兩群體分布",
+      `${chartHTML}<div class="question-note">關於「<strong>${sc.bs[idx]} ${sc.unit}以上</strong>」所占的比例，下列敘述何者正確？</div>`,
+      opts,
+      higherIdx,
+      "interpret",
+      eStats(
+        `在橫坐標 ${sc.bs[idx]} 處，累積相對次數代表「未滿 ${sc.bs[idx]}」的比例，因此「${sc.bs[idx]} 以上」要用 100% 相減。`,
+        [
+          `${sc.pair[0]}：100% − ${valsA[idx]}% ＝ ${aboveA}%。`,
+          `${sc.pair[1]}：100% − ${valsB[idx]}% ＝ ${aboveB}%。`,
+          `因此${sc.pair[higherIdx]}的比例較高。`
+        ],
+        "比較「比例（百分比）」不需要知道兩班總人數；但若要比較「實際人數」就必須知道兩班總人數。",
+        opts[higherIdx]
+      )
+    );
+  }
+
+  // 雙相對次數分配折線圖（含接地虛點）
+  const xs = sc.bs.slice(0,5).map((x,i)=>(x+sc.bs[i+1])/2);
+  const psA = statCounts(20,5,1).map(u=>u*5);
+  const psB = statCounts(20,5,1).map(u=>u*5);
+  const totalA = pick([40,60,80]), totalB = pick([60,80,100]);
+  if(totalA === totalB) return qDualLineComparison();
+  const idx = rand(1, 3);
+  const countA = totalA * psA[idx] / 100;
+  const countB = totalB * psB[idx] / 100;
+  if(!Number.isInteger(countA) || !Number.isInteger(countB)) return qDualLineComparison();
+
+  const ymax = statYRange(Math.max(...psA, ...psB) + 5);
+  const chartHTML = statChart(
+    xs.map((x,i)=>[x, psA[i]]),
+    {
+      xMin: sc.bs[0],
+      xMax: sc.bs[5],
+      yMax: ymax,
+      xStep: sc.step,
+      yStep: statStep(ymax),
+      xLabel: sc.axis,
+      yLabel: "相對次數（％）",
+      title: `${sc.pair[0]}與${sc.pair[1]}${sc.topic}相對次數分配折線圖`,
+      groundZeroCaps: true,
+      secondPoints: xs.map((x,i)=>[x, psB[i]]),
+      seriesNames: sc.pair
+    }
+  );
+
+  return numberQuestion({
+    label:"雙折線圖｜不同母數兩群體合計人數",
+    unit:sc.peopleUnit,
+    html:`${chartHTML}<div class="question-note">已知${sc.pair[0]}共有 <strong>${totalA} ${sc.peopleUnit}</strong>、${sc.pair[1]}共有 <strong>${totalB} ${sc.peopleUnit}</strong>。請問兩組在 <strong>${sc.bs[idx]}～${sc.bs[idx+1]} ${sc.unit}</strong> 這一區間<strong>合起來共有多少${sc.peopleUnit}</strong>？</div>`,
+    answer:countA + countB,
+    family:"interpret",
+    explanation:eStats(
+      `先找出 ${sc.bs[idx]}～${sc.bs[idx+1]} 的組中點 ${xs[idx]}，分別把兩組的相對次數乘上各自的總數後相加。`,
+      [
+        `${sc.pair[0]}在組中點 ${xs[idx]} 為 ${psA[idx]}%，數量 ＝ ${totalA} × ${fracHTML(psA[idx],100)} ＝ ${countA}（${sc.peopleUnit}）。`,
+        `${sc.pair[1]}在組中點 ${xs[idx]} 為 ${psB[idx]}%，數量 ＝ ${totalB} × ${fracHTML(psB[idx],100)} ＝ ${countB}（${sc.peopleUnit}）。`,
+        `兩組合計 ＝ ${countA} ＋ ${countB} ＝ ${countA + countB}（${sc.peopleUnit}）。`
+      ],
+      "兩群體總人數不同時，不能把兩個百分比直接相加，必須各自乘上該群體的總數！",
+      `${countA + countB} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 5-3 表格比較不同總數的兩群體表現
+function qCompareClasses(){
+  const sc = pickScenario(4);
+  const aTotal = pick([20,25,30,40,50]);
+  const bTotal = pick([20,25,30,40,50]);
+  if(aTotal === bTotal) return qCompareClasses();
+  let aHigh = rand(Math.ceil(aTotal*0.3), Math.floor(aTotal*0.8));
+  let bHigh = rand(Math.ceil(bTotal*0.3), Math.floor(bTotal*0.8));
+  const pa = Math.round(aHigh/aTotal*1000)/10;
+  const pb = Math.round(bHigh/bTotal*1000)/10;
+  if(pa === pb) return qCompareClasses();
+  const threshold = sc.bs[2];
+
+  return statChoice(
+    "比較不同總數的兩組資料",
+    `${statTable([sc.groupName,`全體（${sc.peopleUnit}）`,`${threshold} ${sc.unit}以上（${sc.peopleUnit}）`],[[sc.pair[0],aTotal,aHigh],[sc.pair[1],bTotal,bHigh]])}<div class="question-note">比較${sc.pair[0]}與${sc.pair[1]}在「${threshold} ${sc.unit}以上」所占的比例，哪一組較高？</div>`,
+    [sc.pair[0], sc.pair[1], "兩組一樣高"],
+    pa > pb ? 0 : 1,
+    "interpret",
+    eStats(
+      "兩組總數不同時，應分別計算相對次數（百分比）再比較。",
+      [
+        `${sc.pair[0]}：${fracHTML(aHigh, aTotal)} × 100% ${Number.isInteger(aHigh/aTotal*100)?"＝":"≈"} ${pa}%。`,
+        `${sc.pair[1]}：${fracHTML(bHigh, bTotal)} × 100% ${Number.isInteger(bHigh/bTotal*100)?"＝":"≈"} ${pb}%。`,
+        `比較可知 ${pa > pb ? sc.pair[0] : sc.pair[1]} 的比例較高。`
+      ],
+      "不能只看達標人數多寡，必須同時考慮全體母數的大小。",
+      pa > pb ? sc.pair[0] : sc.pair[1]
+    )
+  );
+}
+
+// 5-4 動態數值化統計觀念判讀（不再只是固定死背文字，包含中位數所在組別與母數陷阱）
+function qGraphConcept(){
+  const sc = pickScenario(5);
+  const variant = rand(0, 4);
+
+  if(variant === 0){
+    // 中位數（第 50% 位置）落在哪一組（銜接國中統計核心判讀）
+    const total = pick([29,31,35,39,41,45]); // 奇數方便找正中間第 (N+1)/2 位
+    const counts = statCounts(total, 5, 3);
+    const cum = cumulativeArray(counts);
+    const midRank = (total + 1) / 2;
+    const idx = cum.findIndex(v => v >= midRank);
+    const ranges = counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]} ${sc.unit}`);
+    return statChoice(
+      "由累積次數判讀由小到大排列的位置",
+      `將 ${total} ${sc.peopleUnit}的「${sc.topic}」由小到大排列，累積次數如下表：${statTable([sc.axis, ...ranges], [[`累積次數（${sc.peopleUnit}）`, ...cum]], sc.ruleText)}<div class="question-note">請問排在正中間（由小到大第 ${midRank} ${sc.peopleUnit}）的資料落在哪一組？</div>`,
+      ranges,
+      idx,
+      "interpret",
+      eStats(
+        `由累積次數找出第 ${midRank} 筆資料跨入哪一個組別。`,
+        [
+          idx === 0
+            ? `第一組累積到第 ${cum[0]} ${sc.peopleUnit}，已包含第 ${midRank} ${sc.peopleUnit}。`
+            : `到前一組為止累積了 ${cum[idx-1]} ${sc.peopleUnit}，本組累積到 ${cum[idx]} ${sc.peopleUnit}，因此第 ${midRank} ${sc.peopleUnit}落在 ${ranges[idx]}。`
+        ],
+        `累積次數 c 代表該組包含了前 c 筆資料。`,
+        ranges[idx]
+      )
+    );
+  }
+
+  if(variant === 1){
+    // 相對次數相同但母數未知陷阱（會考超常考觀念）
+    const p = rand(4, 9) * 5;
+    const rangeStr = `${sc.bs[2]}～${sc.bs[3]} ${sc.unit}`;
+    const opts = [
+      `兩組在 ${rangeStr} 所占的比例都是 ${p}%`,
+      `兩組在 ${rangeStr} 的實際${sc.peopleUnit}數一定相同`,
+      `${sc.pair[0]}的總${sc.peopleUnit}數一定與${sc.pair[1]}相同`,
+      `兩組在未滿 ${sc.bs[2]} ${sc.unit}的比例一定相同`
+    ];
+    return statChoice(
+      "會考核心觀念｜相對次數的意義",
+      `<div class="question-note">將${sc.pair[0]}與${sc.pair[1]}的「${sc.topic}」分別繪製成相對次數分配折線圖，發現兩條折線在 <strong>${rangeStr}</strong> 這一組的折點完全重合，縱坐標皆為 ${p}%。在不知道兩組總${sc.peopleUnit}數的情況下，下列何者<strong>一定正確</strong>？</div>`,
+      opts,
+      0,
+      "interpret",
+      eStats(
+        "相對次數折點重合代表「該組所占百分比相同」，但因兩群體總數未必相同，實際人數不一定相等。",
+        [
+          `例如 ${totalExample(p)}，百分比雖同為 ${p}%，但總數不同時實際人數就不同。`,
+          `因此只能確定兩組在 ${rangeStr} 所占的比例都是 ${p}%。`
+        ],
+        "這是課本與會考最常考的觀念陷阱：「相對次數相等 ≠ 實際次數相等」！",
+        opts[0]
+      )
+    );
+  }
+
+  if(variant === 2){
+    // 橫坐標取法辨析（動態組界）
+    const low = sc.bs[2], high = sc.bs[3], mid = (low + high) / 2;
+    const askCum = Math.random() < 0.5;
+    const opts = askCum
+      ? [`組上限 ${high}`, `組中點 ${mid}`, `組下限 ${low}`, `組距 ${sc.step}`]
+      : [`組中點 ${mid}`, `組上限 ${high}`, `組下限 ${low}`, `組距 ${sc.step}`];
+    return statChoice(
+      "折線圖橫坐標取法辨析",
+      `<div class="question-note">針對 <strong>${low}～${high} ${sc.unit}</strong> 這一組資料，在繪製「<strong>${askCum ? "累積相對次數分配折線圖" : "相對次數分配折線圖"}</strong>」時，代表該組的折點橫坐標應取多少？</div>`,
+      opts,
+      0,
+      "interpret",
+      eStats(
+        "一般（非累積）折線圖取「組中點」；累積折線圖取「組上限」。",
+        [
+          askCum
+            ? `累積到「未滿 ${high}」為止，因此橫坐標應取組上限 ${high}。`
+            : `代表整組的集中位置，橫坐標應取組中點 ${fracHTML(`${low} ＋ ${high}`, 2)} ＝ ${mid}。`
+        ],
+        "口訣：單組看中間（組中點），累積看終點（組上限）。",
+        opts[0]
+      )
+    );
+  }
+
+  if(variant === 3){
+    // 小數相對次數與百分比換算＋組界歸屬（含下限不含上限）
+    const boundary = sc.bs[2];
+    const opts = [
+      `${boundary}～${sc.bs[3]} ${sc.unit}`,
+      `${sc.bs[1]}～${boundary} ${sc.unit}`,
+      `兩組都要算進去`,
+      `兩組都不包含，需另外開一組`
+    ];
+    return statChoice(
+      "分組組界歸屬原則",
+      `<div class="question-note">在「${sc.topic}」分組統計中，組別依序為 ${sc.bs[0]}～${sc.bs[1]}、${sc.bs[1]}～${boundary}、${boundary}～${sc.bs[3]}……（採課本「含下限、不含上限」原則）。若有一筆資料剛好是 <strong>${boundary} ${sc.unit}</strong>，應該歸入哪一組？</div>`,
+      opts,
+      0,
+      "interpret",
+      eStats(
+        "課本分組原則為「含下限、不含上限」（即 a～b 代表 a 以上、未滿 b）。",
+        [
+          `${sc.bs[1]}～${boundary} 不含上限 ${boundary}；${boundary}～${sc.bs[3]} 含下限 ${boundary}。`,
+          `因此剛好為 ${boundary} ${sc.unit}的資料應計入 ${boundary}～${sc.bs[3]} ${sc.unit}這一組。`
+        ],
+        "只有當最後一組上限為滿分（例如 90～100 分）時，課本才會特別註明最後一組含 100 分。",
+        opts[0]
+      )
+    );
+  }
+
+  // 累積相對次數折線水平線段意義
+  const idx = rand(1, 3);
+  const low = sc.bs[idx], high = sc.bs[idx+1];
+  const pct = rand(3, 14) * 5;
+  const opts = [
+    `${low}～${high} ${sc.unit}這一組的次數為 0`,
+    `${low}～${high} ${sc.unit}這一組占 ${pct}%`,
+    `所有資料都集中在 ${low}～${high} ${sc.unit}`,
+    `圖表繪製錯誤，累積折線不可能出現水平線段`
+  ];
+  return statChoice(
+    "累積折線圖水平線段判讀",
+    `<div class="question-note">在某張「${sc.topic}」累積相對次數分配折線圖上，折點 (${low}，${pct}) 到 (${high}，${pct}) 之間呈現一段<strong>水平線段</strong>。這代表什麼意義？</div>`,
+    opts,
+    0,
+    "interpret",
+    eStats(
+      "累積折線的上升高度等於該組的相對次數；水平線段代表高度沒有增加（增加量為 0%）。",
+      [
+        `${low}～${high} ${sc.unit}的相對次數 ＝ ${pct}% − ${pct}% ＝ 0%。`,
+        `相對次數為 0%，代表沒有任何資料落在 ${low}～${high} ${sc.unit}這一組。`
+      ],
+      "累積折線圖只會「往右上爬升」或「水平前進」，絕不會往右下掉下來！",
+      opts[0]
+    )
+  );
+}
+
+function totalExample(p){
+  return `100 人中的 ${p}% 是 ${p} 人，200 人中的 ${p}% 則是 ${2*p} 人`;
+}
+
+// 6-1 精熟題：汙損／缺漏累積資料搭配兩組人數差或倍數推理
+function qAdvancedDamaged(){
+  const sc = pickScenario(5);
+  const total = pick([30,40,50,60,80]);
+  const chunkPct = pick([20,25,30,40,50]);
+  if((total * chunkPct) % 100 !== 0) return qAdvancedDamaged();
+  const midTotal = total * chunkPct / 100;
+  if(midTotal < 4) return qAdvancedDamaged();
+
+  const delta = rand(1, Math.floor((midTotal-2)/2)) * 2 + (midTotal % 2);
+  if(delta >= midTotal) return qAdvancedDamaged();
+  const lower = (midTotal - delta) / 2;
+  const upper = (midTotal + delta) / 2;
+  if(!Number.isInteger(lower) || !Number.isInteger(upper) || lower <= 0) return qAdvancedDamaged();
+
+  const firstPct = rand(1, Math.floor((90 - chunkPct)/5)) * 5;
+  const secondPct = firstPct + chunkPct;
+  const b1 = sc.bs[1], b2 = sc.bs[2], b3 = sc.bs[3];
+
+  return numberQuestion({
+    label:"🔥 精熟題｜汙損統計表條件推理",
+    unit:sc.peopleUnit,
+    html:`<div class="question-note">某次「${sc.topic}」共調查 <strong>${total} ${sc.peopleUnit}</strong>。在累積相對次數紀錄中，已知「未滿 ${b1} ${sc.unit}」占 <strong>${firstPct}%</strong>，「未滿 ${b3} ${sc.unit}」占 <strong>${secondPct}%</strong>。<br>若「${b2}～${b3} ${sc.unit}」比「${b1}～${b2} ${sc.unit}」多 <strong>${delta} ${sc.peopleUnit}</strong>，請問 <strong>${b2}～${b3} ${sc.unit}</strong> 這一組有多少${sc.peopleUnit}？</div>`,
+    answer:upper,
+    family:"advanced",
+    explanation:eStats(
+      `先利用兩個累積百分比相減求出「${b1}～${b3}」這兩組合計的人數，再列一元一次方程式求解。`,
+      [
+        `${b1}～${b3} 兩組共占 ${secondPct}% − ${firstPct}% ＝ ${chunkPct}%。`,
+        `兩組合計數量 ＝ ${total} × ${fracHTML(chunkPct, 100)} ＝ ${midTotal}（${sc.peopleUnit}）。`,
+        `設 ${b2}～${b3} 有 x ${sc.peopleUnit}，則 ${b1}～${b2} 有（x − ${delta}）${sc.peopleUnit}。`,
+        `x ＋（x − ${delta}）＝ ${midTotal} ⇒ 2x ＝ ${midTotal + delta} ⇒ x ＝ ${fracHTML(midTotal + delta, 2)} ＝ ${upper}。`
+      ],
+      "這類課本精熟題的關鍵第一步：先把兩個「累積值」相減，鎖定中間兩組的總和！",
+      `${upper} ${sc.peopleUnit}`
+    )
+  });
+}
+
+// 6-2 精熟題：四欄複合統計表（次數、相對次數、累積次數、累積相對次數）綜合推算
+function qTableMissing(){
+  const sc = pickScenario(4);
+  const total = pick([40,50,60,80,100,120]);
+  const units = statCounts(20, 4, 2);
+  const pcts = units.map(u => u * 5);
+  const counts = pcts.map(p => total * p / 100);
+  if(counts.some(c => !Number.isInteger(c))) return qTableMissing();
+  const cum = cumulativeArray(counts);
+  const cumPct = cumulativeArray(pcts);
+  const ranges = counts.map((_,i)=>`${sc.bs[i]}～${sc.bs[i+1]}`);
+
+  const askSingleA = Math.random() < 0.5;
+  const rows = [
+    [ranges[0], counts[0], `${pcts[0]}%`, cum[0], `${cumPct[0]}%`],
+    [ranges[1], "a", "—", "b", `${cumPct[1]}%`],
+    [ranges[2], "—", `${pcts[2]}%`, "c", "—"]
+  ];
+
+  if(askSingleA){
+    return numberQuestion({
+      label:"🔥 精熟題｜複合統計表缺漏推算",
+      unit:sc.peopleUnit,
+      html:`下表節錄自某份「${sc.topic}」統計表的前三組資料：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,"相對次數",`累積次數（${sc.peopleUnit}）`,"累積相對次數"], rows, sc.ruleText)}<div class="question-note">請利用第一組資訊先推算全體總數，再求出第二組的次數 <strong>a</strong> 為多少？</div>`,
+      answer:counts[1],
+      family:"advanced",
+      explanation:eStats(
+        "先由第一組「次數」與「相對次數」反推全體總數，再算出前兩組累積次數 b，最後扣掉第一組次數即得 a。",
+        [
+          `全體總數 ＝ ${counts[0]} × ${fracHTML(100, pcts[0])} ＝ ${total}（${sc.peopleUnit}）。`,
+          `前兩組累積次數 b ＝ ${total} × ${fracHTML(cumPct[1], 100)} ＝ ${cum[1]}（${sc.peopleUnit}）。`,
+          `第二組次數 a ＝ b − ${counts[0]} ＝ ${cum[1]} − ${counts[0]} ＝ ${counts[1]}（${sc.peopleUnit}）。`
+        ],
+        `也可先求第二組相對次數 ＝ ${cumPct[1]}% − ${pcts[0]}% ＝ ${pcts[1]}%，再乘以全體總數 ${total}。`,
+        `${counts[1]} ${sc.peopleUnit}`
+      )
+    });
+  }
+
+  return numberQuestion({
+    label:"🔥 精熟題｜複合統計表跨欄推算",
+    unit:sc.peopleUnit,
+    html:`下表節錄自某份「${sc.topic}」統計表的前三組資料：${statTable([sc.axis,`次數（${sc.peopleUnit}）`,"相對次數",`累積次數（${sc.peopleUnit}）`,"累積相對次數"], rows, sc.ruleText)}<div class="question-note">請問第三組的累積次數 <strong>c</strong> 為多少？</div>`,
+    answer:cum[2],
+    family:"advanced",
+    explanation:eStats(
+      "先由第一組求出全體總數，再求出第三組的累積相對次數，即可算出 c。",
+      [
+        `全體總數 ＝ ${counts[0]} × ${fracHTML(100, pcts[0])} ＝ ${total}（${sc.peopleUnit}）。`,
+        `第三組累積相對次數 ＝ 第二組累積相對次數 ＋ 第三組相對次數 ＝ ${cumPct[1]}% ＋ ${pcts[2]}% ＝ ${cumPct[2]}%。`,
+        `第三組累積次數 c ＝ ${total} × ${fracHTML(cumPct[2], 100)} ＝ ${cum[2]}（${sc.peopleUnit}）。`
+      ],
+      "區分清楚「單組相對次數」與「累積相對次數」，橫向與縱向關係就能靈活互推。",
+      `${cum[2]} ${sc.peopleUnit}`
+    )
+  });
+}
+
+/*
+==================================================
+六大挑戰模式配題（每局 10 題，每次動態抽選與生成＋歷史指紋去重）
+==================================================
+*/
+function make5Relative(){
+  return [
+    qRelativePercent, qRelativePercent, qRelativePercent,
+    qTotalFromRelative, qTotalFromRelative,
+    qRelativeMissingRow, qRelativeMissingRow,
+    qRelativeRatio, qCompareClasses, qGraphConcept
+  ];
+}
+function make5RelativeGraph(){
+  return [
+    qMidpoint, qMidpoint,
+    qRelativeCoordinate, qRelativeCoordinate, qRelativeCoordinate,
+    qRelativeGraphRead, qRelativeGraphRead, qRelativeGraphRead,
+    qHistogramPolygon, qHistogramPolygon
+  ];
+}
+function make5Cumulative(){
+  return [
+    qCumulativeTable, qCumulativeTable, qCumulativeTable,
+    qCumulativeBelow, qCumulativeBelow, qCumulativeBelow,
+    qCumulativeAbove, qCumulativeAbove,
+    qSteepestInterval, qSteepestInterval
+  ];
+}
+function make5CumulativeRelative(){
+  return [
+    qCumRelativeBelow, qCumRelativeBelow, qCumRelativeBelow,
+    qCumRelativeRange, qCumRelativeRange,
+    qCumRelativeCount, qCumRelativeCount,
+    qDualLineComparison, qAdvancedDamaged, qTableMissing
+  ];
+}
+function make5Interpret(){
+  return [
+    qSteepestInterval, qSteepestInterval,
+    qDualLineComparison, qDualLineComparison, qDualLineComparison,
+    qHistogramPolygon, qCompareClasses,
+    qGraphConcept, qGraphConcept,
+    pick([qAdvancedDamaged, qTableMissing])
+  ];
+}
+function make5Comprehensive(){
+  return [
+    pick([qRelativePercent, qRelativeMissingRow]),
+    pick([qTotalFromRelative, qRelativeRatio]),
+    pick([qMidpoint, qRelativeCoordinate]),
+    pick([qRelativeGraphRead, qHistogramPolygon]),
+    qCumulativeTable,
+    pick([qCumulativeBelow, qCumulativeAbove]),
+    pick([qCumRelativeBelow, qCumRelativeRange]),
+    qCumRelativeCount,
+    pick([qDualLineComparison, qSteepestInterval]),
+    pick([qAdvancedDamaged, qTableMissing])
+  ];
+}
+
+function statQuestionFingerprint(q){
+  const text = (q.html || "").replace(/\s+/g," ").trim();
+  let h = 2166136261;
+  for(let i=0; i<text.length; i++){
+    h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function createQuestions(selected){
+  const map = {
+    relativeFrequency: make5Relative,
+    relativeGraph: make5RelativeGraph,
+    cumulativeFrequency: make5Cumulative,
+    cumulativeRelative: make5CumulativeRelative,
+    graphInterpretation: make5Interpret,
+    comprehensive: make5Comprehensive
+  };
+  const factories = shuffle((map[selected] || make5Relative)());
+  const key = `mathteach-stats-recent-v3:${selected}`;
+  let recent = [];
+  try{
+    recent = JSON.parse(localStorage.getItem(key) || "[]");
+    if(!Array.isArray(recent)) recent = [];
+  }catch(e){}
+
+  const seen = new Set(), old = new Set(recent), list = [], newIds = [];
+  for(const build of factories){
+    let q = null, fp = "", fallback = null;
+    for(let tries=0; tries<120; tries++){
+      const candidate = build();
+      const sig = statQuestionFingerprint(candidate);
+      if(seen.has(sig)) continue;
+      if(!old.has(sig)){ q = candidate; fp = sig; break; }
+      if(!fallback) fallback = {q:candidate, fp:sig};
+    }
+    if(!q && fallback){ q = fallback.q; fp = fallback.fp; }
+    if(!q){ q = build(); fp = statQuestionFingerprint(q); }
+    seen.add(fp);
+    newIds.push(fp);
+    list.push(q);
+  }
+  try{
+    localStorage.setItem(key, JSON.stringify([...recent, ...newIds].slice(-400)));
+  }catch(e){}
+  return list;
+}
+
+/*
+==================================================
+Sound / Scratchpad / Screen
+==================================================
+*/
 function playGameSound(method){
   try{
-    const manager=window.MathGameSound||window.GameSound;
-    if(manager && typeof manager[method]==="function"){
+    const manager = window.MathGameSound || window.GameSound;
+    if(manager && typeof manager[method] === "function"){
       Promise.resolve(manager[method]()).catch(()=>{});
     }
   }catch(error){
-    console.warn("音效播放失敗：",error);
+    console.warn("音效播放失敗：", error);
   }
 }
 
-/*
-==================================================
-Scratchpad
-==================================================
-*/
-
 function moveScratchpadButtonToQuizGap(){
-  const mount=$("scratchpad-mobile-button");
-  const button=$("scratchpadOpenButton");
+  const mount = $("scratchpad-mobile-button");
+  const button = $("scratchpadOpenButton");
   if(mount && button && !mount.contains(button)) mount.appendChild(button);
 }
 function ensureScratchpadButton(){
   moveScratchpadButtonToQuizGap();
-  let count=0;
-  const retry=setInterval(()=>{
+  let count = 0;
+  const retry = setInterval(()=>{
     count++;
     moveScratchpadButtonToQuizGap();
-    if($("scratchpadOpenButton") || count>=30) clearInterval(retry);
-  },60);
+    if($("scratchpadOpenButton") || count >= 30) clearInterval(retry);
+  }, 60);
 }
-
-/*
-==================================================
-Screen
-==================================================
-*/
 
 function showOnly(id){
   ["start-screen","quiz-screen","result-screen","review-screen"].forEach(screen=>{
-    $(screen).classList.toggle("hidden",screen!==id);
+    $(screen).classList.toggle("hidden", screen !== id);
   });
-  if(id==="quiz-screen"){
+  if(id === "quiz-screen"){
     window.showGameScratchpadButton?.();
-    setTimeout(moveScratchpadButtonToQuizGap,0);
-    setTimeout(moveScratchpadButtonToQuizGap,100);
+    setTimeout(moveScratchpadButtonToQuizGap, 0);
+    setTimeout(moveScratchpadButtonToQuizGap, 100);
   }else{
     window.hideGameScratchpadButton?.();
   }
@@ -2504,36 +2259,41 @@ function showOnly(id){
 
 /*
 ==================================================
-Answer UI
+Answer UI（支援數值單位標示、最簡整數比、直式分數輸入、單選題）
 ==================================================
 */
-
 function renderRatioAnswer(count){
-  const inputs=[];
-  for(let i=0;i<count;i++){
+  const inputs = [];
+  for(let i=0; i<count; i++){
     inputs.push(`<input class="ratio-input" data-ratio-input="${i}" type="text"
       inputmode="numeric" autocomplete="off" placeholder="數字"
       aria-label="比例第 ${i+1} 項">`);
   }
-  $("answer-area").innerHTML=`
+  $("answer-area").innerHTML = `
     <div class="answer-title">請作答</div>
     <div class="ratio-answer">
       ${inputs.join('<span class="ratio-colon">：</span>')}
     </div>
-    <div class="answer-help">請輸入<strong>最簡整數比</strong>；等值但未化簡時不算答錯，會請你重新整理。</div>
+    <div class="answer-help">請輸入<strong>最簡整數比</strong>；等值但未化簡時不算答錯，會請你重新化簡。</div>
   `;
-  setTimeout(()=>document.querySelector("[data-ratio-input='0']")?.focus(),0);
+  setTimeout(()=>document.querySelector("[data-ratio-input='0']")?.focus(), 0);
 }
-function renderNumberAnswer(){
-  $("answer-area").innerHTML=`
+
+function renderNumberAnswer(unit=""){
+  const unitBadge = unit ? `<span class="answer-unit-badge">${escapeHTML(unit)}</span>` : "";
+  $("answer-area").innerHTML = `
     <div class="answer-title">請作答</div>
-    <input id="number-answer" class="number-answer" type="text" inputmode="decimal"
-      autocomplete="off" placeholder="請輸入答案" aria-label="你的答案">
+    <div class="number-input-wrap">
+      <input id="number-answer" class="number-answer" type="text" inputmode="decimal"
+        autocomplete="off" placeholder="請輸入數值" aria-label="你的答案">
+      ${unitBadge}
+    </div>
   `;
-  setTimeout(()=>$("number-answer")?.focus(),0);
+  setTimeout(()=>$("number-answer")?.focus(), 0);
 }
+
 function renderRationalAnswer(){
-  $("answer-area").innerHTML=`
+  $("answer-area").innerHTML = `
     <div class="answer-title">請作答</div>
     <div class="fraction-answer">
       <select id="fraction-sign" class="fraction-sign" aria-label="正負號">
@@ -2558,215 +2318,78 @@ function renderRationalAnswer(){
     <div id="system-read" class="system-read hidden"></div>
   `;
   ["fraction-sign","fraction-whole","fraction-numerator","fraction-denominator"].forEach(id=>{
-    $(id)?.addEventListener("input",updateSystemRead);
-    $(id)?.addEventListener("change",updateSystemRead);
+    $(id)?.addEventListener("input", updateSystemRead);
+    $(id)?.addEventListener("change", updateSystemRead);
   });
-  $("fraction-whole")?.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&!answered){e.preventDefault();$("fraction-numerator")?.focus()}
+  $("fraction-whole")?.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && !answered){ e.preventDefault(); $("fraction-numerator")?.focus(); }
   });
-  $("fraction-numerator")?.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&!answered){e.preventDefault();$("fraction-denominator")?.focus()}
+  $("fraction-numerator")?.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && !answered){ e.preventDefault(); $("fraction-denominator")?.focus(); }
   });
-  setTimeout(()=>$("fraction-numerator")?.focus(),0);
-}
-
-function renderPiAnswer(){
-  $("answer-area").innerHTML=`
-    <div class="answer-title">請輸入 π 的係數</div>
-    <div class="pi-answer-row">
-      <select id="fraction-sign" class="fraction-sign" aria-label="正負號">
-        <option value="1">＋</option>
-        <option value="-1">−</option>
-      </select>
-
-      <div class="fraction-whole-wrap">
-        <span class="fraction-whole-label">整數／帶分數整數部分</span>
-        <input id="fraction-whole" class="fraction-whole" type="text"
-          inputmode="numeric" autocomplete="off" placeholder="可留空"
-          aria-label="π 係數整數部分">
-      </div>
-
-      <div class="fraction-entry" aria-label="π 係數分數">
-        <input id="fraction-numerator" type="text" inputmode="numeric"
-          autocomplete="off" placeholder="分子" aria-label="π 係數分子">
-        <div class="fraction-line"></div>
-        <input id="fraction-denominator" type="text" inputmode="numeric"
-          autocomplete="off" placeholder="分母" aria-label="π 係數分母">
-      </div>
-
-      <span class="pi-fixed">π</span>
-    </div>
-
-    <div class="answer-help">
-      例如 6π：整數部分填 6；${fracHTML(15,2)}π：可填分子 15、分母 2，
-      或填 7 與 ${fracHTML(1,2)}。不需要輸入 π。
-    </div>
-
-    <div id="system-read" class="system-read hidden"></div>
-  `;
-
-  ["fraction-sign","fraction-whole","fraction-numerator","fraction-denominator"].forEach(id=>{
-    $(id)?.addEventListener("input",updateSystemRead);
-    $(id)?.addEventListener("change",updateSystemRead);
-  });
-
-  setTimeout(()=>$("fraction-whole")?.focus(),0);
+  setTimeout(()=>$("fraction-numerator")?.focus(), 0);
 }
 
 function renderChoices(question){
-  selectedChoice=null;
-  $("answer-area").innerHTML=`
-    <div class="answer-title">請作答</div>
+  selectedChoice = null;
+  $("answer-area").innerHTML = `
+    <div class="answer-title">請選擇正確答案</div>
     <div class="choice-grid">
-      ${shuffle(question.choices).map(choice=>`
+      ${question.choices.map(choice=>`
         <button class="choice-button" type="button" data-choice="${escapeHTML(choice.value)}">
-          ${protectImportantUnits(
-            choice.html??escapeHTML(choice.text??choice.value)
-          )}
+          ${protectImportantUnits(choice.html ?? escapeHTML(choice.text ?? choice.value))}
         </button>
       `).join("")}
     </div>
   `;
   $("answer-area").querySelectorAll("[data-choice]").forEach(button=>{
-    button.addEventListener("click",()=>{
-      if(answered)return;
-      selectedChoice=button.dataset.choice;
+    button.addEventListener("click", ()=>{
+      if(answered) return;
+      selectedChoice = button.dataset.choice;
       $("answer-area").querySelectorAll(".choice-button").forEach(x=>x.classList.remove("selected"));
       button.classList.add("selected");
     });
   });
 }
+
 function renderAnswerArea(question){
-  if(question.type==="ratio"){renderRatioAnswer(question.answer.length);return}
-  if(question.type==="number"){renderNumberAnswer();return}
-  if(question.type==="rational"){renderRationalAnswer();return}
-  if(question.type==="pi"){renderPiAnswer();return}
+  if(question.type === "ratio"){ renderRatioAnswer(question.answer.length); return; }
+  if(question.type === "number"){ renderNumberAnswer(question.unit || ""); return; }
+  if(question.type === "rational"){ renderRationalAnswer(); return; }
   renderChoices(question);
 }
 
 function clearSystemRead(){
-  const box=$("system-read");
-  if(!box)return;
+  const box = $("system-read");
+  if(!box) return;
   box.classList.add("hidden");
-  box.innerHTML="";
+  box.innerHTML = "";
 }
 function showSystemRead(html){
-  const box=$("system-read");
-  if(!box)return;
-  box.innerHTML=`系統判讀：<strong>${html}</strong>`;
+  const box = $("system-read");
+  if(!box) return;
+  box.innerHTML = `系統判讀：<strong>${html}</strong>`;
   box.classList.remove("hidden");
 }
 function updateSystemRead(){
-  if(answered)return;
-
-  const q=questions[index];
-
-  if(
-    !q ||
-    (
-      q.type!=="rational" &&
-      q.type!=="pi"
-    )
-  ){
-    clearSystemRead();
-    return;
-  }
-
-  const wholeRaw=$("fraction-whole")?.value.trim()??"";
-  const nr=$("fraction-numerator")?.value.trim()??"";
-  const dr=$("fraction-denominator")?.value.trim()??"";
-
-  /*
-  π 型答案允許直接只填整數係數，例如 6π → 整數部分填 6。
-  */
-  if(
-    q.type==="pi" &&
-    wholeRaw &&
-    !nr &&
-    !dr
-  ){
-    if(!/^\d+$/.test(wholeRaw)){
-      clearSystemRead();
-      return;
-    }
-
-    const sign=Number($("fraction-sign")?.value??1);
-    const value=R(
-      sign*Number(wholeRaw),
-      1
-    );
-
-    showSystemRead(
-      piHTML(value)
-    );
-
-    return;
-  }
-
-  if(!nr || !dr){
-    clearSystemRead();
-    return;
-  }
-
-  if(wholeRaw && !/^\d+$/.test(wholeRaw)){
-    clearSystemRead();
-    return;
-  }
-
-  if(!/^-?\d+$/.test(nr) || !/^\d+$/.test(dr)){
-    clearSystemRead();
-    return;
-  }
-
-  const d=Number(dr);
-  const typedN=Number(nr);
-  const whole=wholeRaw?Number(wholeRaw):0;
-
-  if(
-    d===0 ||
-    (
-      wholeRaw &&
-      (
-        typedN<0 ||
-        Math.abs(typedN)>=d
-      )
-    )
-  ){
-    clearSystemRead();
-    return;
-  }
-
-  const sign=Number($("fraction-sign")?.value??1);
-
-  const explicitNegative=
-    !wholeRaw &&
-    nr.startsWith("-") &&
-    typedN!==0;
-
-  const rawN=
-    explicitNegative
-      ? -Math.abs(typedN)
-      : sign*(whole*d+Math.abs(typedN));
-
-  const value=R(rawN,d);
-
-  if(q.type==="pi"){
-    showSystemRead(
-      piHTML(value)
-    );
-  }else if(whole>0){
-    showSystemRead(
-      mixedAnswerHTML(
-        rawN<0?-1:1,
-        whole,
-        Math.abs(typedN),
-        d
-      )
-    );
+  if(answered) return;
+  const q = questions[index];
+  if(!q || q.type !== "rational"){ clearSystemRead(); return; }
+  const wholeRaw = $("fraction-whole")?.value.trim() ?? "";
+  const nr = $("fraction-numerator")?.value.trim() ?? "";
+  const dr = $("fraction-denominator")?.value.trim() ?? "";
+  if(!nr || !dr){ clearSystemRead(); return; }
+  if(wholeRaw && !/^\d+$/.test(wholeRaw)){ clearSystemRead(); return; }
+  if(!/^-?\d+$/.test(nr) || !/^\d+$/.test(dr)){ clearSystemRead(); return; }
+  const d = Number(dr), typedN = Number(nr), whole = wholeRaw ? Number(wholeRaw) : 0;
+  if(d === 0 || (wholeRaw && (typedN < 0 || Math.abs(typedN) >= d))){ clearSystemRead(); return; }
+  const sign = Number($("fraction-sign")?.value ?? 1);
+  const explicitNegative = !wholeRaw && nr.startsWith("-") && typedN !== 0;
+  const rawN = explicitNegative ? -Math.abs(typedN) : sign*(whole*d + Math.abs(typedN));
+  if(whole > 0){
+    showSystemRead(mixedAnswerHTML(rawN<0?-1:1, whole, Math.abs(typedN), d));
   }else{
-    showSystemRead(
-      rawFracHTML(rawN,d)
-    );
+    showSystemRead(rawFracHTML(rawN, d));
   }
 }
 
@@ -2775,337 +2398,153 @@ function updateSystemRead(){
 Read / judge answer
 ==================================================
 */
-
-function analyzeRatioAnswer(rawValues,answer){
-  const parsed=rawValues.map(v=>parseNumber(v));
-  if(parsed.some(v=>v===null)) return {valid:false,message:"請輸入有效的數字。"};
-  if(parsed.some(v=>v<=0)) return {valid:false,message:"比例各項請輸入正數。"};
-  let equivalent=true;
-  for(let i=1;i<parsed.length;i++){
-    if(Math.abs(parsed[i]*answer[0]-parsed[0]*answer[i])>1e-8){equivalent=false;break}
+function analyzeRatioAnswer(rawValues, answer){
+  const parsed = rawValues.map(v=>parseNumber(v));
+  if(parsed.some(v=>v===null)) return {valid:false, message:"請輸入有效的數字。"};
+  if(parsed.some(v=>v<=0)) return {valid:false, message:"比例各項請輸入正數。"};
+  let equivalent = true;
+  for(let i=1; i<parsed.length; i++){
+    if(Math.abs(parsed[i]*answer[0] - parsed[0]*answer[i]) > 1e-8){ equivalent = false; break; }
   }
-  if(!equivalent) return {valid:true,equivalent:false,simplest:false};
-  const integerFormat=rawValues.every(v=>/^\+?\d+$/.test(String(v).trim()));
-  if(!integerFormat) return {valid:true,equivalent:true,simplest:false,reason:"not-integer"};
-  const ints=rawValues.map(v=>Number(String(v).trim()));
-  const g=gcdAll(ints);
-  if(g!==1) return {valid:true,equivalent:true,simplest:false,reason:"not-simplest",divisor:g};
-  return {valid:true,equivalent:true,simplest:true,values:ints};
+  if(!equivalent) return {valid:true, equivalent:false, simplest:false};
+  const integerFormat = rawValues.every(v=>/^\+?\d+$/.test(String(v).trim()));
+  if(!integerFormat) return {valid:true, equivalent:true, simplest:false, reason:"not-integer"};
+  const ints = rawValues.map(v=>Number(String(v).trim()));
+  const g = gcdAll(ints);
+  if(g !== 1) return {valid:true, equivalent:true, simplest:false, reason:"not-simplest", divisor:g};
+  return {valid:true, equivalent:true, simplest:true, values:ints};
 }
 
 function readRationalAnswer(){
-  const sign=Number($("fraction-sign")?.value??1);
-  const wholeRaw=$("fraction-whole")?.value.trim()??"";
-  const nr=$("fraction-numerator")?.value.trim()??"";
-  const dr=$("fraction-denominator")?.value.trim()??"";
-  if(!nr || !dr) return {valid:false,message:"請填分子與分母；若要用帶分數，再填整數部分。"};
-  if(wholeRaw && !/^\d+$/.test(wholeRaw)) return {valid:false,message:"整數部分請填 0 或正整數。"};
-  if(!/^-?\d+$/.test(nr) || !/^\d+$/.test(dr)) return {valid:false,message:"分子、分母必須是整數格式。"};
-  const whole=wholeRaw?Number(wholeRaw):0;
-  const typedN=Number(nr), d=Number(dr);
-  if(d===0) return {valid:false,message:"分母不能是 0。"};
-  if(wholeRaw && Math.abs(typedN)>=d) return {valid:false,message:"帶分數的分子要小於分母。"};
-  if(wholeRaw && typedN<0) return {valid:false,message:"使用帶分數時，負號請使用左側負號。"};
-  const explicitNegative=!wholeRaw && nr.startsWith("-") && typedN!==0;
-  const rawN=explicitNegative?-Math.abs(typedN):sign*(whole*d+Math.abs(typedN));
-  const display=whole>0
-    ? mixedAnswerHTML(rawN<0?-1:1,whole,Math.abs(typedN),d)
-    : rawFracHTML(rawN,d);
-  if(gcd(rawN,d)!==1){
-    return {valid:true,needsSimplify:true,display,displayHTML:true,
-      message:"這個答案還不是最簡分數，請修正。"};
+  const sign = Number($("fraction-sign")?.value ?? 1);
+  const wholeRaw = $("fraction-whole")?.value.trim() ?? "";
+  const nr = $("fraction-numerator")?.value.trim() ?? "";
+  const dr = $("fraction-denominator")?.value.trim() ?? "";
+  if(!nr || !dr) return {valid:false, message:"請填分子與分母；若要用帶分數，再填整數部分。"};
+  if(wholeRaw && !/^\d+$/.test(wholeRaw)) return {valid:false, message:"整數部分請填 0 或正整數。"};
+  if(!/^-?\d+$/.test(nr) || !/^\d+$/.test(dr)) return {valid:false, message:"分子、分母必須是整數格式。"};
+  const whole = wholeRaw ? Number(wholeRaw) : 0;
+  const typedN = Number(nr), d = Number(dr);
+  if(d === 0) return {valid:false, message:"分母不能是 0。"};
+  if(wholeRaw && Math.abs(typedN) >= d) return {valid:false, message:"帶分數的分子要小於分母。"};
+  if(wholeRaw && typedN < 0) return {valid:false, message:"使用帶分數時，負號請使用左側負號。"};
+  const explicitNegative = !wholeRaw && nr.startsWith("-") && typedN !== 0;
+  const rawN = explicitNegative ? -Math.abs(typedN) : sign*(whole*d + Math.abs(typedN));
+  const display = whole > 0
+    ? mixedAnswerHTML(rawN<0?-1:1, whole, Math.abs(typedN), d)
+    : rawFracHTML(rawN, d);
+  if(gcd(rawN, d) !== 1){
+    return {valid:true, needsSimplify:true, display, displayHTML:display, message:"這個答案還不是最簡分數，請修正。"};
   }
-  return {valid:true,value:R(rawN,d),display,displayHTML:true};
-}
-
-
-function readPiAnswer(){
-  const sign=Number($("fraction-sign")?.value??1);
-  const wholeRaw=$("fraction-whole")?.value.trim()??"";
-  const nr=$("fraction-numerator")?.value.trim()??"";
-  const dr=$("fraction-denominator")?.value.trim()??"";
-
-  if(
-    wholeRaw &&
-    !nr &&
-    !dr
-  ){
-    if(!/^\d+$/.test(wholeRaw)){
-      return {
-        valid:false,
-        message:"π 的整數係數請填 0 或正整數。"
-      };
-    }
-
-    const value=R(
-      sign*Number(wholeRaw),
-      1
-    );
-
-    return {
-      valid:true,
-      value,
-      display:piHTML(value),
-      displayHTML:true
-    };
-  }
-
-  if(!nr || !dr){
-    return {
-      valid:false,
-      message:"若答案是整數倍 π，請在整數部分填係數；若是分數倍 π，請填完整分子與分母。"
-    };
-  }
-
-  if(wholeRaw && !/^\d+$/.test(wholeRaw)){
-    return {
-      valid:false,
-      message:"整數部分請填 0 或正整數。"
-    };
-  }
-
-  if(!/^-?\d+$/.test(nr) || !/^\d+$/.test(dr)){
-    return {
-      valid:false,
-      message:"分子、分母必須是整數格式。"
-    };
-  }
-
-  const whole=wholeRaw?Number(wholeRaw):0;
-  const typedN=Number(nr);
-  const d=Number(dr);
-
-  if(d===0){
-    return {
-      valid:false,
-      message:"分母不能是 0。"
-    };
-  }
-
-  if(
-    wholeRaw &&
-    Math.abs(typedN)>=d
-  ){
-    return {
-      valid:false,
-      message:"帶分數的分子要小於分母。"
-    };
-  }
-
-  if(
-    wholeRaw &&
-    typedN<0
-  ){
-    return {
-      valid:false,
-      message:"使用帶分數時，負號請使用左側負號。"
-    };
-  }
-
-  const explicitNegative=
-    !wholeRaw &&
-    nr.startsWith("-") &&
-    typedN!==0;
-
-  const rawN=
-    explicitNegative
-      ? -Math.abs(typedN)
-      : sign*(whole*d+Math.abs(typedN));
-
-  const value=R(rawN,d);
-
-  if(gcd(rawN,d)!==1){
-    return {
-      valid:true,
-      needsSimplify:true,
-      value,
-      display:piHTML(value),
-      displayHTML:true,
-      message:"π 的係數還不是最簡分數。"
-    };
-  }
-
-  return {
-    valid:true,
-    value,
-    display:piHTML(value),
-    displayHTML:true
-  };
+  return {valid:true, value:R(rawN, d), display, displayHTML:display};
 }
 
 function readAnswer(question){
-  if(question.type==="ratio"){
-    const raw=[...document.querySelectorAll("[data-ratio-input]")].map(x=>x.value.trim());
-    if(raw.some(v=>!v)) return {valid:false,message:"請把比例的每一項都填完整。"};
-    const analysis=analyzeRatioAnswer(raw,question.answer);
-    return {valid:analysis.valid,value:raw,display:raw.join("："),
-      displayHTML:escapeHTML(raw.join("：")),ratioAnalysis:analysis,message:analysis.message};
+  if(question.type === "ratio"){
+    const raw = [...document.querySelectorAll("[data-ratio-input]")].map(x=>x.value.trim());
+    if(raw.some(v=>!v)) return {valid:false, message:"請把比例的每一項都填完整。"};
+    const analysis = analyzeRatioAnswer(raw, question.answer);
+    return {
+      valid:analysis.valid, value:raw, display:raw.join("："),
+      displayHTML:escapeHTML(raw.join("：")), ratioAnalysis:analysis, message:analysis.message
+    };
   }
-  if(question.type==="number"){
-    const raw=$("number-answer")?.value.trim()??"";
-    const value=parseNumber(raw);
-    if(value===null) return {valid:false,message:"請輸入有效的數字答案。"};
-    return {valid:true,value,display:raw,displayHTML:escapeHTML(raw)};
+  if(question.type === "number"){
+    const raw = $("number-answer")?.value.trim() ?? "";
+    const value = parseNumber(raw);
+    if(value === null) return {valid:false, message:"請輸入有效的數字答案。"};
+    const unitSuffix = question.unit ? ` ${question.unit}` : "";
+    return {
+      valid:true, value, display:`${value}${unitSuffix}`,
+      displayHTML:escapeHTML(`${value}${unitSuffix}`)
+    };
   }
-  if(question.type==="rational"){
+  if(question.type === "rational"){
     return readRationalAnswer();
   }
-  if(question.type==="pi"){
-    return readPiAnswer();
-  }
-  if(selectedChoice===null) return {valid:false,message:"請先選擇一個答案。"};
-  const selected=question.choices.find(c=>String(c.value)===String(selectedChoice));
-  return {valid:true,value:selectedChoice,
-    display:selected?.text??selectedChoice,
-    displayHTML:selected?.html??escapeHTML(selected?.text??selectedChoice)};
+  if(selectedChoice === null) return {valid:false, message:"請先選擇一個答案。"};
+  const selected = question.choices.find(c=>String(c.value)===String(selectedChoice));
+  return {
+    valid:true, value:selectedChoice,
+    display:selected?.text ?? selectedChoice,
+    displayHTML:selected?.html ?? escapeHTML(selected?.text ?? selectedChoice)
+  };
 }
-function isCorrectAnswer(question,answer){
-  if(question.type==="ratio"){
-    return answer.ratioAnalysis?.equivalent===true && answer.ratioAnalysis?.simplest===true;
+
+function isCorrectAnswer(question, answer){
+  if(question.type === "ratio"){
+    return answer.ratioAnalysis?.equivalent === true && answer.ratioAnalysis?.simplest === true;
   }
-  if(question.type==="number"){
-    return sameNumber(answer.value,question.answer,question.tolerance??1e-9);
+  if(question.type === "number"){
+    return sameNumber(answer.value, question.answer, question.tolerance ?? 1e-9);
   }
-  if(question.type==="rational"){
-    return ratEq(answer.value,question.answer);
+  if(question.type === "rational"){
+    return ratEq(answer.value, question.answer);
   }
-  if(question.type==="pi"){
-    return ratEq(answer.value,question.answer);
-  }
-  return String(answer.value)===String(question.answer);
+  return String(answer.value) === String(question.answer);
 }
+
 function correctAnswerHTML(question){
-  if(question.type==="ratio") return ratioHTML(question.answer);
-  if(question.type==="number") return escapeHTML(question.answer);
-  if(question.type==="rational") return ratHTML(question.answer);
-  if(question.type==="pi") return piHTML(question.answer);
-  const c=question.choices.find(x=>String(x.value)===String(question.answer));
-  return c?.html??escapeHTML(c?.text??c?.value??"");
+  if(question.type === "ratio") return ratioHTML(question.answer);
+  if(question.type === "number"){
+    const unitSuffix = question.unit ? ` ${question.unit}` : "";
+    return escapeHTML(`${question.answer}${unitSuffix}`);
+  }
+  if(question.type === "rational") return ratHTML(question.answer);
+  const c = question.choices.find(x=>String(x.value)===String(question.answer));
+  return c?.html ?? escapeHTML(c?.text ?? c?.value ?? "");
 }
+
 function disableAnswerArea(){
   $("answer-area").querySelectorAll("input,button,select").forEach(el=>el.disabled=true);
 }
 
 /*
 ==================================================
-Explanation
-==================================================
-*/
-
-
-/*
-==================================================
-重要資訊不拆行
-
-例：
-  BC線段＝5
-  AP：PB＝3：4
-  PQ∥BC
-  ∠A＝30°
-
-這些資訊若剛好碰到行尾，會整組移到下一行，
-不會出現「BC」留在上一行、「＝5」掉到下一行的情況。
+重要數學單位防斷行與完整詳解渲染
 ==================================================
 */
 function protectImportantUnits(input){
-  let html=String(input??"");
-
-  const segTag=
-    String.raw`<span class="seg math">[^<]+<\/span>`;
-
-  const arcTag=
-    String.raw`<span class="arc math">[^<]+<\/span>`;
-
-  // 線段比例。
-  html=html.replace(
-    new RegExp(
-      `(${segTag})：(${segTag})＝([^，。；、<\\s]+)`,
-      "g"
-    ),
-    '<span class="keep-unit">$1：$2＝$3</span>'
-  );
-
-  // 平行、垂直。
-  html=html.replace(
-    new RegExp(
-      `(${segTag})(∥|⊥)(${segTag}|[A-Za-z])`,
-      "g"
-    ),
-    '<span class="keep-unit">$1$2$3</span>'
-  );
-
-  // 單一線段已知量。
-  html=html.replace(
-    new RegExp(
-      `(${segTag})＝([^，。；、<\\s]+)(\\s*(?:公尺|公分|公里|m|cm))?`,
-      "g"
-    ),
-    '<span class="keep-unit">$1＝$2$3</span>'
-  );
-
-  // 弧的度數／長度。
-  html=html.replace(
-    new RegExp(
-      `(${arcTag})＝([^，。；、<\\s]+)`,
-      "g"
-    ),
-    '<span class="keep-unit">$1＝$2</span>'
-  );
-
-  // 角度條件。
-  html=html.replace(
-    /(∠[A-Za-zA-Z'′0-9]+)＝(∠[A-Za-zA-Z'′0-9]+|[−-]?\d+(?:\.\d+)?°)/g,
-    '<span class="keep-unit">$1＝$2</span>'
-  );
-
-  // r、d、x 等短條件。
-  html=html.replace(
-    /\b([rdxyz])＝([−-]?\d+(?:\.\d+)?)/g,
-    '<span class="keep-unit">$1＝$2</span>'
-  );
-
-  // 課本風格平行符號。
-  html=html.replace(
-    /∥/g,
-    '<span class="parallel-symbol" aria-label="平行">//</span>'
-  );
-
+  let html = String(input ?? "");
+  const segTag = String.raw`<span class="seg math">[^<]+<\/span>`;
+  html = html.replace(new RegExp(`(${segTag})：(${segTag})＝([^，。；、<\\s]+)`, "g"), '<span class="keep-unit">$1：$2＝$3</span>');
+  html = html.replace(new RegExp(`(${segTag})＝([^，。；、<\\s]+)`, "g"), '<span class="keep-unit">$1＝$2</span>');
+  html = html.replace(/∥/g, '<span class="parallel-symbol" aria-label="平行">//</span>');
   return html;
 }
 
 function explanationHTML(question){
-  const e=question.explanation;
+  const e = question.explanation;
   return `
     <div class="explanation-title">📘 完整詳解</div>
     <div class="explanation-question">${protectImportantUnits(question.html)}</div>
     <div class="explanation-think"><strong>先想一想｜</strong>${protectImportantUnits(e.think)}</div>
     ${e.steps.map((step,i)=>`<div class="explanation-step"><strong>步驟 ${i+1}｜</strong>${protectImportantUnits(step)}</div>`).join("")}
-    ${e.tip?`<div class="explanation-tip"><strong>⚠️ 常見提醒｜</strong>${protectImportantUnits(e.tip)}</div>`:""}
+    ${e.tip ? `<div class="explanation-tip"><strong>⚠️ 課本提醒｜</strong>${protectImportantUnits(e.tip)}</div>` : ""}
     <div class="explanation-answer">✅ 最後答案：${protectImportantUnits(e.answer)}</div>
   `;
 }
 
 /*
 ==================================================
-Question display
+Question display & Submit
 ==================================================
 */
-
 function displayQuestion(){
-  answered=false;
-  selectedChoice=null;
-  const q=questions[index];
-  $("mode-name").textContent=MODES[modeId].name;
-  $("question-number").textContent=`第 ${index+1} 題／共 ${questions.length} 題`;
-  $("live-score").textContent=index===0?"0":Math.round(correct/index*100);
-  $("correct-count").textContent=correct;
-  $("combo-count").textContent=combo;
-  $("progress-bar").style.width=`${index/questions.length*100}%`;
-  $("question-label").textContent=q.label;
-  $("question-content").innerHTML=protectImportantUnits(q.html);
-  $("feedback").className="feedback";
-  $("feedback").innerHTML="";
-  $("explanation").innerHTML="";
+  answered = false;
+  selectedChoice = null;
+  const q = questions[index];
+  $("mode-name").textContent = MODES[modeId].name;
+  $("question-number").textContent = `第 ${index+1} 題／共 ${questions.length} 題`;
+  $("live-score").textContent = index === 0 ? "0" : Math.round(correct / index * 100);
+  $("correct-count").textContent = correct;
+  $("combo-count").textContent = combo;
+  $("progress-bar").style.width = `${index / questions.length * 100}%`;
+  $("question-label").textContent = q.label;
+  $("question-content").innerHTML = protectImportantUnits(q.html);
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("explanation").innerHTML = "";
   $("explanation").classList.add("hidden");
   $("submit-button").classList.remove("hidden");
   $("next-button").classList.add("hidden");
@@ -3113,139 +2552,128 @@ function displayQuestion(){
   window.resetGameScratchpad?.();
 }
 
-/*
-==================================================
-Submit
-==================================================
-*/
-
 function submitAnswer(){
-  if(answered)return;
-  const q=questions[index];
-  const answer=readAnswer(q);
+  if(answered) return;
+  const q = questions[index];
+  const answer = readAnswer(q);
 
   if(!answer.valid){
-    $("feedback").className="feedback warning";
-    $("feedback").textContent=answer.message;
+    $("feedback").className = "feedback warning";
+    $("feedback").textContent = answer.message;
     return;
   }
 
-  if(q.type==="ratio" && answer.ratioAnalysis?.equivalent===true && answer.ratioAnalysis?.simplest===false){
-    $("feedback").className="feedback warning";
-    $("feedback").innerHTML="👍 比例關係正確，但答案還不是最簡整數比，請化簡後重新送出。";
+  if(q.type === "ratio" && answer.ratioAnalysis?.equivalent === true && answer.ratioAnalysis?.simplest === false){
+    $("feedback").className = "feedback warning";
+    $("feedback").innerHTML = "👍 比例關係正確，但還不是最簡整數比，請同除以公因數化簡後再送出（本次不算答錯）。";
     return;
   }
 
-  if((q.type==="rational" || q.type==="pi") && answer.needsSimplify){
-    $("feedback").className="feedback warning";
-    $("feedback").innerHTML="⚠️ 這個答案還不是最簡形式，請化簡後重新送出。這次不算答錯。";
+  if(q.type === "rational" && answer.needsSimplify){
+    $("feedback").className = "feedback warning";
+    $("feedback").innerHTML = "⚠️ 這個分數還不是最簡形式，請約分後重新送出（本次不算答錯）。";
     return;
   }
 
-  answered=true;
+  answered = true;
   disableAnswerArea();
-  const ok=isCorrectAnswer(q,answer);
+  const ok = isCorrectAnswer(q, answer);
 
   if(ok){
-    correct++; combo++; maxCombo=Math.max(maxCombo,combo);
-    $("feedback").className="feedback correct";
-    $("feedback").innerHTML="✨ 回答正確！";
+    correct++; combo++; maxCombo = Math.max(maxCombo, combo);
+    $("feedback").className = "feedback correct";
+    $("feedback").innerHTML = "✨ 回答正確！";
     playGameSound("playCorrect");
   }else{
-    wrong++; combo=0;
-    $("feedback").className="feedback wrong";
-    $("feedback").innerHTML=`❌ 答案不正確。正確答案：<strong>${correctAnswerHTML(q)}</strong>`;
+    wrong++; combo = 0;
+    $("feedback").className = "feedback wrong";
+    $("feedback").innerHTML = `❌ 答案不正確。正確答案：<strong>${correctAnswerHTML(q)}</strong>`;
     playGameSound("playWrong");
   }
 
   records.push({
-    number:index+1,question:q,userAnswer:answer.display,
-    userAnswerHTML:answer.displayHTML??escapeHTML(answer.display),correct:ok
+    number: index + 1,
+    question: q,
+    userAnswer: answer.display,
+    userAnswerHTML: answer.displayHTML ?? escapeHTML(answer.display),
+    correct: ok
   });
 
-  $("live-score").textContent=Math.round(correct/(index+1)*100);
-  $("correct-count").textContent=correct;
-  $("combo-count").textContent=combo;
-  $("explanation").innerHTML=explanationHTML(q);
+  $("live-score").textContent = Math.round(correct / (index+1) * 100);
+  $("correct-count").textContent = correct;
+  $("combo-count").textContent = combo;
+  $("explanation").innerHTML = explanationHTML(q);
   $("explanation").classList.remove("hidden");
   $("submit-button").classList.add("hidden");
   $("next-button").classList.remove("hidden");
-  $("next-button").textContent=
-    index===questions.length-1?"查看測驗結果（Enter）":"下一題（Enter）";
+  $("next-button").textContent = index === questions.length - 1 ? "查看測驗結果（Enter）" : "下一題（Enter）";
   $("next-button").focus();
 }
 
 function nextQuestion(){
-  if(!answered)return;
+  if(!answered) return;
   index++;
-  if(index<questions.length) displayQuestion();
+  if(index < questions.length) displayQuestion();
   else showResult();
 }
 
 /*
 ==================================================
-Timer / start
+Timer / Start / Result / Review
 ==================================================
 */
-
 function stopTimer(){
-  if(timerId!==null){clearInterval(timerId);timerId=null}
-  if(startTime) elapsed=Math.floor((Date.now()-startTime)/1000);
+  if(timerId !== null){ clearInterval(timerId); timerId = null; }
+  if(startTime) elapsed = Math.floor((Date.now() - startTime) / 1000);
 }
 function startTimer(){
-  if(timerId!==null) clearInterval(timerId);
-  startTime=Date.now(); elapsed=0;
-  $("timer-display").textContent="00:00";
-  timerId=setInterval(()=>{
-    elapsed=Math.floor((Date.now()-startTime)/1000);
-    $("timer-display").textContent=formatTime(elapsed);
-  },500);
+  if(timerId !== null) clearInterval(timerId);
+  startTime = Date.now(); elapsed = 0;
+  $("timer-display").textContent = "00:00";
+  timerId = setInterval(()=>{
+    elapsed = Math.floor((Date.now() - startTime) / 1000);
+    $("timer-display").textContent = formatTime(elapsed);
+  }, 500);
 }
 function startGame(selectedMode){
-  if(timerId!==null){clearInterval(timerId);timerId=null}
-  modeId=selectedMode;
-  questions=createQuestions(modeId);
-  index=0;correct=0;wrong=0;combo=0;maxCombo=0;records=[];
-  answered=false;selectedChoice=null;scoreSaved=false;rpgEmitted=false;elapsed=0;
-  attemptId=(globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  $("save-status").textContent="";
+  if(timerId !== null){ clearInterval(timerId); timerId = null; }
+  modeId = selectedMode;
+  questions = createQuestions(modeId);
+  index = 0; correct = 0; wrong = 0; combo = 0; maxCombo = 0; records = [];
+  answered = false; selectedChoice = null; scoreSaved = false; rpgEmitted = false; elapsed = 0;
+  attemptId = (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  $("save-status").textContent = "";
   showOnly("quiz-screen");
   displayQuestion();
   startTimer();
   playGameSound("playStart");
 }
 
-/*
-==================================================
-Result + RPG bridge
-==================================================
-*/
-
 function rating(score){
-  if(score>=90)return {stars:"★★★★★",comment:"統計資料處理掌握得很好，可以直接挑戰第 5 章綜合題。"};
-  if(score>=80)return {stars:"★★★★☆",comment:"表現很好，再留意組中點、組上限與累積百分比的差別。"};
-  if(score>=60)return {stars:"★★★☆☆",comment:"核心觀念已建立，建議從詳解確認相對次數與累積次數的讀法。"};
-  return {stars:"★★☆☆☆",comment:"建議先從相對次數分配表開始，再進入累積次數與圖表判讀。"};
+  if(score >= 90) return {stars:"★★★★★", comment:"統計資料處理掌握得非常扎實！無論單雙折線圖或精熟推理題都難不倒你！"};
+  if(score >= 80) return {stars:"★★★★☆", comment:"表現很好！再留意組中點、組上限與「未滿／以上」的判讀細節就能拿滿分。"};
+  if(score >= 60) return {stars:"★★★☆☆", comment:"核心觀念已建立，建議點開詳解確認相對次數與累積相對次數的差異。"};
+  return {stars:"★★☆☆☆", comment:"建議先從「相對次數分配表」開始暖身，熟悉直式分數比例換算後再挑戰圖表判讀！"};
 }
 
 function emitRpgSession(score){
-  if(rpgEmitted)return;
-  rpgEmitted=true;
-  const detail={
-    gameId:GAME_ID,
+  if(rpgEmitted) return;
+  rpgEmitted = true;
+  const detail = {
+    gameId: GAME_ID,
     modeId,
-    chapter:CHAPTER,
+    chapter: CHAPTER,
     score,
     correct,
     wrong,
-    total:questions.length,
-    playTime:elapsed,
-    accuracy:score,
+    total: questions.length,
+    playTime: elapsed,
+    accuracy: score,
     maxCombo,
     attemptId,
-    difficultyWeight:MODES[modeId]?.difficultyWeight??1
+    difficultyWeight: MODES[modeId]?.difficultyWeight ?? 1
   };
-  window.dispatchEvent(new CustomEvent("mathgame:session-complete",{detail}));
+  window.dispatchEvent(new CustomEvent("mathgame:session-complete", {detail}));
   if(window.MathGameProgress?.completeLearningSession){
     Promise.resolve(window.MathGameProgress.completeLearningSession(detail)).catch(()=>{});
   }
@@ -3253,137 +2681,105 @@ function emitRpgSession(score){
 
 async function showResult(){
   stopTimer();
-  const score=Math.round(correct/questions.length*1000)/10;
-  const r=rating(score);
-  $("progress-bar").style.width="100%";
+  const score = Math.round(correct / questions.length * 1000) / 10;
+  const r = rating(score);
+  $("progress-bar").style.width = "100%";
   showOnly("result-screen");
-  $("final-score").textContent=`${Number.isInteger(score)?score:score.toFixed(1)} 分`;
-  $("final-stars").textContent=r.stars;
-  $("final-comment").textContent=r.comment;
-  $("final-correct").textContent=correct;
-  $("final-wrong").textContent=wrong;
-  $("final-combo").textContent=maxCombo;
-  $("final-time").textContent=formatTime(elapsed);
+  $("final-score").textContent = `${Number.isInteger(score) ? score : score.toFixed(1)} 分`;
+  $("final-stars").textContent = r.stars;
+  $("final-comment").textContent = r.comment;
+  $("final-correct").textContent = correct;
+  $("final-wrong").textContent = wrong;
+  $("final-combo").textContent = maxCombo;
+  $("final-time").textContent = formatTime(elapsed);
   playGameSound("playComplete");
   emitRpgSession(score);
   await saveCurrentScore(score);
 }
 
 async function saveCurrentScore(score){
-  if(scoreSaved)return;
-  scoreSaved=true;
-  const status=$("save-status");
-  status.textContent="☁️ 正在儲存本次成績……";
-  status.style.color="#1d4ed8";
+  if(scoreSaved) return;
+  scoreSaved = true;
+  const status = $("save-status");
+  status.textContent = "☁️ 正在儲存本次成績……";
+  status.style.color = "#1d4ed8";
   try{
-    const scoreModule=await import("../../js/scores.js?v=7");
-    if(typeof scoreModule.saveGameScore!=="function")throw new Error("找不到 saveGameScore");
-    const result=await scoreModule.saveGameScore({
-      game:GAME_ID,
-      mode:modeId,
+    const scoreModule = await import("../../js/scores.js?v=7");
+    if(typeof scoreModule.saveGameScore !== "function") throw new Error("找不到 saveGameScore");
+    const result = await scoreModule.saveGameScore({
+      game: GAME_ID,
+      mode: modeId,
       score,
-      correctCount:correct,
-      wrongCount:wrong,
+      correctCount: correct,
+      wrongCount: wrong,
       maxCombo,
-      playTime:elapsed,
-      totalQuestions:questions.length,
-      accuracy:score
+      playTime: elapsed,
+      totalQuestions: questions.length,
+      accuracy: score
     });
     if(result?.success){
-      status.textContent="✅ 本次成績已儲存。";status.style.color="#15803d";return;
+      status.textContent = "✅ 本次成績已儲存。"; status.style.color = "#15803d"; return;
     }
-    if(result?.reason==="not-logged-in"){
-      status.textContent="ℹ️ 尚未登入，因此本次成績沒有儲存。";status.style.color="#b45309";return;
+    if(result?.reason === "not-logged-in"){
+      status.textContent = "ℹ️ 尚未登入，因此本次成績沒有儲存。"; status.style.color = "#b45309"; return;
     }
-    status.textContent="⚠️ 成績暫時無法儲存。";status.style.color="#b91c1c";
+    status.textContent = "⚠️ 成績暫時無法儲存。"; status.style.color = "#b91c1c";
   }catch(error){
-    console.error(`${GAME_TITLE} 成績儲存失敗：`,error);
-    status.textContent="⚠️ 本次遊戲已完成，但成績暫時無法儲存。";
-    status.style.color="#b91c1c";
+    console.error(`${GAME_TITLE} 成績儲存失敗：`, error);
+    status.textContent = "⚠️ 本次遊戲已完成，但成績暫時無法儲存。";
+    status.style.color = "#b91c1c";
   }
 }
 
-/*
-==================================================
-Review
-==================================================
-*/
-
 function showReview(){
-  $("review-list").innerHTML=records.map(record=>`
-    <article class="review-card ${record.correct?"correct-review":"wrong-review"}">
-      <div class="review-title">第 ${record.number} 題 ${record.correct?"✅":"❌"}</div>
-      <div class="review-question">${record.question.html}</div>
+  $("review-list").innerHTML = records.map(record=>`
+    <article class="review-card ${record.correct ? "correct-review" : "wrong-review"}">
+      <div class="review-title">第 ${record.number} 題 ${record.correct ? "✅" : "❌"}</div>
+      <div class="review-question">${protectImportantUnits(record.question.html)}</div>
       <div class="review-answer-line">你的答案：<strong>${record.userAnswerHTML}</strong></div>
       <div class="review-answer-line">正確答案：<strong>${correctAnswerHTML(record.question)}</strong></div>
       <div class="explanation">${explanationHTML(record.question)}</div>
     </article>
   `).join("");
   showOnly("review-screen");
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0, behavior:"smooth"});
 }
-
 
 /*
 ==================================================
 重新測驗確認／返回八年級上學期
 ==================================================
 */
-
-function confirmRestartTest(){
-  return window.confirm(
-    "確定要重新測驗目前模式嗎？\n目前的作答進度與測驗時間將重新開始。"
-  );
-}
-
 function restartCurrentModeWithConfirmation(){
-  if(!confirmRestartTest())return;
+  if(!window.confirm("確定要重新測驗目前模式嗎？\n目前的作答進度與測驗時間將重新開始。")) return;
   startGame(modeId);
 }
 
-function confirmReselectMode(){
-  return window.confirm(
-    "確定要重選模式嗎？\n目前這次測驗的作答進度將會結束。"
-  );
-}
-
 function backToModesWithConfirmation(){
-  if(!confirmReselectMode())return;
-
-  if(timerId!==null){
-    clearInterval(timerId);
-    timerId=null;
-  }
-
+  if(!window.confirm("確定要重選模式嗎？\n目前這次測驗的作答進度將會結束。")) return;
+  if(timerId !== null){ clearInterval(timerId); timerId = null; }
   showOnly("start-screen");
 }
 
 function returnToGrade8FirstSemester(){
-  const referrer=String(document.referrer||"");
-  let cameFromHomePage=false;
-
+  const referrer = String(document.referrer || "");
+  let cameFromHomePage = false;
   try{
     if(referrer){
-      const referrerURL=new URL(referrer);
-      const sameOrigin=referrerURL.origin===window.location.origin;
-      const path=referrerURL.pathname.replace(/\/+$/,"");
-      const isHomePath=
-        path==="" ||
-        path.endsWith("/index.html") ||
-        path.endsWith("/mathteach");
-
-      cameFromHomePage=sameOrigin&&isHomePath;
+      const referrerURL = new URL(referrer);
+      const sameOrigin = referrerURL.origin === window.location.origin;
+      const path = referrerURL.pathname.replace(/\/+$/,"");
+      const isHomePath = path === "" || path.endsWith("/index.html") || path.endsWith("/mathteach");
+      cameFromHomePage = sameOrigin && isHomePath;
     }
   }catch(error){
-    cameFromHomePage=false;
+    cameFromHomePage = false;
   }
-
-  if(cameFromHomePage&&window.history.length>1){
+  if(cameFromHomePage && window.history.length > 1){
     window.history.back();
     return;
   }
-
-  window.location.href="../../index.html";
+  window.location.href = "../../index.html";
 }
 
 /*
@@ -3391,42 +2787,38 @@ function returnToGrade8FirstSemester(){
 Events
 ==================================================
 */
-
 document.querySelectorAll("[data-mode]").forEach(button=>{
-  button.addEventListener("click",()=>startGame(button.dataset.mode));
+  button.addEventListener("click", ()=>startGame(button.dataset.mode));
 });
-$("semester-return-button")?.addEventListener("click",returnToGrade8FirstSemester);
-$("submit-button").addEventListener("click",submitAnswer);
-$("next-button").addEventListener("click",nextQuestion);
-$("restart-button").addEventListener("click",restartCurrentModeWithConfirmation);
-$("quit-button").addEventListener("click",backToModesWithConfirmation);
-$("again-button").addEventListener("click",restartCurrentModeWithConfirmation);
-$("result-mode-button").addEventListener("click",()=>showOnly("start-screen"));
-$("review-button").addEventListener("click",showReview);
-$("review-again-button").addEventListener("click",restartCurrentModeWithConfirmation);
-$("review-result-button").addEventListener("click",()=>showOnly("result-screen"));
+$("semester-return-button")?.addEventListener("click", returnToGrade8FirstSemester);
+$("submit-button").addEventListener("click", submitAnswer);
+$("next-button").addEventListener("click", nextQuestion);
+$("restart-button").addEventListener("click", restartCurrentModeWithConfirmation);
+$("quit-button").addEventListener("click", backToModesWithConfirmation);
+// 結算頁與詳解頁已完成作答，「再玩一次」直接開新局不跳放棄警告
+$("again-button").addEventListener("click", ()=>startGame(modeId));
+$("result-mode-button").addEventListener("click", ()=>showOnly("start-screen"));
+$("review-button").addEventListener("click", showReview);
+$("review-again-button").addEventListener("click", ()=>startGame(modeId));
+$("review-result-button").addEventListener("click", ()=>showOnly("result-screen"));
 
-document.addEventListener("keydown",event=>{
-  if(event.key!=="Enter" || $("quiz-screen").classList.contains("hidden"))return;
-  const active=document.activeElement;
-  if(active?.tagName==="BUTTON" && active.classList.contains("choice-button"))return;
-  if(
-    active?.id==="fraction-whole" ||
-    active?.id==="fraction-numerator"
-  )return;
+document.addEventListener("keydown", event=>{
+  if(event.key !== "Enter" || $("quiz-screen").classList.contains("hidden")) return;
+  const active = document.activeElement;
+  if(active?.tagName === "BUTTON" && active.classList.contains("choice-button")) return;
+  if(active?.id === "fraction-whole" || active?.id === "fraction-numerator") return;
   event.preventDefault();
-  if(answered)nextQuestion(); else submitAnswer();
+  if(answered) nextQuestion(); else submitAnswer();
 });
 
-window.addEventListener("DOMContentLoaded",()=>{
+window.addEventListener("DOMContentLoaded", ()=>{
   if(window.MathGameCommonHeader){
-    window.MathGameCommonHeader.init({mountId:"commonHeaderMount",basePath:"../"});
+    window.MathGameCommonHeader.init({mountId:"commonHeaderMount", basePath:"../../"});
   }
   ensureScratchpadButton();
 });
 
 showOnly("start-screen");
-
 </script>
 </body>
 </html>
